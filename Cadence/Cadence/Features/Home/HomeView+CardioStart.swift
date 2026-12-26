@@ -8,8 +8,10 @@ import CadencePhoneFeatures
 extension HomeView {
     /// Presents the optional distance-goal chooser before a run/walk/cycle (batch 8).
     /// A fresh start clears any prior goal; the chooser sets it (or leaves it nil).
-    func startOutdoorWithGoal(_ type: CardioType, recommendation: CoachSession? = nil) {
+    func startOutdoorWithGoal(_ type: CardioType, recommendation: CoachSession? = nil,
+                              preset: CardioStartPreset? = nil) {
         cardioRecommendation = recommendation
+        cardioStartPreset = preset
         otherCardioTitle = nil
         outdoorGoalMeters = nil
         pendingCardioWarmupMinutes = 0

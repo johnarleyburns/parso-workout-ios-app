@@ -189,6 +189,7 @@ struct WatchCardioSessionView: View {
             metrics.previousLapSeconds = 240
             if spec.usesGPS {
                 metrics.distanceMeters = 2140
+                metrics.elevationText = ElevationChange(gain: 18, loss: 12).text(unit: metrics.distanceUnit)
                 metrics.currentPaceSecPerKm = 352
                 metrics.currentSpeedMPS = 2.84
             }
@@ -203,6 +204,8 @@ struct WatchCardioSessionView: View {
         watchManager.updateSplits()
         metrics.splitText = watchManager.route.splitText()
         metrics.sensorText = watchManager.route.sensorText
+        // Kept once known: the summary shows it after the route is handed over.
+        metrics.elevationText = watchManager.route.track.elevation?.text(unit: metrics.distanceUnit) ?? metrics.elevationText
         metrics.lapCount = watchManager.autoLapCount
         metrics.manualLapCount = watchManager.manualLapCount
         metrics.trackLapCount(kind == .swim ? metrics.lapCount : metrics.manualLapCount)

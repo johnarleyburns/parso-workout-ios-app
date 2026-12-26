@@ -196,7 +196,8 @@ final class WatchRouteRecorder: NSObject {
         guard isRecording else { return }
         for location in new {
             let kept = track.add(LocationFix(t: offset(location.timestamp), lat: location.coordinate.latitude,
-                                             lon: location.coordinate.longitude, elevation: location.altitude,
+                                             lon: location.coordinate.longitude,
+                                             elevation: location.verticalAccuracy > 0 ? location.altitude : 0,
                                              horizontalAccuracy: location.horizontalAccuracy),
                                  speed: location.speed >= 0 ? location.speed : nil)
             if kept { locations.append(location) }

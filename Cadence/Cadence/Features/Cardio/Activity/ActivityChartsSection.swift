@@ -74,7 +74,7 @@ struct ActivityChartsSection: View {
         .chartYScale(domain: .automatic(includesZero: false))
         .modifier(ActivityChartFrame(
             label: Text("Height over distance"),
-            summary: DistanceFormat.elevation(analysis.climbMeters ?? 0, unit: unit),
+            summary: ElevationChange(gain: analysis.climbMeters ?? 0, loss: analysis.descentMeters).text(unit: unit),
             identifier: "cardioDetail.elevationChart"))
     }
 }

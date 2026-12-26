@@ -53,6 +53,7 @@ public struct RouteAnalysis: Sendable {
     private let heartRate: [(active: TimeInterval, bpm: Double)]
     public let distanceMeters: Double
     public let elevationGainMeters: Double
+    public let elevationLossMeters: Double
     public let hasElevation: Bool
 
     /// `statedDistance` is the distance the workout is known by (the Watch's own
@@ -63,7 +64,7 @@ public struct RouteAnalysis: Sendable {
         let ordered = route.sorted { $0.t < $1.t }
         var raw: [Point] = []
         raw.reserveCapacity(ordered.count)
-        let elevations = Self.smoothed(ordered.map(\.elevation))
+        let elevations = Self.smoothed(ElevationChange.heights(ordered) ?? ordered.map(\.elevation))
         var total = 0.0
         for i in ordered.indices {
             let fix = ordered[i]
@@ -87,6 +88,7 @@ public struct RouteAnalysis: Sendable {
         self.heartRate = heartRate.map { ($0.t - CardioPauses.paused(pauses, before: $0.t), $0.bpm) }
         hasElevation = ordered.contains { $0.elevation != 0 }
         elevationGainMeters = hasElevation ? Self.gain(elevations) : 0
+        elevationLossMeters = hasElevation ? Self.gain(elevations.map { -$0 }) : 0
     }
 
     public var isEmpty: Bool { points.count < 2 || distanceMeters <= 0 }

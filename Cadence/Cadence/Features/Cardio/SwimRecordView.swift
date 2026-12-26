@@ -13,6 +13,8 @@ import CadencePhoneFeatures
 struct SwimRecordView: View {
     var estimatedIntensity: EstimatedCardioIntensity? = nil
     var entry: SwimEntry = .setup
+    /// A recent swim to set the page up like.
+    var preset: CardioStartPreset? = nil
     /// Notifies the presenter (Home) the instant a workout is persisted, so its
     /// history-derived surfaces refresh without waiting for app re-entry.
     var onSaved: (CardioWorkout) -> Void = { _ in }
@@ -103,7 +105,8 @@ struct SwimRecordView: View {
             didAppear = true
             interval = settings.cardioIntervalSelection
             targetLaps = settings.swimTargetLaps
-            mode = entry == .setup ? settings.lastCardioMode : .steady
+            mode = entry == .setup ? preset?.mode ?? settings.lastCardioMode : .steady
+            if let plan = preset?.intervalPlan { interval.select(plan: plan) }
             adoptParked()
             if entry == .ready, !started { getReady() }
         }

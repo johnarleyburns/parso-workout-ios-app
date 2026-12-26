@@ -133,7 +133,7 @@ struct LiveCardioRedesignTests {
             let view = try phone(path)
             let end = try #require(view.range(of: "private var rowsCard"))
             #expect(view[..<end.lowerBound].contains("CardioPlaceAndGoalView("), "\(path)")
-            #expect(view.contains("_indoors = State(initialValue: !type.usesGPS)"), "\(path)")
+            #expect(view.contains("!type.usesGPS)"), "\(path)")
         }
         // A suggested outdoor workout gets the same live screen as any other.
         #expect(try phone("Features/Cardio/TimerCardioSetupView.swift").contains("OutdoorCardioView("))

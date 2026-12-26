@@ -172,6 +172,8 @@ public final class CardioMetricsModel {
     let swimsInYards: Bool
     /// "88 rpm · 210 W" from paired bike sensors.
     public var sensorText: String?
+    /// "↑ 45 ft  ↓ 40 ft" outdoors.
+    public var elevationText: String?
     public let kind: WorkoutConfigurationSpec.CardioKind
 
     private var lastDistance: Double = 0

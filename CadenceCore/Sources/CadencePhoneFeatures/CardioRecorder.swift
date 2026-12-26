@@ -59,6 +59,9 @@ public final class CardioRecorder {
         if self.usesGPS { location.start(type: type) }
     }
 
+    /// Climb and descent so far; nil without GPS.
+    public var elevation: ElevationChange? { usesGPS ? location.track?.elevation : nil }
+
     public func tick() {
         guard isRecording, !isPaused else { return }
         elapsed += 1

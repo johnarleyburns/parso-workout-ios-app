@@ -106,7 +106,12 @@ extension HomeView {
                 homeTodayScheduleOrRecommendationContent
             }
             if !homeSuppressStarts {
-                workoutStartControls
+                VStack(alignment: .leading, spacing: 0) {
+                    HomeRecentSection(
+                        refreshKey: .init(day: Calendar.current.startOfDay(for: Date()),
+                                          history: homeHistorySnapshot), onOpen: openRecent)
+                    workoutStartControls
+                }
             }
             // What is finished closes the page; what comes next stays on top.
             HomeDoneTodaySection(

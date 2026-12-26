@@ -23,8 +23,8 @@ struct HomeTextAlignmentTests {
 
     @Test func tilesAndTheExtraWorkoutPutTextBeforeTheIcon() throws {
         let controls = try home("HomeWorkoutStartControls.swift")
-        let label = try #require(controls.range(of: "Text(tile.title)"))
-        let tileIcon = try #require(controls.range(of: "Image(systemName: tile.symbol)"))
+        let label = try #require(controls.range(of: "                title\n"))
+        let tileIcon = try #require(controls.range(of: "Image(systemName: symbol)"))
         #expect(label.lowerBound < tileIcon.lowerBound)
 
         let extra = try home("HomeRecommendAnotherWorkoutCard.swift")

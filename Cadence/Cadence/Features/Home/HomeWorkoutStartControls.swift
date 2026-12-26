@@ -76,14 +76,8 @@ struct HomeWorkoutStartControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: CadenceTheme.cardSpacing) {
-            Text("Start")
-                .textCase(.uppercase)
-                .tracking(CadenceTheme.sectionLabelTracking)
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.textSecondary)
-                .padding(.leading, CadenceTheme.cardInset)
+            HomeStartSectionTitle(title: "Start")
                 .accessibilityLabel(Text("Start a workout"))
-                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.start.anchor")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12),
                                      count: columnCount),
@@ -107,25 +101,56 @@ struct HomeWorkoutStartControls: View {
     }
 
     private func launchTile(_ tile: LaunchTile) -> some View {
-        Button {
-            Haptics.selection()
+        HomeStartTile(title: Text(tile.title), symbol: tile.symbol, tint: tile.tint,
+                      identifier: tile.accessibilityIdentifier) {
             switch tile {
             case .strength: onQuickLift()
             case .cardio: onQuickCardio()
             case .yoga: onYoga()
             case .easy: onEasyOptions()
             }
+        }
+    }
+}
+
+/// The small capitals above a grid of tiles on Today.
+struct HomeStartSectionTitle: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .textCase(.uppercase)
+            .tracking(CadenceTheme.sectionLabelTracking)
+            .cadenceFont(.bodySemibold)
+            .foregroundStyle(CadenceTheme.textSecondary)
+            .padding(.leading, CadenceTheme.cardInset)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One tile of the Start and Recent grids.
+struct HomeStartTile: View {
+    let title: Text
+    let symbol: String
+    let tint: Color
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.selection()
+            action()
         } label: {
             HStack(spacing: CadenceTheme.chipGap) {
-                Text(tile.title)
+                title
                     .cadenceFont(.bodySemibold)
                     .foregroundStyle(CadenceTheme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: tile.symbol)
+                Image(systemName: symbol)
                     .cadenceFont(.title)
-                    .foregroundStyle(tile.tint)
+                    .foregroundStyle(tint)
                     .frame(width: CadenceTheme.hitTarget, height: CadenceTheme.hitTarget)
                     .accessibilityHidden(true)
             }
@@ -141,8 +166,8 @@ struct HomeWorkoutStartControls: View {
                                            style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(tile.accessibilityIdentifier)
-        .accessibilityLabel(Text(tile.title))
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(title)
     }
 }
 

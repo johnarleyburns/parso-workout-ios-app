@@ -78,7 +78,7 @@ extension HomeView {
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .fullScreenCover(item: $outdoorType, onDismiss: releaseCardioWorkout) { OutdoorCardioView(type: $0, customTitle: otherCardioTitle, goalMeters: outdoorGoalMeters, captureHR: captureHR, estimatedIntensity: pendingCardioEstimate, warmupMinutes: pendingCardioWarmupMinutes, cooldownMinutes: pendingCardioCooldownMinutes, onSaved: { _ in workoutSaved(); releaseCardioWorkout() }) }
-            .fullScreenCover(item: $phoneRace, onDismiss: releaseCardioWorkout) { RaceRecordView(setup: $0, onSaved: { _ in workoutSaved() }) }
+            .fullScreenCover(item: $phoneRace, onDismiss: releaseCardioWorkout) { RaceRecordView(setup: $0, estimatedIntensity: pendingCardioEstimate, onSaved: { _ in workoutSaved() }) }
             .sheet(item: $timerCardioSetup, onDismiss: releaseCardioWorkout) { setup in
                 TimerCardioSetupView(type: setup.type, suggestedMinutes: setup.suggestedMinutes,
                                      suggestion: setup.suggestion,
@@ -159,7 +159,7 @@ extension HomeView {
                             startOtherCardio(description: description, gps: gps,
                                              mode: mode, intervalProtocolID: protocolID)
                         },
-                        onRace: { cardioPickerPresented = false; startRace($0) })
+                        onRace: { cardioPickerPresented = false; begin(.race($0)) })
                 }
             }
             // Volume tile (batch 8) → strength start (Quick Start / Warm-Up / Reuse / presets).

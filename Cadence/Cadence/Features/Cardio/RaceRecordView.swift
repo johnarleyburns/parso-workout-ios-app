@@ -9,6 +9,7 @@ import CadencePhoneFeatures
 /// another. Every sport is saved as its own workout the moment it ends.
 struct RaceRecordView: View {
     let setup: PhoneRaceSetup
+    let estimatedIntensity: EstimatedCardioIntensity?
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
     @Environment(\.modelContext) var context
@@ -26,8 +27,10 @@ struct RaceRecordView: View {
     @State private var locked = false
     @State private var confirmingEnd = false
 
-    init(setup: PhoneRaceSetup, onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
+    init(setup: PhoneRaceSetup, estimatedIntensity: EstimatedCardioIntensity? = nil,
+         onSaved: @escaping (CardioWorkout) -> Void = { _ in }) {
         self.setup = setup
+        self.estimatedIntensity = estimatedIntensity
         self.onSaved = onSaved
         _race = State(initialValue: setup.race)
     }

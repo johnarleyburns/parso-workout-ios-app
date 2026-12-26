@@ -132,6 +132,7 @@ extension HomeView {
         // it shows the same countdown exactly once.
         if case .outdoor = kind { launch(kind); return }
         if case .timer = kind { launch(kind); return }
+        if case .race = kind { launch(kind); return }
         if kind.isStrength || settings.preWorkoutCountdown > 0 {
             pending = PendingWorkout(kind: kind)
         } else {
@@ -166,6 +167,8 @@ extension HomeView {
             pendingCardioWarmupMinutes = 0
             pendingCardioCooldownMinutes = 0
             swimPresented = true
+        case .race(let setup):
+            startRace(setup)
         case .cardioSetup(let type):
             // Defensive: the HR gate handles this before launch. If a countdown
             // slipped through, present the setup rather than starting silently.

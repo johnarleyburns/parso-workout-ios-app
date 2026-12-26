@@ -5,7 +5,7 @@ import CadenceWorkoutFeatures
 
 extension WatchCardioSetupView {
     /// The one page before a cardio workout: Steady state or Intervals, then what
-    /// belongs to that choice, with Start always in reach at the bottom.
+    /// belongs to that choice, then Start. Nothing floats over the page.
     var setupContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
@@ -47,6 +47,10 @@ extension WatchCardioSetupView {
                     .accessibilityIdentifier("watch.cardio.gps")
                 }
                 if kind == .swim { swimOptions }
+
+                startButton(title: buttonTitle) { start(mode: mode) }
+                    .accessibilityIdentifier("watch.cardio.start")
+
                 if kind == .cycle, mode == .steady {
                     NavigationLink {
                         WatchCardioSuggestReviewView(onStart: { start(suggestion: $0) })
@@ -72,13 +76,6 @@ extension WatchCardioSetupView {
             .padding(.horizontal, 6)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            startButton(title: buttonTitle) { start(mode: mode) }
-                .accessibilityIdentifier("watch.cardio.start")
-                .padding(.horizontal, 6)
-                .padding(.top, 4)
-                .background(WatchTone.canvas)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }

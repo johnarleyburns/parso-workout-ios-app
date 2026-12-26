@@ -113,6 +113,19 @@ struct CardioOnePageTests {
         }
     }
 
+    /// A triathlon goes through the heart rate page every other workout uses.
+    @Test func aTriathlonUsesTheExistingHeartRatePage() throws {
+        let setup = try phone("Cardio/RaceSetupView.swift")
+        #expect(!setup.contains("HRConnectView"))
+        #expect(!setup.contains("race.heartRate"))
+        #expect(try phone("Home/HomeView+Dashboard.swift").contains("begin(.race($0))"))
+        #expect(try phone("Home/HomeView+Launch.swift").contains("if case .race = kind { launch(kind); return }"))
+    }
+
+    @Test func watchStartIsPartOfThePage() throws {
+        #expect(try !watch("WatchCardioSetupView+Page.swift").contains("safeAreaInset"))
+    }
+
     // MARK: Watch map
 
     @Test func theMapIsTheNextFaceAfterTheNumbersOutdoors() throws {

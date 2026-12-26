@@ -4,15 +4,14 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The one page before a triathlon: which race, where the swim is, heart rate, Start.
+/// The one page before a triathlon: which race, where the swim is, Start. Heart
+/// rate follows on the same page as for every other workout.
 struct RaceSetupView: View {
     let onStart: (PhoneRaceSetup) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage("race.kind") private var kindRaw = MultisportRaceKind.triathlon.rawValue
     /// 0 is open water.
     @AppStorage("race.pool") private var pool = 0.0
-    @State private var showingHR = false
-    @State private var hrConnected = false
 
     private var kind: MultisportRaceKind { MultisportRaceKind(rawValue: kindRaw) ?? .triathlon }
 
@@ -50,11 +49,6 @@ struct RaceSetupView: View {
                         }
                     }
                 }
-                RedesignGroupedCard {
-                    RedesignValueRow(title: "Heart rate",
-                                     value: hrConnected ? String(localized: "Connected") : String(localized: "Connect"),
-                                     identifier: "race.heartRate") { showingHR = true }
-                }
                 Text("Each sport is saved as its own workout. Tap Next when one ends, and the change is timed until you start the next.")
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -78,12 +72,6 @@ struct RaceSetupView: View {
         }
         .background(CadenceTheme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showingHR) {
-            HRConnectView(workoutType: .other, showsIntensityEstimate: false) { hasHR, _ in
-                hrConnected = hasHR
-                showingHR = false
-            }
-        }
         .accessibilityIdentifier("race.setup")
     }
 

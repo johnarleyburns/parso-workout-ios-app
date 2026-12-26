@@ -95,6 +95,42 @@ struct HomeRecommendationEngineTests {
         #expect(recommendation.reason.localizedCaseInsensitiveContains("chest"))
     }
 
+    private func strengthPlan(_ sets: [MuscleGroup: Double]) throws -> [String] {
+        let pick = HomeRecommendationEngine.recommend(input: HomeRecommendationInput(
+            weeklySetsByMuscle: balancedSets(except: sets), trackedMuscles: MuscleGroup.defaultTracked,
+            weeklySetsGoal: 12, cardioMinutes: 150, cardioTargetMinutes: 150, now: date(hour: 8), calendar: calendar))
+        guard case .strength(let routine) = pick.choice else {
+            Issue.record("Expected strength, got \(pick.choice)")
+            return []
+        }
+        return routine.plan.items.map(\.movement)
+    }
+
+    private func backExtensions(in plan: [String]) -> Int {
+        plan.filter { $0.localizedCaseInsensitiveContains("extension") }.count
+    }
+
+    /// 2026-12-25: a lower back 12 sets short became four kinds of back extension.
+    @Test func aLowerBackGapIsNotAWorkoutOfBackExtensions() throws {
+        let alone = try strengthPlan([.lowerBack: 0])
+        #expect(alone.count >= 3, "\(alone)")
+        #expect(backExtensions(in: alone) == 1, "\(alone)")
+        #expect(alone.contains("Deadlift"))
+        let withChest = try strengthPlan([.lowerBack: 0, .chest: 6])
+        #expect(withChest.count == 4, "\(withChest)")
+        #expect(withChest.contains("Bench Press"), "\(withChest)")
+        #expect(backExtensions(in: withChest) == 1, "\(withChest)")
+    }
+
+    /// Whatever muscle is behind, no workout repeats an exercise.
+    @Test func everyMuscleGetsDifferentExercises() throws {
+        for group in MuscleGroup.defaultTracked {
+            let plan = try strengthPlan([group: 0])
+            #expect(!plan.isEmpty, "\(group)")
+            #expect(Set(plan).count == plan.count, "\(group): \(plan)")
+        }
+    }
+
     @Test func largerCardioDeficitSelectsAContextAwareCardioWorkout() {
         let input = HomeRecommendationInput(
             weeklySetsByMuscle: balancedSets(),

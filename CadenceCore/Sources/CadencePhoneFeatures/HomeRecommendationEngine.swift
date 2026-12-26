@@ -237,6 +237,8 @@ public enum HomeRecommendationEngine {
         let proportionalGap: Double
         let remaining: Double
         let strength: StrengthGap?
+        /// The next muscles behind, to round out a strength workout.
+        var otherGaps: [StrengthGap] = []
     }
 
     private struct StrengthGap {
@@ -326,7 +328,7 @@ public enum HomeRecommendationEngine {
         let context = Context(input)
         guard input.goalsKnown else { return browseRecommendation(context: context) }
         let needs = orderedNeeds(context)
-        let candidates = needs.flatMap { candidates(for: $0, context: context) }
+        let candidates = needs.flatMap { Self.candidates(for: $0, context: context) }
         if let pick = candidates.first(where: { !context.recent.contains($0.id) }) {
             return pick
         }
@@ -405,7 +407,8 @@ public enum HomeRecommendationEngine {
                                   key: "strength.\(top.group.rawValue)",
                                   proportionalGap: top.remaining / top.target,
                                   remaining: top.remaining,
-                                  strength: top))
+                                  strength: top,
+                                  otherGaps: Array(gaps.dropFirst())))
             }
         }
 
@@ -450,7 +453,7 @@ public enum HomeRecommendationEngine {
         switch need.goal {
         case .strength:
             guard let gap = need.strength else { return [] }
-            return strengthCandidates(for: gap, context: context)
+            return strengthCandidates(for: gap, others: need.otherGaps, context: context)
         case .cardio:
             return cardioCandidates(for: need, context: context)
         case .yoga:
@@ -460,12 +463,25 @@ public enum HomeRecommendationEngine {
 
     // MARK: Strength
 
+    /// How much an exercise must do for a muscle to be offered for it.
+    private enum MuscleRole {
+        /// Counts in full towards the weekly sets.
+        case full
+        /// Also the listed choices that count in part, such as a hanging leg raise for the abs.
+        case fullOrPart
+        /// Only the listed choices that merely support it, such as a deadlift for the lower back.
+        case support
+    }
+
+    /// Exercises for a muscle, best first.
     private static func eligibleStrengthExercises(for group: MuscleGroup,
+                                                  role: MuscleRole = .full,
                                                   context: Context) -> [ExerciseTemplate] {
         let input = context.input
         let excluded = Set(input.excludedMovementNames.map {
             $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         })
+        let preferred = exerciseChoices(for: group).map { $0.lowercased() }
         let candidates = ExerciseLibrary.starter.filter { template in
             guard template.volumeEligible else { return false }
             let suggested = SuggestedExerciseCandidate(template: template)
@@ -473,7 +489,13 @@ public enum HomeRecommendationEngine {
             let trainsGroup = template.directMuscles.contains(group)
                 || template.primaryMuscleGroups.contains(group)
                 || template.primaryMuscles.contains { MuscleGroup.canonical($0) == group }
-            guard trainsGroup else { return false }
+            let isListed = preferred.contains(template.name.lowercased())
+            let fits = switch role {
+            case .full: trainsGroup
+            case .fullOrPart: trainsGroup || isListed && template.indirectMuscles.contains(group)
+            case .support: !trainsGroup && isListed && template.stabilizerMuscles.contains(group)
+            }
+            guard fits else { return false }
             guard !excluded.contains(template.name.lowercased()) else { return false }
             if let allowed = input.availableEquipment {
                 guard let equipment = template.equipment, allowed.contains(equipment) else {
@@ -486,7 +508,6 @@ public enum HomeRecommendationEngine {
             }
             return true
         }
-        let preferred = exerciseChoices(for: group).map { $0.lowercased() }
         let byName = Dictionary(candidates.map { ($0.name.lowercased(), $0) },
                                 uniquingKeysWith: { first, _ in first })
         var ordered: [ExerciseTemplate] = []
@@ -503,7 +524,21 @@ public enum HomeRecommendationEngine {
         return ordered
     }
 
-    private static func strengthCandidates(for gap: StrengthGap,
+    /// Exercises that train nothing but this muscle are one movement on other
+    /// equipment, such as a back extension and a machine back extension: keep the
+    /// first. Listed choices are varied by hand, and lifts for several muscles differ.
+    private static func varied(_ templates: some Sequence<ExerciseTemplate>,
+                               for group: MuscleGroup) -> [ExerciseTemplate] {
+        let listed = Set(exerciseChoices(for: group).map { $0.lowercased() })
+        var hasOne = false
+        return templates.filter { template in
+            guard template.directMuscles.count <= 1 else { return true }
+            defer { hasOne = true }
+            return !hasOne || listed.contains(template.name.lowercased())
+        }
+    }
+
+    private static func strengthCandidates(for gap: StrengthGap, others: [StrengthGap],
                                            context: Context) -> [HomeRecommendation] {
         let input = context.input
         let eligible = eligibleStrengthExercises(for: gap.group, context: context)
@@ -524,11 +559,10 @@ public enum HomeRecommendationEngine {
         }
 
         let exerciseCount = max(2, Int(ceil(Double(totalRemaining) / Double(preferredSets))))
-        let count = min(eligible.count, max(1, exerciseCount))
-        let variants = min(2, max(1, eligible.count - count + 1))
         var results: [HomeRecommendation] = []
-        for offset in 0..<variants {
-            let chosenTemplates = Array(eligible.dropFirst(offset).prefix(count))
+        let choices = eligibleStrengthExercises(for: gap.group, role: .fullOrPart, context: context)
+        for offset in 0..<min(2, choices.count) {
+            let chosenTemplates = Array(varied(choices.dropFirst(offset), for: gap.group).prefix(exerciseCount))
             guard !chosenTemplates.isEmpty else { continue }
             var remaining = totalRemaining
             var items: [PlanItem] = []
@@ -540,8 +574,26 @@ public enum HomeRecommendationEngine {
                                       reps: reps, targetSets: sets))
             }
             guard !items.isEmpty else { continue }
-            let plannedSets = items.reduce(0) { $0 + ($1.targetSets ?? 0) }
+            // Too few different movements for this muscle: the next muscles behind fill
+            // the workout, then lifts that support it, never the same exercise again.
+            var groups = [gap.group]
+            var names = Set(items.map { $0.movement.lowercased() })
+            func add(_ template: ExerciseTemplate, sets: Int) {
+                guard items.count < exerciseCount, names.insert(template.name.lowercased()).inserted else { return }
+                items.append(PlanItem(id: items.count, movement: template.name, reps: reps,
+                                      targetSets: min(preferredSets, max(1, sets))))
+            }
             let keyLine = exerciseKeyLine(items.map(\.movement))
+            for other in others where items.count < exerciseCount {
+                guard let template = eligibleStrengthExercises(for: other.group, context: context)
+                    .dropFirst(offset).first(where: { !names.contains($0.name.lowercased()) }) else { continue }
+                groups.append(other.group)
+                add(template, sets: Int(other.remaining.rounded(.up)))
+            }
+            for template in eligibleStrengthExercises(for: gap.group, role: .support, context: context) {
+                add(template, sets: preferredSets)
+            }
+            let plannedSets = items.reduce(0) { $0 + ($1.targetSets ?? 0) }
             let planID = "v3.strength.routine.\(gap.group.rawValue).\(offset)."
                 + items.map { slug($0.movement) }.joined(separator: ".")
             let plan = WorkoutPlan(id: planID,
@@ -569,7 +621,7 @@ public enum HomeRecommendationEngine {
                 timeOfDay: context.timeOfDay,
                 weather: input.weather,
                 createdAt: input.now,
-                targetMuscleGroups: [gap.group],
+                targetMuscleGroups: groups,
                 primaryMuscle: gap.group,
                 equipment: nil,
                 evidence: baseEvidence))

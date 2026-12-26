@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import CadenceCore
 
@@ -30,8 +31,8 @@ struct WorkoutTypeTests {
         #expect(CompendiumMETCatalog.cardio(.dance) == 6)
         let decoded = try JSONDecoder().decode([CardioType].self, from: Data("[\"dance\"]".utf8))
         #expect(decoded == [.dance])
-        #expect(ActivityXMLReader.cardioType("Dance") == .dance)
-        #expect(ActivityXMLReader.cardioType("social dancing") == .dance)
+        #expect(ActivitySportName.cardioType("Dance") == .dance)
+        #expect(ActivitySportName.cardioType("social dancing") == .dance)
     }
 
     @Test func rowingUsesGPS() {

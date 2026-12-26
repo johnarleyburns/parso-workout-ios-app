@@ -17,7 +17,7 @@ struct HomeWorkoutStartChoiceTests {
         let choices = HomeWorkoutStartChoice.allChoices
         #expect(choices.map(\.title) == [
             "Strength", "Cardio",
-            "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Boxing", "Other",
+            "Run", "Walk", "Cycle", "Rowing", "Swim", "Elliptical", "Stairs", "Dance", "Boxing", "Other",
             "Cardio for You"
         ])
         #expect(!choices.contains(.strength(.suggested)))

@@ -18,6 +18,10 @@ on:
         type: choice
         options: [both, dark, light]
         default: both
+      only:
+        description: Retake one phone or iPad picture, such as workout (empty takes all)
+        type: string
+        default: ""
       every_screen:
         description: Also capture every screen, for a design check (slow, never published)
         type: boolean
@@ -27,6 +31,7 @@ permissions:
   contents: read
 
 env:
+  CADENCE_SCREENSHOT_ONLY: ${{ inputs.only }}
   CADENCE_SCREENSHOT_EVERY_SCREEN: ${{ inputs.every_screen && '1' || '0' }}
 
 jobs:

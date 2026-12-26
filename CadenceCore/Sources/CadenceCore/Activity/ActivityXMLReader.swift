@@ -182,6 +182,7 @@ public enum ActivitySportName {
         if key.contains("stair") { return .stairClimber }
         if key.contains("hiit") || key.contains("highintensity") { return .hiit }
         if key.contains("boxing") { return .boxing }
+        if key.contains("danc") { return .dance }
         return .other
     }
 

@@ -1547,7 +1547,7 @@ extension CardioWorkout: Equatable, Hashable {
 #endif
 
 public enum CardioType: String, CaseIterable, Codable, Sendable, Identifiable {
-    case run, cycle, swim, boxing, hiit, walk, rowing, elliptical, stairClimber, other
+    case run, cycle, swim, boxing, hiit, walk, rowing, elliptical, stairClimber, dance, other
 
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
@@ -1573,6 +1573,7 @@ public enum CardioType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .rowing: return coreText("Rowing")
         case .elliptical: return coreText("Elliptical")
         case .stairClimber: return coreText("Stairs")
+        case .dance: return coreText("Dance")
         case .other: return coreText("Custom")
         }
     }
@@ -1587,6 +1588,7 @@ public enum CardioType: String, CaseIterable, Codable, Sendable, Identifiable {
         case .rowing: return "figure.rower"
         case .elliptical: return "figure.elliptical"
         case .stairClimber: return "figure.stairs"
+        case .dance: return "figure.dance"
         case .other: return "figure.mixed.cardio"
         }
     }
@@ -1612,7 +1614,7 @@ public extension CardioType {
         case .cycle: .cycling
         case .swim: .swimming
         case .rowing: .rowing
-        case .boxing, .hiit, .elliptical, .stairClimber, .other: .walkingRunning
+        case .boxing, .hiit, .elliptical, .stairClimber, .dance, .other: .walkingRunning
         }
     }
 }

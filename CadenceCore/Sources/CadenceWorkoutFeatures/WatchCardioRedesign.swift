@@ -89,6 +89,7 @@ extension WorkoutConfigurationSpec.CardioKind {
         case .rowing: .rowing
         case .elliptical: .elliptical
         case .stairClimber: .stairClimber
+        case .dance: .dance
         case .other, .strength: .other
         }
     }

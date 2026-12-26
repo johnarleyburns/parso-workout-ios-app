@@ -54,6 +54,8 @@ public enum RedesignCardioStartPresenter {
                                kind: .cardio(.elliptical)),
         RedesignCardioActivity(id: "stairClimber", title: "Stair Climber", symbol: "figure.stairs",
                                kind: .cardio(.stairClimber)),
+        RedesignCardioActivity(id: "dance", title: "Dance", symbol: "figure.dance",
+                               kind: .cardio(.dance)),
         RedesignCardioActivity(id: "other", title: "Other", symbol: "figure.mixed.cardio",
                                kind: .cardio(.other)),
         RedesignCardioActivity(id: "custom", title: "Custom activity", symbol: "plus.circle",

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import CadenceCore
 
@@ -19,6 +20,19 @@ struct WorkoutTypeTests {
         #expect(WorkoutType.stairClimber.displayName == "Stairs")
         #expect(CardioType.stairClimber.displayName == "Stairs")
         #expect(CardioType(rawValue: "stairClimber") == .stairClimber)
+    }
+
+    @Test func danceIsAnIndoorCardioTypeEverywhere() throws {
+        #expect(WorkoutType.selectableCardio.contains(.dance))
+        #expect(WorkoutType(cardioType: .dance) == .dance)
+        #expect(WorkoutType.dance.cardioType == .dance)
+        #expect(!CardioType.dance.usesGPS)
+        #expect(CardioType.dance.displayName == "Dance")
+        #expect(CompendiumMETCatalog.cardio(.dance) == 6)
+        let decoded = try JSONDecoder().decode([CardioType].self, from: Data("[\"dance\"]".utf8))
+        #expect(decoded == [.dance])
+        #expect(ActivitySportName.cardioType("Dance") == .dance)
+        #expect(ActivitySportName.cardioType("social dancing") == .dance)
     }
 
     @Test func rowingUsesGPS() {

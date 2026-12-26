@@ -147,6 +147,8 @@ xcrun simctl install "$udid" "$app"
 
 capture() {
   local appearance="$1" name="$2" delay="$3"; shift 3
+  # Retake a single picture with CADENCE_SCREENSHOT_ONLY=workout.
+  if [ -n "${CADENCE_SCREENSHOT_ONLY:-}" ] && [ "$CADENCE_SCREENSHOT_ONLY" != "$name" ]; then return 0; fi
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed \
     "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null
@@ -235,7 +237,7 @@ capture_appearance() {
   capture "$appearance" cardio 12 -CadenceScreenshotCardio
   # The live workout is saved, and a relaunch would bring it back paused; keep it
   # last. The wait lets the exercise photos load.
-  capture "$appearance" workout 75 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  capture "$appearance" workout 30 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
   # The marketing workout launch persisted an active session. Reinstall the
   # app before the catalogue so its walk starts from clean, deterministic seed
   # state rather than recovering the marketing session on launch.

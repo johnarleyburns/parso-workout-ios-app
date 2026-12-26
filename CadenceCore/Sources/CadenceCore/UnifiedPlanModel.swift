@@ -937,6 +937,7 @@ public enum CardioActivity: Codable, Equatable, Sendable {
     case swim
     case elliptical
     case stairs
+    case dance
     case other(String)
 }
 

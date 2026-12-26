@@ -155,6 +155,7 @@ extension CardioType {
         case .rowing: return .rowing
         case .elliptical: return .elliptical
         case .stairClimber: return .stairClimber
+        case .dance: return .dance
         case .other: return .other
         }
     }

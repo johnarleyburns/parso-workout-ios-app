@@ -22,6 +22,7 @@ enum ManualCardioActivity: String, CaseIterable, Identifiable {
     case swim = "Swim"
     case elliptical = "Elliptical"
     case stairs = "Stairs"
+    case dance = "Dance"
     case other = "Custom"
 
     var id: String { rawValue }
@@ -35,6 +36,7 @@ enum ManualCardioActivity: String, CaseIterable, Identifiable {
         case .swim: self = .swim
         case .elliptical: self = .elliptical
         case .stairs: self = .stairs
+        case .dance: self = .dance
         case .other: self = .other
         }
     }
@@ -48,6 +50,7 @@ enum ManualCardioActivity: String, CaseIterable, Identifiable {
         case .swim: return .swim
         case .elliptical: return .elliptical
         case .stairs: return .stairs
+        case .dance: return .dance
         case .other: return .other(otherName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                    ? "Custom"
                                    : otherName.trimmingCharacters(in: .whitespacesAndNewlines))

@@ -17,6 +17,7 @@ extension WatchWorkoutManager {
         case "rowing": return .rowing
         case "elliptical": return .elliptical
         case "stairClimber", "stairclimber", "stair_climber", "stairs": return .stairClimbing
+        case "dance": return .cardioDance
         case "yoga": return .yoga
         case "meditation": return .mindAndBody
         case "other": return .other
@@ -244,6 +245,7 @@ extension WatchWorkoutManager {
         case .rowing: return "rowing"
         case .elliptical: return "elliptical"
         case .stairClimbing: return "stairClimber"
+        case .cardioDance: return "dance"
         case .yoga: return "yoga"
         case .mindAndBody: return "meditation"
         case .other: return "other"

@@ -16,7 +16,7 @@ struct RedesignPhase4Tests {
         let rows = RedesignCardioStartPresenter.activities
         #expect(rows.map(\.title) == [
             "Run", "Walk", "Cycle", "Swim", "Rowing", "Elliptical",
-            "Stair Climber", "Other", "Custom activity"
+            "Stair Climber", "Dance", "Other", "Custom activity"
         ])
         #expect(rows.map(\.kind).contains(.cardio(.run)))
         #expect(rows.map(\.kind).contains(.cardio(.stairClimber)))

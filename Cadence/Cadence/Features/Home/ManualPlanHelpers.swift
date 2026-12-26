@@ -37,6 +37,7 @@ func cardioActivityName(_ activity: CardioActivity) -> String {
     case .swim: return String(localized: "Swim")
     case .elliptical: return String(localized: "Elliptical")
     case .stairs: return String(localized: "Stairs")
+    case .dance: return String(localized: "Dance")
     case let .other(value): return value
     }
 }

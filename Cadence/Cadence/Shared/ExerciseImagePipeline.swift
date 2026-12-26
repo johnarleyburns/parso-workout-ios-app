@@ -238,7 +238,12 @@ private actor ExerciseImageDecodeLimiter {
 /// bounded concurrency pool instead of one global serial queue.
 private actor ExerciseImageDecoder {
     static let shared = ExerciseImageDecoder()
+    #if targetEnvironment(simulator)
+    // The simulator's software HEIC decoder can hang when several photos decode at once.
+    private static let limiter = ExerciseImageDecodeLimiter(limit: 1)
+    #else
     private static let limiter = ExerciseImageDecodeLimiter(limit: 3)
+    #endif
 
     nonisolated func decode(request: ExerciseImageSlotRequest,
                             container: ModelContainer?) async -> ExerciseDecodedBitmap? {

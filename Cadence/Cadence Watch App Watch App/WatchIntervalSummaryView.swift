@@ -111,6 +111,7 @@ struct WatchIntervalSummaryView: View {
         case .hiit: return String(localized: "Intervals saved")
         case .elliptical: return String(localized: "Elliptical saved")
         case .stairClimber: return String(localized: "Stairs saved")
+        case .dance: return String(localized: "Dance saved")
         case .other: return String(localized: "Cardio saved")
         }
     }

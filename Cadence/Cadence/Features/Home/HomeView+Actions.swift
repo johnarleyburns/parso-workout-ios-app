@@ -129,6 +129,7 @@ extension HomeView {
                     case .swim: type = .swim
                     case .elliptical: type = .elliptical
                     case .stairClimber: type = .stairClimber
+                    case .dance: type = .dance
                     case .hiit: type = .hiit
                     case .boxing: type = .boxing
                     case .other: type = nil
@@ -254,6 +255,7 @@ extension HomeView {
             case .swim: type = .swim
             case .elliptical: type = .elliptical
             case .stairClimber: type = .stairClimber
+            case .dance: type = .dance
             case .hiit: type = .hiit
             case .boxing: type = .boxing
             case .other: type = nil

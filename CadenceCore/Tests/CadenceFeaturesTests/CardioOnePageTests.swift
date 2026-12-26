@@ -134,7 +134,7 @@ struct CardioOnePageTests {
         let intervals = try watch("WatchIntervalView.swift")
         #expect(intervals.contains("usesGPS ? [.controls, .main, .map, .heart] : [.controls, .main, .heart]"))
         let map = try watch("WatchRoutePage.swift")
-        #expect(map.contains("interactionModes: []"))
+        #expect(map.contains("interactionModes: isInteractive ? [.pan, .zoom] : []"))
         #expect(map.contains(".ignoresSafeArea()"))
     }
 

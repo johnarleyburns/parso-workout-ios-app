@@ -210,12 +210,7 @@ private struct RaceLegView: View {
                     }
                 }
             } else {
-                OutdoorRouteMapView(location: location, recorder: recorder)
-                    .allowsHitTesting(false)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 240)
-                    .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-                    .accessibilityIdentifier("race.map")
+                OutdoorRouteCard(location: location, recorder: recorder, height: 240, identifier: "race.map")
             }
         }
     }

@@ -258,6 +258,36 @@ import Testing
         #expect(try text(root + "WatchCardioSummaryView.swift").contains("metrics.elevationText"))
         #expect(try text(root + "WatchCardioSessionView.swift").contains("route.track.elevation"))
     }
+
+    // MARK: Laps and the map
+
+    @Test func lapsNeverReplaceTheNormalNumbers() throws {
+        let faces = try text("Cadence/Cadence Watch App Watch App/WatchCardioDetailFaces.swift")
+        let start = try #require(faces.range(of: "struct WatchCardioLapsFace"))
+        let laps = faces[start.upperBound...].prefix(900)
+        #expect(laps.contains("WatchCardioOverviewFace("))
+        #expect(!laps.contains("WatchMetricText("))
+    }
+
+    @Test func everyLiveOutdoorMapMovesAndZooms() throws {
+        let features = "Cadence/Cadence/Features/"
+        for path in ["Cardio/OutdoorCardioView", "Cardio/RaceRecordView", "Intervals/IntervalRoutePanel"] {
+            #expect(try text(features + path + ".swift").contains("OutdoorRouteCard("), "\(path)")
+        }
+        let map = try text(features + "Cardio/OutdoorLiveViews.swift")
+        #expect(map.contains("interactionModes: isLarge ? .all : [.pan, .zoom]"))
+        // The map stops following once it was moved, until the location button.
+        let watch = try text("Cadence/Cadence Watch App Watch App/WatchRoutePage.swift")
+        for source in [map, watch] {
+            #expect(source.contains("position.positionedByUser || position.followsUserLocation"))
+            #expect(source.contains("MapUserLocationButton()"))
+        }
+        #expect(watch.contains(".onTapGesture"))
+        #expect(watch.contains("WatchRouteMap(isActive: isExploring, isInteractive: true)"))
+        for page in ["WatchCardioSessionView", "WatchIntervalView"] {
+            #expect(try text("Cadence/Cadence Watch App Watch App/\(page).swift").contains("WatchRoutePage("))
+        }
+    }
 }
 
 /// Moderate or Vigorous on a strength workout is credited when it ends.

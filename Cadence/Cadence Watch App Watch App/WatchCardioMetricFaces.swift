@@ -41,6 +41,8 @@ struct WatchCardioOverviewFace: View {
     let kind: WorkoutConfigurationSpec.CardioKind
     let spec: WorkoutConfigurationSpec
     let presentation: WatchCardioLivePresentation
+    /// The laps face shows its laps in place of elevation, sensors and target.
+    var showsExtras = true
 
     private var lapCount: Int {
         kind == .swim ? metrics.lapCount : metrics.manualLapCount
@@ -140,17 +142,19 @@ struct WatchCardioOverviewFace: View {
                     .watchBody()
                     .foregroundStyle(WatchTone.secondary)
             }
-            if let elevation = metrics.elevationText {
-                Text(verbatim: elevation).watchBodySemibold().monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(Text("Elevation") + Text(verbatim: " " + elevation))
-                    .accessibilityIdentifier("watch.cardio.elevation")
+            if showsExtras {
+                if let elevation = metrics.elevationText {
+                    Text(verbatim: elevation).watchBodySemibold().monospacedDigit()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(Text("Elevation") + Text(verbatim: " " + elevation))
+                        .accessibilityIdentifier("watch.cardio.elevation")
+                }
+                if let sensors = metrics.sensorText {
+                    Text(verbatim: sensors).watchBodySemibold().monospacedDigit().foregroundStyle(WatchTone.cardio)
+                        .accessibilityIdentifier("watch.cardio.sensors")
+                }
+                targetLine
             }
-            if let sensors = metrics.sensorText {
-                Text(verbatim: sensors).watchBodySemibold().monospacedDigit().foregroundStyle(WatchTone.cardio)
-                    .accessibilityIdentifier("watch.cardio.sensors")
-            }
-            targetLine
         }
     }
 

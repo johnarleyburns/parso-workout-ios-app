@@ -99,19 +99,44 @@ struct OutdoorGoalView: View {
     }
 }
 
-/// The route so far. On the workout screen it keeps the whole route in view by
-/// itself and opens larger with a tap; there, people can pan and zoom freely.
+/// The route on a live workout screen: move and zoom it right there, or open it large.
+struct OutdoorRouteCard: View {
+    let location: LocationTracker
+    let recorder: CardioRecorder?
+    var height: CGFloat = 260
+    let identifier: String
+    @State private var showingLarge = false
+
+    var body: some View {
+        OutdoorRouteMapView(location: location, recorder: recorder)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
+            .accessibilityIdentifier(identifier)
+            .overlay(alignment: .bottomTrailing) {
+                CadenceCircleButton(systemImage: "arrow.up.left.and.arrow.down.right", label: "Opens the large map",
+                                    accessibilityIdentifier: "\(identifier).large") { showingLarge = true }
+                    .padding(8)
+            }
+            .sheet(isPresented: $showingLarge) {
+                OutdoorRouteSheet { OutdoorRouteMapView(location: location, recorder: recorder, isLarge: true) }
+            }
+    }
+}
+
+/// The route so far. It keeps the whole route in view by itself until someone
+/// moves or zooms the map; from then on their view of it stays.
 struct OutdoorRouteMapView: View {
     let location: LocationTracker
     let recorder: CardioRecorder?
-    var isInteractive = false
+    var isLarge = false
 
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var frame: LiveRoute.Frame?
 
     var body: some View {
         let fixes = LiveRoute.points(location.fixes)
-        Map(position: $position, interactionModes: isInteractive ? .all : []) {
+        Map(position: $position, interactionModes: isLarge ? .all : [.pan, .zoom]) {
             UserAnnotation()
             if fixes.count > 1 {
                 MapPolyline(coordinates: fixes.map {
@@ -128,19 +153,18 @@ struct OutdoorRouteMapView: View {
             }
         }
         .mapControls {
-            if isInteractive {
-                MapUserLocationButton()
+            MapUserLocationButton()
+            if isLarge {
                 MapCompass()
                 MapScaleView()
             }
         }
         .onAppear { follow(fixes) }
         .onChange(of: fixes.last) { _, _ in
-            // Someone looking around the large map keeps their own view of it.
-            if !isInteractive { follow(LiveRoute.points(location.fixes)) }
+            follow(LiveRoute.points(location.fixes))
         }
         .overlay(alignment: .top) { status(hasRoute: !fixes.isEmpty) }
-        .accessibilityElement(children: isInteractive ? .contain : .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Route map, \(Format.distance(recorder?.distanceMeters ?? 0))")
     }
 
@@ -165,6 +189,8 @@ struct OutdoorRouteMapView: View {
     }
 
     private func follow(_ fixes: [LocationFix]) {
+        // Moved by hand, or sent back to where they are with the location button.
+        if frame != nil, position.positionedByUser || position.followsUserLocation { return }
         guard let next = LiveRoute.frame(around: fixes, current: frame), next != frame else { return }
         frame = next
         position = .region(MKCoordinateRegion(

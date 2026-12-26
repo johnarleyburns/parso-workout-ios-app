@@ -134,7 +134,7 @@ struct MainActorPlagueRegressionTests {
         #expect(!outdoor.contains("private let tick = Timer.publish"))
         #expect(outdoor.contains("PhoneCardioTickTicker"))
         #expect(outdoor.contains("OutdoorLiveMetricsSection"))
-        #expect(outdoor.contains("OutdoorRouteMapView"))
+        #expect(outdoor.contains("OutdoorRouteCard"))
         #expect(outdoor.contains("TimelineView(.periodic(from: .now, by: 1))"))
         let outdoorShell = try chunk(outdoor,
                                      from: "private struct OutdoorCardioLiveScreen",

@@ -1,29 +1,25 @@
 import SwiftUI
-import MapKit
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// Compact live route panel for a GPS interval session. It shows the same
-/// growing polyline as the steady cardio screen, plus distance to the interval
-/// timer, without replacing the phase colour/countdown that drives the workout.
+/// The live route of a GPS interval session: the same map as the steady cardio
+/// screen, plus distance and pace, without replacing the countdown.
 struct IntervalRoutePanel: View {
-    let coordinates: [CLLocationCoordinate2D]
-    let distanceMeters: Double
-    let paceSecPerKm: Double?
+    let location: LocationTracker
+    let recorder: CardioRecorder?
+
+    private var distanceMeters: Double { recorder?.distanceMeters ?? 0 }
+    private var paceSecPerKm: Double? {
+        recorder.flatMap {
+            CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters, seconds: TimeInterval($0.elapsed))
+        }
+    }
 
     var body: some View {
         VStack(spacing: 6) {
-            Map(position: .constant(.userLocation(fallback: .automatic))) {
-                UserAnnotation()
-                if coordinates.count > 1 {
-                    MapPolyline(coordinates: coordinates).stroke(.blue, lineWidth: 5)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-            .accessibilityIdentifier("interval.map")
-            .accessibilityLabel("Route map, \(Format.distance(distanceMeters))")
+            OutdoorRouteCard(location: location, recorder: recorder, height: 320, identifier: "interval.map")
 
             CadenceFlowLayout(spacing: CadenceTheme.chipGap) {
                 Label(Format.distance(distanceMeters), systemImage: "location.fill")

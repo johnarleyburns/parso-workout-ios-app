@@ -5,11 +5,50 @@ import MapKit
 import SwiftUI
 
 /// The route so far, on the whole Watch face. Swipe right from the numbers of any
-/// outdoor workout. It keeps the route in view by itself, so swiping always
-/// changes the page and never drags the map.
+/// outdoor workout. A swipe here changes the page; a tap opens the same map to
+/// move with a finger and zoom, for finding the way.
 struct WatchRoutePage: View {
     /// The map stays still while another page is showing.
     let isShowing: Bool
+    @Environment(WatchWorkoutManager.self) private var manager
+    @State private var isExploring = false
+
+    var body: some View {
+        WatchRouteMap(isActive: isShowing && !isExploring, isInteractive: false)
+            .allowsHitTesting(false)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .watchCaptionSemibold()
+                    .foregroundStyle(WatchTone.primary)
+                    .padding(8)
+                    .background(Circle().fill(WatchTone.canvas.opacity(0.75)))
+                    .padding(8)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                WatchHaptics.tap()
+                isExploring = true
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $isExploring) {
+                WatchRouteMap(isActive: isExploring, isInteractive: true)
+                    .accessibilityIdentifier("watch.cardio.map.explore")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Route map"))
+            .accessibilityValue(Text(verbatim: DistanceFormat.distance(
+                manager.route.distanceMeters, unit: DistanceFormat.storedUnit())))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { isExploring = true }
+            .accessibilityIdentifier("watch.cardio.map")
+    }
+}
+
+/// One Apple map for both: following the route by itself, or explored by hand.
+private struct WatchRouteMap: View {
+    let isActive: Bool
+    let isInteractive: Bool
     @Environment(WatchWorkoutManager.self) private var manager
 
     @State private var fixes: [LocationFix] = []
@@ -17,7 +56,7 @@ struct WatchRoutePage: View {
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
 
     var body: some View {
-        Map(position: $position, interactionModes: []) {
+        Map(position: $position, interactionModes: isInteractive ? [.pan, .zoom] : []) {
             UserAnnotation()
             if fixes.count > 1 {
                 MapPolyline(coordinates: fixes.map(Self.coordinate))
@@ -31,7 +70,10 @@ struct WatchRoutePage: View {
                 .annotationTitles(.hidden)
             }
         }
-        .mapControlVisibility(.hidden)
+        .mapControls {
+            if isInteractive { MapUserLocationButton() }
+        }
+        .mapControlVisibility(isInteractive ? .automatic : .hidden)
         .ignoresSafeArea()
         .overlay(alignment: .bottom) {
             if fixes.isEmpty {
@@ -44,24 +86,20 @@ struct WatchRoutePage: View {
                     .padding(.bottom, 8)
             }
         }
-        .toolbar(.hidden, for: .navigationBar)
-        .task(id: isShowing) {
-            while isShowing, !Task.isCancelled {
+        .task(id: isActive) {
+            while isActive, !Task.isCancelled {
                 refresh()
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Route map"))
-        .accessibilityValue(Text(verbatim: DistanceFormat.distance(
-            manager.route.distanceMeters, unit: DistanceFormat.storedUnit())))
-        .accessibilityIdentifier("watch.cardio.map")
     }
 
     private func refresh() {
         let all = recorded
         guard all.last != fixes.last || fixes.isEmpty else { return }
         fixes = LiveRoute.points(all)
+        // Moved by hand, or sent back to where they are with the location button.
+        if frame != nil, position.positionedByUser || position.followsUserLocation { return }
         guard let next = LiveRoute.frame(around: fixes, current: frame), next != frame else { return }
         frame = next
         withAnimation {

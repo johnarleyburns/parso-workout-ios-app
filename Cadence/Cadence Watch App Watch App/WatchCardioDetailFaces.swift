@@ -146,31 +146,23 @@ struct WatchCardioTimeFace: View {
     }
 }
 
-/// Screen 051 — laps face: current lap, previous split and completed count.
+/// Screen 051 — laps face: the normal numbers, then this lap and the one before.
 struct WatchCardioLapsFace: View {
     let metrics: CardioMetricsModel
+    let kind: WorkoutConfigurationSpec.CardioKind
     let spec: WorkoutConfigurationSpec
+    let presentation: WatchCardioLivePresentation
     let lapCount: Int
 
-    private var currentLapNumber: Int { max(1, lapCount + 1) }
-
     var body: some View {
-        VStack(spacing: 6) {
-            WatchMetricText(text: String(localized: "Lap \(currentLapNumber)"), baseSize: 42)
-                .accessibilityLabel(Text("Lap \(currentLapNumber)"))
+        VStack(spacing: 5) {
+            WatchCardioOverviewFace(metrics: metrics, kind: kind, spec: spec,
+                                    presentation: presentation, showsExtras: false)
+            row(Text("Lap \(lapCount + 1)"), value: WatchCardioMetricFormat.shortElapsed(metrics.currentLapSeconds))
                 .accessibilityIdentifier("watch.cardio.laps.currentLap")
-            row(Text("Current"), value: WatchCardioMetricFormat.shortElapsed(metrics.currentLapSeconds))
-            row(Text("Previous"), value: metrics.previousLapSeconds.map {
-                WatchCardioMetricFormat.shortElapsed($0)
-            } ?? "—")
-            Text("\(lapCount) completed")
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.accent)
-                .accessibilityIdentifier("watch.cardio.laps.completed")
-            if let progress = spec.goalProgress(elapsed: metrics.elapsed,
-                                                 distanceMeters: metrics.distanceMeters) {
-                WatchLinearProgressBar(progress: progress, tint: WatchTone.accent)
-                    .padding(.horizontal, 4)
+            if let previous = metrics.previousLapSeconds {
+                row(Text("Previous"), value: WatchCardioMetricFormat.shortElapsed(previous))
+                    .accessibilityIdentifier("watch.cardio.laps.previous")
             }
         }
         .frame(maxWidth: .infinity, alignment: .top)
@@ -178,15 +170,12 @@ struct WatchCardioLapsFace: View {
 
     private func row(_ label: Text, value: String) -> some View {
         HStack(spacing: 4) {
-            label
-                .watchBodySemibold()
-                .foregroundStyle(WatchTone.primary)
+            label.foregroundStyle(WatchTone.accent)
             Spacer(minLength: 4)
-            Text(value)
-                .watchBodySemibold()
-                .monospacedDigit()
-                .foregroundStyle(WatchTone.primary)
+            Text(verbatim: value).monospacedDigit().foregroundStyle(WatchTone.primary)
         }
+        .watchBodySemibold()
+        .accessibilityElement(children: .combine)
     }
 }
 

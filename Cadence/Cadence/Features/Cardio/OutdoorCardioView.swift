@@ -134,7 +134,6 @@ private struct OutdoorCardioLiveScreen: View {
     @Environment(AppModel.self) var model
     @Environment(AppSettings.self) var settings
 
-    @State private var showingRoute = false
     @State private var locked = false
     @State private var showingHR = false
     @State private var showingSounds = false
@@ -168,17 +167,7 @@ private struct OutdoorCardioLiveScreen: View {
                     if let goalMeters {
                         OutdoorGoalView(recorder: recorder, type: type, goalMeters: goalMeters)
                     }
-                    Button { showingRoute = true } label: {
-                        OutdoorRouteMapView(location: model.location, recorder: recorder)
-                            .allowsHitTesting(false)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: CadenceTheme.cardRadius, style: .continuous))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Opens the large map")
-                    .accessibilityIdentifier("outdoor.map")
+                    OutdoorRouteCard(location: model.location, recorder: recorder, identifier: "outdoor.map")
                     if let recorder, !recorder.laps.isEmpty {
                         OutdoorLapRow(recorder: recorder)
                     }
@@ -209,11 +198,6 @@ private struct OutdoorCardioLiveScreen: View {
                             },
                             idPrefix: "outdoor")
                     }
-                }
-            }
-            .sheet(isPresented: $showingRoute) {
-                OutdoorRouteSheet {
-                    OutdoorRouteMapView(location: model.location, recorder: recorder, isInteractive: true)
                 }
             }
             .sheet(isPresented: $showingHR) {

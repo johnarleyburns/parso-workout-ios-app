@@ -89,7 +89,8 @@ struct WatchCardioView: View {
         case .time:
             WatchCardioTimeFace(metrics: metrics, spec: spec)
         case .laps:
-            WatchCardioLapsFace(metrics: metrics, spec: spec, lapCount: activeLapCount)
+            WatchCardioLapsFace(metrics: metrics, kind: kind, spec: spec,
+                                presentation: presentation, lapCount: activeLapCount)
         case .target:
             WatchCardioTargetFace(metrics: metrics, spec: spec, presentation: presentation)
         }

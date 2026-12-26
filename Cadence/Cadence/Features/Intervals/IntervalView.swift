@@ -1,6 +1,5 @@
 import SwiftUI
 import Combine
-import MapKit
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -226,7 +225,7 @@ struct IntervalView: View {
         }
         .sheet(isPresented: $showingRoute) {
             CardioInfoSheet(title: "Route") {
-                IntervalRouteReadout(location: model.location, recorder: recorder)
+                IntervalRoutePanel(location: model.location, recorder: recorder)
                     .frame(minHeight: 280)
             }
         }
@@ -287,22 +286,5 @@ struct IntervalView: View {
         runner.skipPhase()
         cueScheduler?.resetForNewPhase()
         if runner.isComplete && !finished { Task { await finish(elapsedOverride: preSkipElapsed) } }
-    }
-}
-
-private struct IntervalRouteReadout: View {
-    let location: LocationTracker
-    let recorder: CardioRecorder?
-
-    var body: some View {
-        IntervalRoutePanel(
-            coordinates: location.fixes.map {
-                CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon)
-            },
-            distanceMeters: recorder?.distanceMeters ?? 0,
-            paceSecPerKm: recorder.flatMap {
-                CardioMath.paceSecPerKm(distanceMeters: $0.distanceMeters,
-                                        seconds: TimeInterval($0.elapsed))
-            })
     }
 }

@@ -142,9 +142,9 @@ struct LiveCardioRedesignTests {
     @Test func theLiveScreenShowsTheRouteAndTheGoalWithoutATap() throws {
         let live = try phone("Features/Cardio/OutdoorCardioView.swift")
         let shell = try #require(live.range(of: "private struct OutdoorCardioLiveScreen"))
-        let sheet = try #require(live.range(of: ".sheet(isPresented: $showingRoute)"))
+        let sheet = try #require(live.range(of: ".sheet(isPresented: $showingHR)"))
         let page = live[shell.upperBound..<sheet.lowerBound]
-        #expect(page.contains("OutdoorRouteMapView("))
+        #expect(page.contains("OutdoorRouteCard("))
         #expect(page.contains("OutdoorGoalView("))
     }
 

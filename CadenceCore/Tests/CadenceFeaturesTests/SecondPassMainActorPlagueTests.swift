@@ -88,7 +88,7 @@ struct SecondPassMainActorPlagueTests {
         }
         #expect(runnerView.contains("IntervalPhaseReadout"))
         #expect(!runnerView.contains("IntervalCoachSaysHost"))
-        #expect(runnerView.contains("IntervalRouteReadout"))
+        #expect(runnerView.contains("IntervalRoutePanel(location: model.location, recorder: recorder)"))
         let leaves = try source("Cadence/Cadence/Features/Intervals/IntervalLiveLeaves.swift")
         #expect(leaves.contains("final class IntervalHRTracker"))
         #expect(leaves.contains("struct IntervalPhaseReadout"))

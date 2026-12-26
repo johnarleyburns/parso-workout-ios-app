@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
@@ -325,7 +326,6 @@ struct TimerCardioSetupView: View {
     }
 
     private func loadSettings() {
-        let ws = settings.lastCardioSettings
         preWorkoutCountdown = settings.preWorkoutCountdown
         interval = settings.cardioIntervalSelection
         // What was picked last, unless a plan already says how to train.

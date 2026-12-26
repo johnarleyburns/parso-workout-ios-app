@@ -1,6 +1,58 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ is %lld sets short (%lld of %lld done)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hat %lld Sätze Rückstand (%lld von %lld erledigt)."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ is %lld sets short (%lld of %lld done)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está %lld series por debajo (%lld de %lld hechas)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ a %lld séries de retard (%lld sur %lld faites)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ heeft %lld sets tekort (%lld van %lld gedaan)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está %lld séries abaixo (%lld de %lld feitas)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@还差 %lld 组（已完成 %lld / %lld）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@還差 %lld 組（已完成 %lld / %lld）。"
+          }
+        }
+      }
+    },
     "Powerlifting" : {
       "localizations" : {
         "de" : {
@@ -11921,165 +11973,6 @@
         }
       },
       "comment" : "UI text shown in: Onboarding Model (CadenceCore/Sources/CadenceFeatures/OnboardingModel.swift)"
-    },
-    "Continue with Apple Watch" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mit Apple Watch fortfahren"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue with Apple Watch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar con el Apple Watch"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuer avec l’Apple Watch"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Doorgaan met Apple Watch"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar com o Apple Watch"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用 Apple Watch 继续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用 Apple Watch 繼續"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HRPresenter (CadenceCore/Sources/CadenceFeatures/PreWorkoutHRPresenter.swift)"
-    },
-    "Continue with Bluetooth" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mit Bluetooth fortfahren"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue with Bluetooth"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar con Bluetooth"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuer avec Bluetooth"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Doorgaan met Bluetooth"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar com Bluetooth"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用蓝牙继续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用藍牙繼續"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HRPresenter (CadenceCore/Sources/CadenceFeatures/PreWorkoutHRPresenter.swift)"
-    },
-    "Continue without heart rate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ohne Herzfrequenz fortfahren"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue without heart rate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar sin frecuencia cardiaca"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuer sans fréquence cardiaque"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Doorgaan zonder hartslag"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar sem frequência cardíaca"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "不使用心率继续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "不使用心率繼續"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HRPresenter (CadenceCore/Sources/CadenceFeatures/PreWorkoutHRPresenter.swift)"
     },
     "Delete set" : {
       "localizations" : {

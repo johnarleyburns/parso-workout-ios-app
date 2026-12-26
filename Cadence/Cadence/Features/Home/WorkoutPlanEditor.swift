@@ -151,6 +151,7 @@ struct WorkoutPlanEditor: View {
                     if suggestedStrength != nil {
                         suggestedStrengthActions
                     } else {
+                        if allowsStart { HeartRateStartSection(type: nil) }
                         if allowsStart { sendToWatchButton }
                         if allowsStart { startButton }
                     }
@@ -159,6 +160,7 @@ struct WorkoutPlanEditor: View {
                 .padding(.bottom, CadenceTheme.pageBottomInset)
             }
         }
+        .heartRateStartPage(nil, isActive: allowsStart)
         .onAppear {
             loadSettings()
             _ = try? WorkoutRepository.me(in: modelContext)
@@ -382,6 +384,7 @@ struct WorkoutPlanEditor: View {
         settings.idleTimeoutMinutes = idleTimeoutMinutes
         settings.plateRounding = plateRounding
 
+        model.heartRateStart.commit()
         onStart(plan)
     }
 

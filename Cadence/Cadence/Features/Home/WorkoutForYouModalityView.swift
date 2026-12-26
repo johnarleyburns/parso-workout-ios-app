@@ -83,6 +83,7 @@ struct SuggestedCardioPreviewView: View {
     var onSuggestAnother: ((CardioSuggestion) -> Void)? = nil
     var onExclude: ((CardioSuggestion) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         CadenceAdaptivePage { _ in
@@ -148,8 +149,10 @@ struct SuggestedCardioPreviewView: View {
                         hasDurationEstimate: suggestion.durationMinutes > 0,
                         onSaved: { dismiss() })
 
+                    if startsHere { HeartRateStartSection(type: suggestion.type) }
                     VStack(spacing: CadenceTheme.cardSpacing) {
                         Button {
+                            if startsHere { model.heartRateStart.commit() }
                             onStart(suggestion)
                             dismiss()
                         } label: {
@@ -200,10 +203,14 @@ struct SuggestedCardioPreviewView: View {
                 .padding(.bottom, CadenceTheme.pageBottomInset)
             }
         }
+        .heartRateStartPage(suggestion.type, isActive: startsHere)
         .navigationTitle("Cardio for You")
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("suggestedCardio.preview")
     }
+
+    /// Intervals start from here; the rest go on to their own start page.
+    private var startsHere: Bool { suggestion.protocolID != nil }
 
     private var scheduleTitle: String {
         suggestion.protocolName.map { "\($0) · \(suggestion.type.displayName)" }

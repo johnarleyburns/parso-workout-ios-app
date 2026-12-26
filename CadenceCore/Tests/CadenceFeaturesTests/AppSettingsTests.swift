@@ -52,9 +52,9 @@ struct AppSettingsTests {
     }
 
     @Test func alwaysOnTipShowsOnlyOnceAfterWatchRequested() {
-        #expect(!PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: false, hasSeenTip: false))
-        #expect(PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: true, hasSeenTip: false))
-        #expect(!PreWorkoutHRPresenter.shouldShowAlwaysOnTip(watchRequested: true, hasSeenTip: true))
+        #expect(!HeartRateStart.shouldShowAlwaysOnTip(watchRequested: false, hasSeenTip: false))
+        #expect(HeartRateStart.shouldShowAlwaysOnTip(watchRequested: true, hasSeenTip: false))
+        #expect(!HeartRateStart.shouldShowAlwaysOnTip(watchRequested: true, hasSeenTip: true))
         #expect(!AppSettings(storage: freshStore()).hasSeenAlwaysOnTip)
     }
 

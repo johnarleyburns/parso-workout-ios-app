@@ -59,11 +59,8 @@ extension HomeView {
         case .none:
             break
         case .dismissThenStart(let plan):
+            pendingStrengthStartEditable = plan
             suggestedWorkoutPlan = nil
-            Task { @MainActor in
-                await Task.yield()
-                handleEditorStart(plan)
-            }
         case .cancelPresentation:
             suggestedStrengthAlternativeTask?.cancel()
             suggestedStrengthAlternativeTask = nil

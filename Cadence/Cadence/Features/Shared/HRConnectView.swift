@@ -7,8 +7,8 @@ import CadencePhoneFeatures
 
 /// Connect heart rate (SPEC §4.9 `HRConnect`): Apple Watch live HR, a Bluetooth
 /// chest strap (0x180D) with Connected state, the nearby devices list, the
-/// estimate-intensity fallback, and Done. Reuses the existing HRM model,
-/// `PreWorkoutHRPresenter` decisions, and Watch relay state.
+/// estimate-intensity fallback, and Done. For Settings, yoga and a workout under
+/// way; start pages have `HeartRateStartSection`.
 struct HRConnectView: View {
     let workoutType: CardioType?
     var showsIntensityEstimate = true

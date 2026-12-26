@@ -75,7 +75,7 @@ struct HomeAndProgressToolbarGuardTests {
     @Test func quickCardioOpensThePickerBeforeRecording() throws {
         let launch = try source("Cadence/Cadence/Features/Home/HomeView+Launch.swift")
         let quick = try #require(launch.range(of: "func startQuickCardio()"))
-        let next = try #require(launch.range(of: "func startQuickStartStrength"))
+        let next = try #require(launch.range(of: "func launchSuggestedCardio("))
         let body = String(launch[quick.upperBound..<next.lowerBound])
         #expect(body.contains("cardioPickerPresented = true"))
         #expect(!body.contains("launch(.timer(.other)"))

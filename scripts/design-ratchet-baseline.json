@@ -1123,10 +1123,6 @@
     "distinctSizes": 1,
     "fontCalls": 3
   },
-  "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift": {
-    "distinctSizes": 3,
-    "fontCalls": 19
-  },
   "Cadence/Cadence/Features/Shared/ReturnToTodayButton.swift": {
     "distinctSizes": 0,
     "fontCalls": 0

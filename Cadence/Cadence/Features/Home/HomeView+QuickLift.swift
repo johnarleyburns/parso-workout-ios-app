@@ -21,7 +21,7 @@ extension HomeView {
             return
         }
         pendingPlan = nil
-        startWarmupAfterHRGate = false
+        startsWithWarmup = false
         quickLiftPresented = true
     }
 
@@ -40,20 +40,20 @@ extension HomeView {
     }
 
     /// The selection page hands back a concrete plan plus the rep scheme chosen
-    /// before the workout. Like every other strength start, Connect Heart Rate comes first and the workout follows.
+    /// before the workout. Get Ready comes first and the workout follows.
     func startQuickLift(plan: WorkoutPlan?, ladder: [Int]?) {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true
             return
         }
         pendingPlan = nil
-        startWarmupAfterHRGate = false
+        startsWithWarmup = false
         let editable = plan.map {
             EditablePlan.from(plan: $0, ladder: ladder, unit: settings.unit,
                               warmupMinutes: 0, cooldownMinutes: 0)
         } ?? EditablePlan.empty(warmup: 0, cooldown: 0)
         let effectiveLadder = ladder ?? plan?.repLadder
-        hrGateKind = .quickLift(editable, effectiveLadder)
+        begin(.quickLift(editable, effectiveLadder))
     }
 
     /// Creates the chosen routine's workout, carrying the owner's reps from the

@@ -14,8 +14,11 @@ struct OtherCardioEntryView: View {
     var scheduleOnly: Bool = false
     var initialScheduleDate: Date = Date()
     var onScheduled: (() -> Void)? = nil
+    /// False where this only names the activity for another start page.
+    var startsWorkout = true
 
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
     @State private var description = ""
     @State private var gps = false
     @State private var mode: CardioTrainingMode = .steady
@@ -43,9 +46,13 @@ struct OtherCardioEntryView: View {
                     forcedOn: scheduleOnly,
                     onSaved: scheduleOnly ? { onScheduled?() } : nil)
             }
+            if !scheduleOnly, startsWorkout {
+                Section { HeartRateStartSection(type: .other) }
+            }
             if !scheduleOnly {
                 Section {
                     Button {
+                        if startsWorkout { model.heartRateStart.commit() }
                         if mode == .intervals { settings.lastIntervalProtocolID = interval.protocolID }
                         onStart(description, gps, mode, interval.protocolID)
                     } label: {
@@ -70,6 +77,7 @@ struct OtherCardioEntryView: View {
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Cardio")
         .navigationBarTitleDisplayMode(.inline)
+        .heartRateStartPage(.other, isActive: startsWorkout && !scheduleOnly)
         .onAppear { interval = settings.cardioIntervalSelection }
     }
 

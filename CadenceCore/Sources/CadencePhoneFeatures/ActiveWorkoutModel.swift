@@ -365,6 +365,7 @@ public final class ActiveWorkoutModel {
         representTask = nil
         clock.end(now: now)
         session.endedAt = clock.endedAt
+        StrengthIntensityEstimate.apply(to: session, defaults: defaults)
         session.updatedAt = Date()
         if session.endReasonRaw == nil { session.endReasonRaw = StrengthEndReason.user.rawValue }
         strengthSession = nil

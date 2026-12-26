@@ -17,10 +17,10 @@ struct CardioGoalSheet: View {
                             _ goalMeters: Double?, _ indoors: Bool,
                             _ mode: CardioTrainingMode,
                             _ interval: CardioIntervalSelection,
-                            _ warmupMinutes: Int, _ cooldownMinutes: Int,
-                            _ estimatedIntensity: EstimatedCardioIntensity?) -> Void)?
+                            _ warmupMinutes: Int, _ cooldownMinutes: Int) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
     @State private var selectedType: CardioType
     @State private var selectedGoalMeters: Double?
     @State private var mode: CardioTrainingMode = .steady
@@ -28,17 +28,13 @@ struct CardioGoalSheet: View {
     @State private var preWorkoutCountdown: Int
     @State private var gpsHighAccuracy: Bool
     @State private var autoPause: Bool
-    @State private var useHR: Bool
     @State private var indoors: Bool
     @State private var warmupEnabled = false
     @State private var cooldownEnabled = false
     @State private var warmupMinutes: Int
     @State private var cooldownMinutes: Int
     @State private var customTitle: String?
-    @State private var estimatedIntensity: EstimatedCardioIntensity?
-    @State private var hrConnected = false
     @State private var showingActivities = false
-    @State private var showingHR = false
     @State private var showingOptions = false
     @State private var showingWarmup = false
     @State private var showingCooldown = false
@@ -52,8 +48,7 @@ struct CardioGoalSheet: View {
                              _ goalMeters: Double?, _ indoors: Bool,
                              _ mode: CardioTrainingMode,
                              _ interval: CardioIntervalSelection,
-                             _ warmupMinutes: Int, _ cooldownMinutes: Int,
-                             _ estimatedIntensity: EstimatedCardioIntensity?) -> Void)? = nil,
+                             _ warmupMinutes: Int, _ cooldownMinutes: Int) -> Void)? = nil,
          onStart: @escaping (Double?, Bool, CardioTrainingMode, String) -> Void) {
         self.type = type
         self.recommendation = recommendation
@@ -67,7 +62,6 @@ struct CardioGoalSheet: View {
         _preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
         _gpsHighAccuracy = State(initialValue: ws.gpsHighAccuracy)
         _autoPause = State(initialValue: ws.autoPause)
-        _useHR = State(initialValue: ws.useHRMonitoring)
         _indoors = State(initialValue: !type.usesGPS)
         _warmupMinutes = State(initialValue: max(1, ws.warmupMinutes))
         _cooldownMinutes = State(initialValue: max(1, ws.cooldownMinutes))
@@ -109,6 +103,7 @@ struct CardioGoalSheet: View {
                     if scheduleOnly { scheduleSection } else {
                         CardioPlaceAndGoalView(type: selectedType, mode: mode, indoors: $indoors,
                                                goalMeters: $selectedGoalMeters)
+                        HeartRateStartSection(type: selectedType)
                     }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -131,6 +126,7 @@ struct CardioGoalSheet: View {
             .background(CadenceTheme.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingOptions) { optionsSheet }
+            .heartRateStartPage(selectedType, isActive: !scheduleOnly)
             .onAppear { loadSettings() }
             .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
         }
@@ -174,14 +170,6 @@ struct CardioGoalSheet: View {
                 identifier: "cardioStart.cooldown") {
                     showingCooldown = true
                 }
-            Divider().overlay(CadenceTheme.separator)
-            RedesignValueRow(
-                title: "Heart rate",
-                value: hrConnected ? String(localized: "Connected")
-                                   : String(localized: "Connect"),
-                identifier: "cardioStart.heartRate") {
-                    showingHR = true
-                }
         }
     }
     private var activityValue: String {
@@ -223,10 +211,6 @@ struct CardioGoalSheet: View {
                         Toggle("Auto-pause inactive cardio", isOn: $autoPause)
                             .accessibilityIdentifier("goal.autoPause")
                     }
-                }
-                Section {
-                    Toggle("Use HR monitoring", isOn: $useHR)
-                        .accessibilityIdentifier("goal.hrToggle")
                 }
                 Section {
                     scheduleSection
@@ -272,16 +256,7 @@ struct CardioGoalSheet: View {
                         self.mode = mode
                         interval.select(protocolID)
                         showingCustomActivity = false
-                    })
-                }
-            }
-            .sheet(isPresented: $showingHR) {
-                HRConnectView(workoutType: selectedType,
-                              showsIntensityEstimate: true) { hasHR, estimate in
-                    hrConnected = hasHR
-                    if hasHR { useHR = true }
-                    estimatedIntensity = hasHR ? nil : estimate
-                    showingHR = false
+                    }, startsWorkout: false)
                 }
             }
             .sheet(isPresented: $showingWarmup) {
@@ -327,7 +302,6 @@ struct CardioGoalSheet: View {
         preWorkoutCountdown = settings.preWorkoutCountdown
         gpsHighAccuracy = ws.gpsHighAccuracy
         autoPause = ws.autoPause
-        useHR = ws.useHRMonitoring
         interval = settings.cardioIntervalSelection
         // What was picked last, unless a plan already says how to train.
         if recommendation == nil { mode = settings.lastCardioMode }
@@ -348,20 +322,20 @@ struct CardioGoalSheet: View {
             spokenCues: settings.lastCardioSettings.spokenCues,
             warmupMinutes: warmupMinutes,
             cooldownMinutes: cooldownMinutes,
-            useHRMonitoring: useHR
+            useHRMonitoring: settings.useHRMonitoring
         )
         settings.lastCardioSettings = ws
         settings.preWorkoutCountdown = preWorkoutCountdown
         settings.gpsHighAccuracy = gpsHighAccuracy
         settings.autoPause = autoPause
-        settings.useHRMonitoring = useHR
         let goal = (usesGPS && !indoors && mode == .steady) ? selectedGoalMeters : nil
         let warmup = warmupEnabled ? warmupMinutes : 0
         let cooldown = cooldownEnabled ? cooldownMinutes : 0
+        model.heartRateStart.commit()
         dismiss()
         if let onStartSelection {
             onStartSelection(selectedType, customTitle, goal, indoors, mode,
-                             interval, warmup, cooldown, estimatedIntensity)
+                             interval, warmup, cooldown)
         } else {
             onStart(goal, indoors, mode, interval.protocolID)
         }

@@ -13,6 +13,7 @@ struct IntervalSetupView: View {
 
     @Environment(\.dismiss) var dismiss
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
     @State var selectedID: String = ""
     @State var infoPreset: Preset?
     @State var screen: Screen
@@ -28,7 +29,6 @@ struct IntervalSetupView: View {
     @State private var preWorkoutCountdown: Int
     @State private var intervalColorBlind: Bool
     @State private var spokenCues: Bool
-    @State private var useHR: Bool
     @State var showingOptions = false
 
     enum Screen: Equatable {
@@ -69,7 +69,6 @@ struct IntervalSetupView: View {
         _preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
         _intervalColorBlind = State(initialValue: ws.intervalColorBlind)
         _spokenCues = State(initialValue: ws.spokenCues)
-        _useHR = State(initialValue: ws.useHRMonitoring)
     }
 
     struct Preset: Identifiable {
@@ -159,8 +158,8 @@ struct IntervalSetupView: View {
                     }
                     if scheduleOnly {
                         scheduleSection
-                    } else if !scheduleOnly {
-                        EmptyView()
+                    } else {
+                        HeartRateStartSection(type: type.cardioType ?? .other)
                     }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -196,6 +195,7 @@ struct IntervalSetupView: View {
                 editorSheet(for: field)
             }
             .sheet(isPresented: $showingOptions) { optionsSheet }
+            .heartRateStartPage(type.cardioType ?? .other, isActive: !scheduleOnly)
             .onAppear {
                 loadSettings()
                 if selectedID.isEmpty, !presets.isEmpty { selectedID = presets[0].id }
@@ -226,13 +226,8 @@ struct IntervalSetupView: View {
                         .accessibilityIdentifier("interval.colorBlind")
                     Toggle("Spoken announcements", isOn: $spokenCues)
                         .accessibilityIdentifier("interval.spokenCues")
-                    Toggle("Use HR monitoring", isOn: $useHR)
-                        .accessibilityIdentifier("interval.hrToggle")
                 } header: {
                     Text("Display & Audio")
-                } footer: {
-                    Text("Connect a Bluetooth chest strap before the workout starts.")
-                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Section {
                     scheduleSection
@@ -258,7 +253,6 @@ struct IntervalSetupView: View {
         preWorkoutCountdown = settings.preWorkoutCountdown
         intervalColorBlind = ws.intervalColorBlind
         spokenCues = ws.spokenCues
-        useHR = ws.useHRMonitoring
     }
 
     private func saveAndStart() {
@@ -275,13 +269,13 @@ struct IntervalSetupView: View {
             spokenCues: spokenCues,
             warmupMinutes: warmupMin,
             cooldownMinutes: cooldownMin,
-            useHRMonitoring: useHR
+            useHRMonitoring: settings.useHRMonitoring
         )
         settings.lastIntervalSettings = ws
         settings.preWorkoutCountdown = preWorkoutCountdown
         settings.intervalColorBlind = intervalColorBlind
         settings.spokenCues = spokenCues
-        settings.useHRMonitoring = useHR
+        model.heartRateStart.commit()
 
         onSelect(selectedPlan())
         dismiss()

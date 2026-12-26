@@ -10,7 +10,6 @@ struct PreWorkoutCountdownView: View {
     let seconds: Int
     let soundsEnabled: Bool
     let onStart: () -> Void
-    let onCancel: () -> Void
 
     @State private var countdown: GetReadyCountdown
     @State private var scale = 1.0
@@ -18,11 +17,10 @@ struct PreWorkoutCountdownView: View {
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     init(seconds: Int, soundsEnabled: Bool = false,
-         onStart: @escaping () -> Void, onCancel: @escaping () -> Void) {
+         onStart: @escaping () -> Void) {
         self.seconds = seconds
         self.soundsEnabled = soundsEnabled
         self.onStart = onStart
-        self.onCancel = onCancel
         _countdown = State(initialValue: GetReadyCountdown(seconds: seconds))
     }
 
@@ -72,12 +70,7 @@ struct PreWorkoutCountdownView: View {
                     .buttonStyle(CadencePrimaryButtonStyle())
                     .accessibilityIdentifier("countdown.skip")
                 }
-                Button("Cancel") { onCancel() }
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.accentText)
-                    .frame(minHeight: CadenceTheme.hitTarget)
-                    .accessibilityIdentifier("countdown.cancel")
-                    .padding(.bottom)
+                .padding(.bottom)
             }
             .padding(.horizontal, CadenceTheme.pagePaddingCompact)
         }

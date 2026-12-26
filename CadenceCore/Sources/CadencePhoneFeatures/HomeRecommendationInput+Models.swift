@@ -57,7 +57,8 @@ extension HomeRecommendationInput {
                      preferredSetsPerExercise: Int = 3,
                      trainingGoal: TrainingGoal = .hypertrophy,
                      preferredWorkoutStyle: SuggestedWorkoutStyle = .fitness,
-                     scheduledToday: [HomeScheduledActivity] = []) -> HomeRecommendationInput {
+                     scheduledToday: [HomeScheduledActivity] = [],
+                     coachPlan: WorkoutPlan? = nil) -> HomeRecommendationInput {
         HomeRecommendationInput(
             weeklySetsByMuscle: weeklySetsByMuscle,
             trackedMuscles: trackedMuscles,
@@ -73,7 +74,8 @@ extension HomeRecommendationInput {
             preferredSetsPerExercise: preferredSetsPerExercise,
             trainingGoal: trainingGoal,
             preferredWorkoutStyle: preferredWorkoutStyle,
-            scheduledToday: scheduledToday)
+            scheduledToday: scheduledToday,
+            coachPlan: coachPlan)
     }
 
     /// Reads the bounded 56-day value history from a background ModelContext

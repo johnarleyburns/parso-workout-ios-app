@@ -118,9 +118,10 @@ struct LiveCardioRedesignTests {
         #expect(HeartRateAutoConnect.last(defaults) == .watch)
     }
 
-    @Test func bothHeartRateScreensConnectByThemselves() throws {
-        for path in ["Features/Shared/PreWorkoutHRLeaves.swift", "Features/Shared/HRConnectView.swift"] {
-            #expect(try phone(path).contains("HeartRateSources.automatic("), "\(path)")
+    @Test func heartRateConnectsByItself() throws {
+        #expect(try phone("Features/Shared/HRConnectView.swift").contains("HeartRateSources.automatic("))
+        #expect(try phone("Features/Shared/HeartRateStartSection.swift").contains(".onAppear(perform: connectStrapIfChosen)"))
+        for path in ["Features/Shared/HeartRateStartSection.swift", "Features/Shared/HRConnectView.swift"] {
             #expect(try phone(path).contains("HeartRateAutoConnect.remember("), "\(path)")
         }
     }

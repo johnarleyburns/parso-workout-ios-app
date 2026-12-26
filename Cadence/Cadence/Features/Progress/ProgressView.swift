@@ -135,6 +135,7 @@ struct ProgressAnalyticsView: View {
     @Environment(\.modelContext) var modelContext
     @Environment(\.cadenceModelContainer) var cadenceModelContainer
     @Environment(ActiveWorkoutModel.self) var active
+    @Environment(AppModel.self) var model
     @Environment(AppSettings.self) var settings
     @Environment(\.rootTabSelection) var rootTabSelection
     @State var progressHistory = ProgressHistorySnapshot.empty

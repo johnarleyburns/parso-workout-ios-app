@@ -4,11 +4,11 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The one page before a triathlon: which race, where the swim is, Start. Heart
-/// rate follows on the same page as for every other workout.
+/// The one page before a triathlon: which race, where the swim is, heart rate, Start.
 struct RaceSetupView: View {
     let onStart: (PhoneRaceSetup) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
     @AppStorage("race.kind") private var kindRaw = MultisportRaceKind.triathlon.rawValue
     /// 0 is open water.
     @AppStorage("race.pool") private var pool = 0.0
@@ -52,6 +52,7 @@ struct RaceSetupView: View {
                 Text("Each sport is saved as its own workout. Tap Next when one ends, and the change is timed until you start the next.")
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                HeartRateStartSection(type: .other)
             }
             .cadenceFont(.body)
             .foregroundStyle(CadenceTheme.textPrimary)
@@ -64,6 +65,7 @@ struct RaceSetupView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
                 Haptics.selection()
+                model.heartRateStart.commit()
                 onStart(PhoneRaceSetup(kind: kind, poolLengthMeters: pool > 0 ? pool : nil))
             }
             .accessibilityIdentifier("race.start")
@@ -72,6 +74,7 @@ struct RaceSetupView: View {
         }
         .background(CadenceTheme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .heartRateStartPage(.other)
         .accessibilityIdentifier("race.setup")
     }
 

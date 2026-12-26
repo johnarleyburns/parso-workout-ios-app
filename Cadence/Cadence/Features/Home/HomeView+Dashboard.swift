@@ -149,24 +149,30 @@ extension HomeView {
             // Cardio-min tile (batch 8) → the Start picker filtered to cardio types.
             .sheet(isPresented: $cardioPickerPresented, onDismiss: {
                 presentPendingSuggestedWorkout()
-                resetAbandonedQuickCardio()
+                let next = afterCardioPicker
+                afterCardioPicker = nil
+                next?()
             }) {
                 NavigationStack {
                     CardioTypePickerView(
-                        onSelect: { type in cardioPickerPresented = false; start(type) },
+                        onSelect: { type in leaveCardioPicker { start(type) } },
                         onOther: { description, gps, mode, protocolID in
-                            cardioPickerPresented = false
-                            startOtherCardio(description: description, gps: gps,
-                                             mode: mode, intervalProtocolID: protocolID)
+                            leaveCardioPicker {
+                                startOtherCardio(description: description, gps: gps,
+                                                 mode: mode, intervalProtocolID: protocolID)
+                            }
                         },
-                        onRace: { cardioPickerPresented = false; begin(.race($0)) })
+                        onRace: { race in leaveCardioPicker { begin(.race(race)) } })
                 }
             }
             // Volume tile (batch 8) → strength start (Quick Start / Warm-Up / Reuse / presets).
-            .sheet(isPresented: $strengthDraftPresented, onDismiss: presentPendingSuggestedWorkout) {
+            .sheet(isPresented: $strengthDraftPresented, onDismiss: {
+                presentPendingSuggestedWorkout()
+                launchPendingQuickLiftIfNeeded()
+            }) {
                 NavigationStack {
                     WorkoutPlanEditor(plan: .empty(warmup: settings.warmupMinutes, cooldown: settings.cooldownMinutes),
-                        onStart: { plan in strengthDraftPresented = false; handleEditorStart(plan) })
+                        onStart: { plan in pendingStrengthStartEditable = plan; strengthDraftPresented = false })
                 }
             }
             // "Suggest a workout" shortcut from Start Workout → Strength → Pick
@@ -242,6 +248,7 @@ extension HomeView {
                 // Swipe-to-dismiss: Start/Schedule/Cancel already cleared the state.
                 // Skip when "Suggest another" merely swapped the item.
                 if suggestedWorkoutPlan == nil { handleSuggestedStrength(.interactiveDismiss) }
+                launchPendingQuickLiftIfNeeded()
             }) { plan in
                 NavigationStack {
                     // View Lift opens read-only first, like
@@ -263,14 +270,11 @@ extension HomeView {
                     }
                 }
             }
-            .sheet(item: $workoutEditorPlan) { plan in
+            .sheet(item: $workoutEditorPlan, onDismiss: launchPendingQuickLiftIfNeeded) { plan in
                 NavigationStack {
                     WorkoutPlanEditor(plan: plan) { startedPlan in
+                        pendingStrengthStartEditable = startedPlan
                         workoutEditorPlan = nil
-                        Task { @MainActor in
-                            await Task.yield()
-                            handleEditorStart(startedPlan)
-                        }
                     }
                 }
                 .accessibilityIdentifier("workoutEditor.plan")
@@ -305,35 +309,22 @@ extension HomeView {
                 CardioGoalSheet(
                     type: type,
                     recommendation: cardioRecommendation,
-                    onStartSelection: { selectedType, customTitle, goal, indoors, mode, interval, warmup, cooldown, estimate in
+                    onStartSelection: { selectedType, customTitle, goal, indoors, mode, interval, warmup, cooldown in
                         startCardioFromStart(type: selectedType, customTitle: customTitle,
                                              goalMeters: goal, indoors: indoors, mode: mode,
                                              interval: interval, warmupMinutes: warmup,
-                                             cooldownMinutes: cooldown,
-                                             estimatedIntensity: estimate)
+                                             cooldownMinutes: cooldown)
                     },
                     onStart: { goal, indoors, mode, protocolID in
                         startCardioSetup(type: type, goalMeters: goal, indoors: indoors,
                                          mode: mode, intervalProtocolID: protocolID)
                     })
             }
-            .sheet(item: $intervalType, onDismiss: resetAbandonedQuickCardio) { wType in
+            .sheet(item: $intervalType) { wType in
                 IntervalSetupView(type: wType) { plan in
                     intervalType = nil
-                    let useHR = settings.useHRMonitoring
                     let saveType: CardioType = wType == .hiit ? .other : (wType.cardioType ?? .other)
-                    let interval = IntervalLaunch(plan: plan, saveType: saveType,
-                                                  captureHR: cardioSetupAfterHR ? captureHR : useHR)
-                    if cardioSetupAfterHR {
-                        cardioSetupAfterHR = false
-                        launch(.interval(interval))
-                    } else if useHR {
-                        // Let the shared gate offer either Bluetooth or Apple
-                        // Watch for HIIT/boxing as well as continuous cardio.
-                        begin(.interval(interval))
-                    } else {
-                        intervalLaunch = interval
-                    }
+                    begin(.interval(IntervalLaunch(plan: plan, saveType: saveType)))
                 }
             }
             .fullScreenCover(item: $intervalLaunch, onDismiss: releaseCardioWorkout) { launch in

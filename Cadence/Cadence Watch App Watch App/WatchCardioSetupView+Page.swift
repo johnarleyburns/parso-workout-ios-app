@@ -48,6 +48,14 @@ extension WatchCardioSetupView {
                 }
                 if kind == .swim { swimOptions }
 
+                NavigationLink {
+                    WatchWorkoutViewsView(kind: kind)
+                } label: {
+                    WatchTitleSubtitleCard(title: String(localized: "\(displayName) views"), showsChevron: true)
+                }
+                .buttonStyle(.watchTap)
+                .accessibilityIdentifier("watch.cardio.workoutViews")
+
                 startButton(title: buttonTitle) { start(mode: mode) }
                     .accessibilityIdentifier("watch.cardio.start")
 
@@ -62,14 +70,6 @@ extension WatchCardioSetupView {
                     .buttonStyle(.watchTap)
                     .accessibilityIdentifier("watch.cardio.personalized")
                 }
-                NavigationLink {
-                    WatchWorkoutViewsView(kind: kind)
-                } label: {
-                    WatchTitleSubtitleCard(title: String(localized: "\(displayName) views"), showsChevron: true)
-                }
-                .buttonStyle(.watchTap)
-                .accessibilityIdentifier("watch.cardio.workoutViews")
-
                 WatchBackButton { dismiss() }
                     .accessibilityIdentifier("watch.cardio.dismiss")
             }

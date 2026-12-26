@@ -84,6 +84,9 @@ public struct HomeRecommendationInput: Equatable, Sendable {
     public let plannedYogaMinutes: Double
     public let recoveryConstrained: Bool
     public let goalsKnown: Bool
+    /// What the Coach's Pick planner made for today. A strength recommendation
+    /// is this workout, so iPhone and Watch offer the same one.
+    public let coachPlan: WorkoutPlan?
 
     public init(weeklySetsByMuscle: [MuscleGroup: Double] = [:],
                 trackedMuscles: Set<MuscleGroup> = MuscleGroup.defaultTracked,
@@ -111,7 +114,9 @@ public struct HomeRecommendationInput: Equatable, Sendable {
                 plannedCardioMinutes: Double = 0,
                 plannedYogaMinutes: Double = 0,
                 recoveryConstrained: Bool = false,
-                goalsKnown: Bool = true) {
+                goalsKnown: Bool = true,
+                coachPlan: WorkoutPlan? = nil) {
+        self.coachPlan = coachPlan
         self.weeklySetsByMuscle = weeklySetsByMuscle
         self.trackedMuscles = trackedMuscles.isEmpty ? MuscleGroup.defaultTracked : trackedMuscles
         self.weeklySetsGoal = max(1, weeklySetsGoal)
@@ -222,6 +227,12 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
     public var isCardio: Bool {
         if case .cardio = choice { return true }
         return false
+    }
+
+    /// The strength exercises, empty for anything else.
+    public var exerciseNames: Set<String> {
+        if case .strength(let routine) = choice { return Set(routine.exerciseNames) }
+        return []
     }
 
     public var isGoalAchievement: Bool {
@@ -559,6 +570,9 @@ public enum HomeRecommendationEngine {
     private static func strengthCandidates(for gap: StrengthGap, others: [StrengthGap],
                                            context: Context) -> [HomeRecommendation] {
         let input = context.input
+        if let coach = input.coachPlan, !coach.items.isEmpty {
+            return [coachRecommendation(coach, gaps: [gap] + others, context: context)]
+        }
         let eligible = eligibleStrengthExercises(for: gap.group, context: context)
         guard !eligible.isEmpty else { return [] }
         let reps = max(1, input.trainingGoal.firstPrescriptionReps)
@@ -644,6 +658,45 @@ public enum HomeRecommendationEngine {
                 evidence: baseEvidence))
         }
         return results
+    }
+
+    /// Starts the id of every recommendation made by the coach's planner.
+    public static let coachIDPrefix = "v4.strength.coach."
+
+    private static func coachRecommendation(_ coach: WorkoutPlan, gaps: [StrengthGap],
+                                            context: Context) -> HomeRecommendation {
+        let id = coachIDPrefix + coach.items.map { slug($0.movement) }.joined(separator: ".")
+        let plan = WorkoutPlan(id: id, name: String(localized: "Coach's Pick", bundle: FeatureLocalization.bundle),
+                               source: coach.source, scheme: coach.scheme, items: coach.items, notes: coach.notes,
+                               flexibleScheme: coach.flexibleScheme, repLadder: coach.repLadder)
+        let sets = coach.items.reduce(0) { $0 + ($1.targetSets ?? context.input.preferredSetsPerExercise) }
+        let templates = coach.items.compactMap { ExerciseLibrary.template(matching: $0.movement) }
+        // Speaks of the shortest muscle that this workout really trains.
+        func trains(_ group: MuscleGroup) -> [String] {
+            templates.filter { ($0.directMuscles + $0.indirectMuscles).contains(group) }.map(\.name)
+        }
+        let gap = gaps.first { !trains($0.group).isEmpty } ?? gaps[0]
+        let closing = trains(gap.group)
+        let (name, short) = (gap.group.displayName, max(1, Int(gap.remaining.rounded(.up))))
+        let (done, goal) = (Int(gap.current.rounded()), Int(gap.target.rounded()))
+        let reason = closing.isEmpty
+            ? String(localized: "\(name) is \(short) sets short (\(done) of \(goal) done).",
+                     bundle: FeatureLocalization.bundle)
+            : String(localized: "\(name) is \(short) sets short (\(done) of \(goal) done). \(exerciseKeyLine(closing)) targets the gap.",
+                     bundle: FeatureLocalization.bundle)
+        let trained = Set(templates.flatMap(\.directMuscles)).subtracting([gap.group])
+        return HomeRecommendation(
+            id: id,
+            choice: .strength(routine: HomeStrengthRoutine(plan: plan, plannedSetTotal: sets,
+                                                           style: context.input.preferredWorkoutStyle)),
+            title: plan.name, reason: reason,
+            contextNote: contextNote(for: .strength, context: context),
+            symbol: "dumbbell.fill", durationMinutes: max(10, coach.items.count * 10), sets: sets,
+            isOutdoor: false, timeOfDay: context.timeOfDay, weather: context.input.weather,
+            createdAt: context.input.now,
+            targetMuscleGroups: [gap.group] + MuscleGroup.sorted(trained),
+            primaryMuscle: gap.group, equipment: nil,
+            evidence: evidenceLines(context: context, strengthGap: gap))
     }
 
     private static func makeSingleMovementRecommendation(template: ExerciseTemplate,

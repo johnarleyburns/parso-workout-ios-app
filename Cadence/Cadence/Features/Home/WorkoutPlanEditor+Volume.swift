@@ -38,6 +38,7 @@ extension WorkoutPlanEditor {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("suggestedStrength.message")
             }
+            HeartRateStartSection(type: nil)
             CadenceActionButton(title: String(localized: "Start Workout"), systemImage: "play.fill") {
                 saveAndStart()
             }

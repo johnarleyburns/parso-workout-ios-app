@@ -147,11 +147,6 @@ struct PhoneFieldTestLayoutGuardTests {
         #expect(nextUpSource.contains("openInlineEditor(for: exercise"))
     }
 
-    @Test func connectHeartRateKeepsContinueClose() throws {
-        let hr = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
-        #expect(hr.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
-    }
-
     @Test func addSetLivesBelowTheRowsNotInTheHeaderToolbar() throws {
         let card = try source("Cadence/Cadence/Features/Train/ExerciseCardView.swift")
         let header = try #require(card.range(of: "private var setColumnHeader"))

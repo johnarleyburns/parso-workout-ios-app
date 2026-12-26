@@ -20,31 +20,18 @@ extension HomeView {
         workoutEditorPlan = request.plan
     }
 
-    /// Quick Cardio is picker-first: choose a modality, then the normal HR gate
-    /// asks whether to connect a monitor or estimate intensity. The recording
-    /// screen itself no longer opens immediately from the Home tile.
+    /// Cardio is picker-first: choose an activity, then its start page.
     func startQuickCardio() {
         guard active.liveWorkout.active == nil else {
             showWorkoutConflict = true
             return
         }
-        quickCardioFlow = true
         pendingCardioEstimate = nil
         otherCardioTitle = nil
         cardioTracksGPS = nil
         cardioPickerPresented = true
     }
 
-    func startQuickStartStrength() {
-        guard active.liveWorkout.active == nil else {
-            showWorkoutConflict = true
-            return
-        }
-        pendingPlan = nil
-        // Strength shows the heart-rate gate first (like cardio); warm-up follows it.
-        startWarmupAfterHRGate = settings.warmupMinutes > 0
-        hrGateKind = .strength
-    }
     /// "Other Cardio" chosen and the shared cardio setup helpers live in
     /// HomeView+CardioStart.swift.
 
@@ -55,9 +42,7 @@ extension HomeView {
     func launchSuggestedCardio(_ suggestion: CardioSuggestion) {
         if let id = suggestion.protocolID, let hiit = CadenceCore.HIITProtocol.find(id: id) {
             let plan = hiit.plan
-            begin(.interval(IntervalLaunch(plan: plan,
-                                            saveType: suggestion.type,
-                                            captureHR: settings.useHRMonitoring)))
+            begin(.interval(IntervalLaunch(plan: plan, saveType: suggestion.type)))
             return
         }
 
@@ -76,49 +61,22 @@ extension HomeView {
                                             suggestion: suggestion)
     }
 
-    /// Launches a strength/plan workout chosen from the Start sheet without a Home
-    /// flash (P1 #1/#5). Strength workouts route through the HR gate first, then
-    /// the get-ready countdown.
-    /// `skipCountdown` makes "Quick Start" truly immediate — no countdown
-    /// regardless of the Settings value (which still applies to library/reuse/warm-up).
-    func launchFromPicker(_ kind: PendingWorkout.Kind, skipCountdown: Bool = false) {
-        hrGateKind = kind
-    }
+    /// Every start goes through here: heart rate connects as it was left on the
+    /// start page, then the warm-up or Get Ready, then the workout. Cardio shows
+    /// Get Ready inside its own recorder.
     func begin(_ kind: PendingWorkout.Kind) {
-        hrGateKind = kind
-    }
-
-    /// Called after the HR gate closes.  If the countdown is enabled, show it;
-    /// otherwise launch immediately.
-    func proceedFromHRGate(_ kind: PendingWorkout.Kind, useHR: Bool) {
-        if startWarmupAfterHRGate {
-            startWarmupAfterHRGate = false
+        guard active.liveWorkout.active == nil else {
+            startsWithWarmup = false
+            showWorkoutConflict = true
+            return
+        }
+        let heartRate = HeartRateSources.start(kind.cardioType, model: model, settings: settings, context: context)
+        captureHR = heartRate.captureHR
+        pendingCardioEstimate = heartRate.estimate
+        if startsWithWarmup {
+            startsWithWarmup = false
             presentWarmup()
-            return
-        }
-        // Quick Cardio asks for HR first, then shows the optional distance or
-        // interval setup. Its completion launches directly, not through the gate.
-        if case .cardioSetup(let type) = kind {
-            cardioSetupAfterHR = true
-            if type != .hiit, let c = type.cardioType {
-                cardioRecommendation = nil
-                outdoorGoalMeters = nil
-                cardioGoalFor = c
-            } else {
-                intervalType = type
-            }
-            return
-        }
-        if case .interval = kind {
-            launch(kind)
-            return
-        }
-        // Steady cardio counts down inside its own recorder, so every route to
-        // it shows the same countdown exactly once.
-        if case .outdoor = kind { launch(kind); return }
-        if case .timer = kind { launch(kind); return }
-        if case .race = kind { launch(kind); return }
-        if kind.isStrength || settings.preWorkoutCountdown > 0 {
+        } else if kind.isStrength {
             pending = PendingWorkout(kind: kind)
         } else {
             launch(kind)
@@ -143,7 +101,9 @@ extension HomeView {
             outdoorType = c
         case .interval(let l):
             guard acquireCardio(.interval(id: UUID(), type: l.saveType)) else { return }
-            intervalLaunch = l
+            var interval = l
+            interval.captureHR = captureHR
+            intervalLaunch = interval
         case .timer(let c):
             guard acquireCardio(.timerCardio(id: UUID(), type: c)) else { return }
             cardioType = c
@@ -154,15 +114,6 @@ extension HomeView {
             swimPresented = true
         case .race(let setup):
             startRace(setup)
-        case .cardioSetup(let type):
-            // Defensive: the HR gate handles this before launch. If a countdown
-            // slipped through, present the setup rather than starting silently.
-            cardioSetupAfterHR = true
-            if type != .hiit, let c = type.cardioType {
-                cardioGoalFor = c
-            } else {
-                intervalType = type
-            }
         }
     }
 
@@ -188,6 +139,8 @@ extension HomeView {
             _ = active.liveWorkout.release(lease)
             return
         }
+        StrengthIntensityEstimate.set(pendingCardioEstimate, for: session.id)
+        pendingCardioEstimate = nil
         try? context.save()
         model.adoptWatchPreflight(into: session)
         playStartCue(startCue)
@@ -261,11 +214,9 @@ extension HomeView {
         guard !model.parkedCardio.isParked else { return }
         guard active.strengthSession == nil else { return } // Every cardio dismiss here stops the watch session (2026-08-20 #5).
         cardioTracksGPS = nil
-        quickCardioFlow = false
         pendingCardioEstimate = nil
         pendingCardioWarmupMinutes = 0
         pendingCardioCooldownMinutes = 0
-        cardioSetupAfterHR = false
         model.stopWatchWorkout(); if let lease = active.liveWorkout.lease { _ = active.liveWorkout.release(lease) }
     }
 
@@ -310,7 +261,7 @@ extension HomeView {
                 exercises: [])
             workoutEditorPlan = fallback
         case .outdoorCardio(let type):
-            startOutdoorWithGoal(type, recommendation: session) // → CardioGoalSheet → HR gate → recorder
+            startOutdoorWithGoal(type, recommendation: session) // → CardioGoalSheet → recorder
         case .swim:
             swimEntry = .coach
             swimPresented = true                   // SwimRecordView opens to its setup screen
@@ -358,9 +309,7 @@ extension HomeView {
 
     func handleEditorStart(_ plan: EditablePlan) {
         pendingPlan = plan
-        if plan.warmupMinutes > 0 {
-            startWarmupAfterHRGate = true
-        }
-        hrGateKind = .strength
+        startsWithWarmup = plan.warmupMinutes > 0
+        begin(.strength)
     }
 }

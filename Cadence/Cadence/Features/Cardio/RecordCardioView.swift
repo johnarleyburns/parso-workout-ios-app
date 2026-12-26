@@ -51,12 +51,7 @@ struct RecordCardioView: View {
                 PreWorkoutCountdownView(
                     seconds: settings.preWorkoutCountdown,
                     soundsEnabled: settings.workoutSounds,
-                    onStart: { countdownType = nil; beginAfterCountdown(type) },
-                    onCancel: {
-                        cancelled = true
-                        model.stopWatchWorkout()
-                        dismiss()
-                    })
+                    onStart: { countdownType = nil; beginAfterCountdown(type) })
             } else if showWarmup {
                 CardioGuidedPhaseOverlay(
                     phase: .warmup,

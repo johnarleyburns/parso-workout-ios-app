@@ -56,6 +56,7 @@ public extension SuggestedWorkoutInput {
             recentlyCompletedCandidateIDs: recentlyCompletedCandidateIDs,
             trackedGroups: trackedGroups, preferredSetsPerExercise: preferredSetsPerExercise,
             mostRecentExerciseWorkingSets: mostRecentExerciseWorkingSets,
-            trainingGoal: trainingGoal, preferredStyle: preferredStyle, engineContext: engineContext)
+            trainingGoal: trainingGoal, preferredStyle: preferredStyle, engineContext: engineContext,
+            allowedEquipmentIDs: allowedEquipmentIDs)
     }
 }

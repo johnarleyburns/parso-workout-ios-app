@@ -23,11 +23,9 @@ extension HomeView {
     func startCardioFromStart(type: CardioType, customTitle: String?, goalMeters: Double?,
                               indoors: Bool, mode: CardioTrainingMode,
                               interval: CardioIntervalSelection,
-                              warmupMinutes: Int, cooldownMinutes: Int,
-                              estimatedIntensity: EstimatedCardioIntensity? = nil) {
+                              warmupMinutes: Int, cooldownMinutes: Int) {
         pendingCardioWarmupMinutes = warmupMinutes
         pendingCardioCooldownMinutes = cooldownMinutes
-        if let estimatedIntensity { pendingCardioEstimate = estimatedIntensity }
         if type == .swim && mode == .steady {
             cardioGoalFor = nil
             pendingSwimAfterCardioStart = true
@@ -56,23 +54,13 @@ extension HomeView {
     }
 
     func handleCardioGoalDismiss() {
-        if pendingSwimAfterCardioStart {
-            pendingSwimAfterCardioStart = false
-            let setupAfterHR = cardioSetupAfterHR
-            Task { @MainActor in
-                await Task.yield()
-                swimEntry = .ready
-                if setupAfterHR {
-                    cardioSetupAfterHR = false
-                    launch(.swim)
-                } else {
-                    guard acquireCardio(.swim(id: UUID())) else { return }
-                    swimPresented = true
-                }
-            }
-            return
+        guard pendingSwimAfterCardioStart else { return }
+        pendingSwimAfterCardioStart = false
+        Task { @MainActor in
+            await Task.yield()
+            swimEntry = .ready
+            begin(.swim)
         }
-        resetAbandonedQuickCardio()
     }
 
     /// "Other Cardio" chosen (feedback batch 6 item 3): stash its description, then
@@ -115,27 +103,14 @@ extension HomeView {
                 ?? CardioIntervalSelection(storedID: intervalProtocolID).plan
             // saveType: type for every modality; the Boxing plan saves as boxing.
             let saveType: CardioType = plan.name == "Boxing" ? .boxing : type
-            let intervalLaunchValue = IntervalLaunch(
+            begin(.interval(IntervalLaunch(
                 plan: plan,
                 saveType: saveType,
-                captureHR: captureHR,
                 usesGPS: usesGPSOverride ?? (type.usesGPS && !indoors),
                 goalMeters: goalMeters,
-                customTitle: otherCardioTitle)
-            if cardioSetupAfterHR {
-                cardioSetupAfterHR = false
-                launch(.interval(intervalLaunchValue))
-            } else {
-                begin(.interval(intervalLaunchValue))
-            }
+                customTitle: otherCardioTitle)))
         } else {
-            let kind: PendingWorkout.Kind = indoors ? .timer(type) : .outdoor(type)
-            if cardioSetupAfterHR {
-                cardioSetupAfterHR = false
-                launch(kind)
-            } else {
-                begin(kind)
-            }
+            begin(indoors ? .timer(type) : .outdoor(type))
         }
     }
 }

@@ -48,13 +48,7 @@ struct OutdoorCardioView: View {
                 PreWorkoutCountdownView(
                     seconds: settings.preWorkoutCountdown,
                     soundsEnabled: settings.workoutSounds,
-                    onStart: { showCountdown = false; beginAfterCountdown() },
-                    onCancel: {
-                        cancelled = true
-                        model.location.stop()
-                        model.stopWatchWorkout()
-                        dismiss()
-                    })
+                    onStart: { showCountdown = false; beginAfterCountdown() })
             } else if showWarmup {
                 CardioGuidedPhaseOverlay(
                     phase: .warmup,

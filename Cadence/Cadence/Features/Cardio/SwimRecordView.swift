@@ -32,6 +32,8 @@ struct SwimRecordView: View {
     @State private var mode: CardioTrainingMode = .steady
     @State private var interval = CardioIntervalSelection(storedID: nil)
     @State private var intervalPlan: IntervalPlan?
+    /// Picked on this page; the presenter's value is for a swim that starts at once.
+    @State private var startEstimate: EstimatedCardioIntensity?
     @State private var finishedSummary: WorkoutSummaryData?
     /// Swim has no recorder: pause freezes the wall-clock elapsed.
     @State private var pausedAt: Date?
@@ -45,7 +47,7 @@ struct SwimRecordView: View {
             if let intervalPlan {
                 IntervalView(plan: intervalPlan, saveType: .swim,
                              captureHR: settings.useHRMonitoring,
-                             estimatedIntensity: estimatedIntensity,
+                             estimatedIntensity: startEstimate ?? estimatedIntensity,
                              onSaved: onSaved)
             } else if let finishedSummary {
                 // The swim is already saved; show its summary (laps + duration).
@@ -57,8 +59,7 @@ struct SwimRecordView: View {
                 PreWorkoutCountdownView(
                     seconds: settings.preWorkoutCountdown,
                     soundsEnabled: settings.workoutSounds,
-                    onStart: { gettingReady = false; begin() },
-                    onCancel: { cancelled = true; model.stopWatchWorkout(); dismiss() })
+                    onStart: { gettingReady = false; begin() })
             } else {
                 NavigationStack {
                     Group {
@@ -172,20 +173,18 @@ struct SwimRecordView: View {
                 CardioModeCompactPicker(mode: $mode, interval: $interval)
                 if mode == .steady { SwimLapGoalRow() }
 
-                HStack {
-                    @Bindable var settings = settings
-                    Toggle("Use HR monitoring", isOn: $settings.useHRMonitoring)
-                        .accessibilityIdentifier("swim.hrToggle")
-                }
+                HeartRateStartSection(type: .swim)
 
                 Button {
                     if mode == .intervals {
                         settings.lastIntervalProtocolID = interval.protocolID
                         settings.lastCardioMode = .intervals
+                        connectHeartRate()
                         intervalPlan = interval.plan
                         return
                     }
                     settings.lastCardioMode = .steady
+                    connectHeartRate()
                     getReady()
                 } label: {
                     Label(mode == .intervals ? "Start \(interval.title)" : "Start",
@@ -199,6 +198,12 @@ struct SwimRecordView: View {
             .padding(.vertical, CadenceTheme.pageTopInset)
         }
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
+        .heartRateStartPage(.swim)
+    }
+
+    private func connectHeartRate() {
+        model.heartRateStart.commit()
+        startEstimate = HeartRateSources.start(.swim, model: model, settings: settings, context: context).estimate
     }
 
     private func getReady() {
@@ -227,7 +232,7 @@ struct SwimRecordView: View {
             let profile = await cardioIntensityProfile(model: model, settings: settings)
             let duration = end.timeIntervalSince(startDate)
             var intensity = CardioMinuteAccumulator.summarize(duration: duration, samples: [], profile: profile)
-            if let estimatedIntensity {
+            if let estimatedIntensity = startEstimate ?? estimatedIntensity {
                 intensity = estimatedIntensity.minuteSummary(duration: duration)
             }
             let summary = CardioWorkoutSummary(id: UUID(), type: .swim, start: startDate, end: end,

@@ -1,6 +1,110 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Use heart rate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Herzfrequenz verwenden"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Use heart rate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar frecuencia cardíaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utiliser la fréquence cardiaque"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hartslag gebruiken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar frequência cardíaca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用心率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用心率"
+          }
+        }
+      }
+    },
+    "Connects when you start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verbindet sich beim Start"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Connects when you start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se conecta al empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se connecte au démarrage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maakt verbinding zodra je start"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conecta ao iniciar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "开始时连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "開始時連線"
+          }
+        }
+      }
+    },
     "Repeat Workout" : {
       "localizations" : {
         "de" : {
@@ -521,58 +625,6 @@
         }
       }
     },
-    "LIVE · from Apple Watch" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "LIVE · von der Apple Watch"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "LIVE · from Apple Watch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "EN VIVO · desde el Apple Watch"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "EN DIRECT · depuis l’Apple Watch"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "LIVE · van Apple Watch"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "AO VIVO · do Apple Watch"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "实时 · 来自 Apple Watch"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "即時 · 來自 Apple Watch"
-          }
-        }
-      }
-    },
     "MET-minutes" : {
       "localizations" : {
         "de" : {
@@ -985,58 +1037,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "進步"
-          }
-        }
-      }
-    },
-    "live" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "live"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "live"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "en vivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "en direct"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "live"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ao vivo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "实时"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "即時"
           }
         }
       }
@@ -18249,7 +18249,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "%lld beats per minute, zone %lld" : {
       "localizations" : {
@@ -25625,7 +25625,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "Apple Watch connected · waiting for the first heart-rate reading…" : {
       "localizations" : {
@@ -25732,59 +25732,6 @@
         }
       },
       "comment" : "UI text shown in: App Model (Cadence/Cadence/App/AppModel.swift)"
-    },
-    "Apple Watch unavailable" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch nicht verfügbar"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch unavailable"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch no disponible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch indisponible"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch niet beschikbaar"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch indisponível"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch 不可用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Apple Watch 無法使用"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
     },
     "Apply" : {
       "localizations" : {
@@ -30613,7 +30560,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "Choose %@" : {
       "localizations" : {
@@ -32200,59 +32147,6 @@
         }
       },
       "comment" : "UI text shown in: About (Cadence/Cadence/Features/Settings/AboutView.swift)"
-    },
-    "Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron öffnet sich auf deiner Apple Watch von selbst. Warte hier, während die Verbindung aufgebaut wird; das kann bis zu einer Minute dauern."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron opens on your Apple Watch by itself. Wait here while it connects; it can take up to a minute."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron se abre solo en tu Apple Watch. Espera aquí mientras se conecta; puede tardar hasta un minuto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron s’ouvre tout seul sur votre Apple Watch. Patientez ici pendant la connexion ; cela peut prendre jusqu’à une minute."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron opent vanzelf op je Apple Watch. Wacht hier terwijl de verbinding tot stand komt; dat kan tot een minuut duren."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "O Cladiron abre sozinho no seu Apple Watch. Aguarde aqui enquanto ele se conecta; pode levar até um minuto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron 会在你的 Apple Watch 上自动打开。连接期间请在此等待，最多可能需要一分钟。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cladiron 會在你的 Apple Watch 上自動開啟。連線期間請在此等候，最多可能需要一分鐘。"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
     },
     "Cladiron requests only what it needs, and your health data never leaves your device." : {
       "localizations" : {
@@ -34861,7 +34755,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: HRMSettings (Cadence/Cadence/Features/Settings/HRMSettingsView.swift); Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: HRMSettings (Cadence/Cadence/Features/Settings/HRMSettingsView.swift); Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "Connect Apple Health" : {
       "localizations" : {
@@ -34921,112 +34815,6 @@
         }
       },
       "comment" : "UI text shown in: Health Priming (Cadence/Cadence/Features/Settings/HealthPrimingView.swift)"
-    },
-    "Connect Heart Rate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Herzfrequenz verbinden"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Connect Heart Rate"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Conectar frecuencia cardiaca"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Connecter la fréquence cardiaque"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hartslag koppelen"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Conectar frequência cardíaca"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "连接心率"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "連接心率"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
-    },
-    "Connect a Bluetooth chest strap before the workout starts." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verbinde vor dem Trainingsstart einen Bluetooth-Brustgurt."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Connect a Bluetooth chest strap before the workout starts."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Conecta una banda de pecho Bluetooth antes de empezar el entrenamiento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Connectez une ceinture thoracique Bluetooth avant de commencer l’entraînement."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verbind een Bluetooth-borstband voordat de training begint."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Conecte uma cinta peitoral Bluetooth antes de começar o treino."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "开始训练前请连接蓝牙胸带。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "開始訓練前請連接藍牙胸帶。"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Cardio Goal Sheet (Cadence/Cadence/Features/Cardio/CardioGoalSheet.swift); Weights Start (Cadence/Cadence/Features/Home/WeightsStartView.swift); Workout Settings Sheet (Cadence/Cadence/Features/Home/WorkoutSettingsSheet.swift); …"
     },
     "Connected" : {
       "localizations" : {
@@ -53023,7 +52811,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "Instruction" : {
       "localizations" : {
@@ -95069,59 +94857,6 @@
       },
       "comment" : "UI text shown in: Exercise Picker (Cadence/Cadence/Features/Train/ExercisePickerView.swift)"
     },
-    "Use HR monitoring" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "HF-Überwachung verwenden"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use HR monitoring"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Usar monitorización de FC"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Utiliser le suivi de la FC"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hartslagmeting gebruiken"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Usar monitoramento de FC"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用心率监测"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用心率監測"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Cardio Goal Sheet (Cadence/Cadence/Features/Cardio/CardioGoalSheet.swift); Swim Record (Cadence/Cadence/Features/Cardio/SwimRecordView.swift); Timer Cardio Setup (Cadence/Cadence/Features/Cardio/TimerCardioSetupView.swift); …"
-    },
     "Use Previous Workout" : {
       "localizations" : {
         "de" : {
@@ -95174,59 +94909,6 @@
         }
       },
       "comment" : "UI text shown in: Session Rendering (Cadence/Cadence/Features/Train/SessionView+Rendering.swift); Session (Cadence/Cadence/Features/Train/SessionView.swift)"
-    },
-    "Use a Bluetooth chest strap or Apple Watch, then start when you see live heart rate." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Verwende einen Bluetooth-Brustgurt oder die Apple Watch und starte, sobald du die Live-Herzfrequenz siehst."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use a Bluetooth chest strap or Apple Watch, then start when you see live heart rate."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Usa una banda de pecho Bluetooth o el Apple Watch y empieza cuando veas la frecuencia cardiaca en vivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Utilisez une ceinture thoracique Bluetooth ou l’Apple Watch, puis démarrez quand la fréquence cardiaque en direct s’affiche."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gebruik een Bluetooth-borstband of Apple Watch en start zodra je live hartslag ziet."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Use uma cinta peitoral Bluetooth ou o Apple Watch e comece quando vir a frequência cardíaca ao vivo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用蓝牙胸带或 Apple Watch，看到实时心率后再开始。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用藍牙胸帶或 Apple Watch，看到即時心率後再開始。"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
     },
     "Use a previous workout, or add exercises below." : {
       "localizations" : {
@@ -101653,59 +101335,6 @@
       },
       "comment" : "UI text shown in: About (Cadence/Cadence/Features/Settings/AboutView.swift)"
     },
-    "You can also start an exercise directly in Cladiron on your Apple Watch." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Du kannst eine Übung auch direkt in Cladiron auf deiner Apple Watch starten."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "You can also start an exercise directly in Cladiron on your Apple Watch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "También puedes empezar un ejercicio directamente en Cladiron en tu Apple Watch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vous pouvez aussi lancer un exercice directement dans Cladiron sur votre Apple Watch."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je kunt een oefening ook direct starten in Cladiron op je Apple Watch."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Você também pode iniciar um exercício direto no Cladiron no seu Apple Watch."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你也可以直接在 Apple Watch 上的 Cladiron 中开始动作。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你也可以直接在 Apple Watch 上的 Cladiron 中開始動作。"
-          }
-        }
-      },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
-    },
     "You can see the current status above and repeat the check with pull-to-refresh. Imported records remain editable through History; auto-save back to Health is separately controlled below." : {
       "localizations" : {
         "de" : {
@@ -102988,7 +102617,7 @@
           }
         }
       },
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "e.g. 7.5" : {
       "localizations" : {
@@ -104268,7 +103897,7 @@
     },
     "· %@" : {
       "shouldTranslate" : false,
-      "comment" : "UI text shown in: Pre Workout HR (Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift)"
+      "comment" : "UI text shown in: Heart Rate Start Section (Cadence/Cadence/Features/Shared/HeartRateStartSection.swift)"
     },
     "—" : {
       "shouldTranslate" : false,
@@ -112017,58 +111646,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "關於表達相對於心率儲備和峰值能力的有氧運動強度的共識。"
-          }
-        }
-      }
-    },
-    "Continue without heart rate" : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continue without heart rate"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ohne Herzfrequenz fortfahren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar sin frecuencia cardiaca"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuer sans fréquence cardiaque"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Doorgaan zonder hartslag"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Continuar sem frequência cardíaca"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "不使用心率继续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "不使用心率繼續"
           }
         }
       }
@@ -153908,59 +153485,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "顯示詳情..."
-          }
-        }
-      }
-    },
-    "Hide details" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide details"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Details ausblenden"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ocultar detalles"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Masquer les détails"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Details verbergen"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ocultar detalhes"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "隐藏详情"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "隱藏詳情"
           }
         }
       }

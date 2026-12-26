@@ -98,6 +98,8 @@ final class AppModel: NSObject, @unchecked Sendable {
     @ObservationIgnored var phoneCardioHasLiveView = false
     var phoneCardioModelContainer: ModelContainer? { _modelContainer }
     let hrm: HeartRateMonitor
+    /// What the open start page picked for heart rate.
+    var heartRateStart = HeartRateStartChoice()
     let location: LocationTracker
 
     /// Whether the Apple Watch is actively streaming HR (FR-8).

@@ -55,18 +55,6 @@ struct FieldTest20261223LateTests {
         #expect(relay.connectAction(requestedType: "run", currentType: "run") == .start)
     }
 
-    @Test func continueNeverStopsAWatchThatIsStillConnecting() {
-        let connecting = PreWorkoutHRState(watchBPM: nil, strapConnected: false,
-                                           watchRequested: true, relayBusy: true)
-        #expect(!PreWorkoutHRPresenter.stopsWatchOnContinue(connecting))
-        #expect(PreWorkoutHRPresenter.continueAction(connecting) == .watch)
-        #expect(PreWorkoutHRPresenter.continueLabel(connecting) == "Continue with Apple Watch")
-        let idle = PreWorkoutHRState(watchBPM: nil, strapConnected: false,
-                                     watchRequested: true, relayBusy: false)
-        #expect(PreWorkoutHRPresenter.stopsWatchOnContinue(idle))
-        #expect(PreWorkoutHRPresenter.continueAction(idle) == .none)
-    }
-
     @Test func connectScreenSaysConnectingInsteadOfConnect() {
         #expect(RedesignHRConnectPresenter.appleWatchStatus(available: true, bpm: nil, connecting: true)
                 == "Connecting…")

@@ -114,13 +114,13 @@ struct CardioGoalSheet: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !scheduleOnly {
-                    CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
-                        Haptics.selection()
-                        saveAndStart()
+                    CadenceBottomBar {
+                        CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
+                            Haptics.selection()
+                            saveAndStart()
+                        }
+                        .accessibilityIdentifier("cardioStart.start")
                     }
-                    .accessibilityIdentifier("cardioStart.start")
-                    .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-                    .padding(.bottom, CadenceTheme.pageBottomInset)
                 }
             }
             .background(CadenceTheme.background.ignoresSafeArea())

@@ -63,14 +63,14 @@ struct RaceSetupView: View {
             .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
-                Haptics.selection()
-                model.heartRateStart.commit()
-                onStart(PhoneRaceSetup(kind: kind, poolLengthMeters: pool > 0 ? pool : nil))
+            CadenceBottomBar {
+                CadencePrimaryButton(title: "Start", tint: CadenceTheme.accent) {
+                    Haptics.selection()
+                    model.heartRateStart.commit()
+                    onStart(PhoneRaceSetup(kind: kind, poolLengthMeters: pool > 0 ? pool : nil))
+                }
+                .accessibilityIdentifier("race.start")
             }
-            .accessibilityIdentifier("race.start")
-            .padding(.horizontal, CadenceTheme.pagePaddingCompact)
-            .padding(.bottom, CadenceTheme.pageBottomInset)
         }
         .background(CadenceTheme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)

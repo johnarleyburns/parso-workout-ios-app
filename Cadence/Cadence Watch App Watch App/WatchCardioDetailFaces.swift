@@ -33,6 +33,15 @@ struct WatchCardioPerformanceFace: View {
                 WatchCardioMetricFormat.shortElapsed(remaining))
     }
 
+    private var heartRate: some View {
+        WatchHeartRateNumber(bpm: presentation.bpmText ?? "—",
+                             zone: presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil))
+    }
+
+    private var elapsed: some View {
+        Text(presentation.elapsedText).monospacedDigit().lineLimit(1)
+    }
+
     var body: some View {
         VStack(spacing: 5) {
             WatchMetricText(text: metric.value, baseSize: 42)
@@ -47,20 +56,17 @@ struct WatchCardioPerformanceFace: View {
                     .watchBodySemibold()
                     .monospacedDigit()
             }
-            HStack(spacing: 4) {
-                HStack(spacing: 3) {
-                    Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-                    Text(presentation.bpmText ?? "—").monospacedDigit()
-                    if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
-                        Text(verbatim: "Z\(zone)")
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    heartRate
+                    Spacer(minLength: 4)
+                    if timing == nil { elapsed }
                 }
-                Spacer(minLength: 4)
-                if timing == nil {
-                    Text(presentation.elapsedText).monospacedDigit()
+                VStack(alignment: .leading, spacing: 2) {
+                    heartRate
+                    if timing == nil { elapsed }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .watchBodySemibold()
             .accessibilityElement(children: .combine)

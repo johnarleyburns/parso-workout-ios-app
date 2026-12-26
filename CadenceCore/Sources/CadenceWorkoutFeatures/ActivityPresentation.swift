@@ -18,6 +18,7 @@ public struct ActivityFigures: Equatable, Sendable {
     public var movingSeconds: TimeInterval
     public var elapsedSeconds: TimeInterval
     public var climbMeters: Double?
+    public var descentMeters: Double?
     public var averageHR: Double?
     public var maximumHR: Double?
     public var cadence: Double?
@@ -27,7 +28,7 @@ public struct ActivityFigures: Equatable, Sendable {
     public var poolLengthMeters: Double?
 
     public init(type: CardioType, distanceMeters: Double?, movingSeconds: TimeInterval, elapsedSeconds: TimeInterval,
-                climbMeters: Double? = nil, averageHR: Double? = nil, maximumHR: Double? = nil,
+                climbMeters: Double? = nil, descentMeters: Double? = nil, averageHR: Double? = nil, maximumHR: Double? = nil,
                 cadence: Double? = nil, power: Double? = nil, laps: Int? = nil, targetLaps: Int? = nil,
                 poolLengthMeters: Double? = nil) {
         self.type = type
@@ -35,6 +36,7 @@ public struct ActivityFigures: Equatable, Sendable {
         self.movingSeconds = movingSeconds
         self.elapsedSeconds = elapsedSeconds
         self.climbMeters = climbMeters
+        self.descentMeters = descentMeters
         self.averageHR = averageHR
         self.maximumHR = maximumHR
         self.cadence = cadence
@@ -44,11 +46,11 @@ public struct ActivityFigures: Equatable, Sendable {
         self.poolLengthMeters = poolLengthMeters
     }
 
-    public init(workout: CardioWorkout, climbMeters: Double? = nil) {
+    public init(workout: CardioWorkout, climbMeters: Double? = nil, descentMeters: Double? = nil) {
         let detail = workout.activityDetail
         self.init(type: workout.typeValue, distanceMeters: workout.distance,
                   movingSeconds: workout.movingDuration, elapsedSeconds: workout.duration,
-                  climbMeters: detail.elevationGainMeters ?? climbMeters,
+                  climbMeters: detail.elevationGainMeters ?? climbMeters, descentMeters: descentMeters,
                   averageHR: workout.avgHeartRate, maximumHR: workout.maxHeartRate,
                   cadence: detail.averageCadence, power: detail.averagePower,
                   laps: workout.laps, targetLaps: workout.targetLaps, poolLengthMeters: detail.poolLengthMeters)
@@ -70,7 +72,7 @@ public enum ActivityPresentation {
         add(.rate, rate(f, unit: unit))
         // Only worth a tile when the workout really stood still for a while.
         if f.elapsedSeconds - f.movingSeconds >= 5 { add(.elapsedTime, Format.duration(f.elapsedSeconds)) }
-        add(.climb, f.climbMeters.flatMap { $0 >= 1 ? DistanceFormat.elevation($0, unit: unit) : nil })
+        add(.climb, f.climbMeters.map { ElevationChange(gain: $0, loss: f.descentMeters).text(unit: unit) })
         add(.laps, f.laps.map { laps in f.targetLaps.map { "\(laps)/\($0)" } ?? "\(laps)" })
         add(.averageHR, f.averageHR.map { Format.heartRate($0) })
         add(.maximumHR, f.maximumHR.map { Format.heartRate($0) })

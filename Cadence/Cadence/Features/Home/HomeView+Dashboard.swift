@@ -165,6 +165,18 @@ extension HomeView {
                         onRace: { race in leaveCardioPicker { begin(.race(race)) } })
                 }
             }
+            .sheet(isPresented: $raceSetupPresented, onDismiss: {
+                let next = afterCardioPicker
+                afterCardioPicker = nil
+                next?()
+            }) {
+                NavigationStack {
+                    RaceSetupView { race in
+                        afterCardioPicker = { begin(.race(race)) }
+                        raceSetupPresented = false
+                    }
+                }
+            }
             // Volume tile (batch 8) → strength start (Quick Start / Warm-Up / Reuse / presets).
             .sheet(isPresented: $strengthDraftPresented, onDismiss: {
                 presentPendingSuggestedWorkout()
@@ -309,6 +321,7 @@ extension HomeView {
                 CardioGoalSheet(
                     type: type,
                     recommendation: cardioRecommendation,
+                    preset: cardioStartPreset,
                     onStartSelection: { selectedType, customTitle, goal, indoors, mode, interval, warmup, cooldown in
                         startCardioFromStart(type: selectedType, customTitle: customTitle,
                                              goalMeters: goal, indoors: indoors, mode: mode,
@@ -337,8 +350,8 @@ extension HomeView {
                              estimatedIntensity: pendingCardioEstimate,
                              onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
-            .fullScreenCover(isPresented: $swimPresented, onDismiss: { swimEntry = .setup; releaseCardioWorkout() }) {
-                SwimRecordView(estimatedIntensity: pendingCardioEstimate, entry: swimEntry,
+            .fullScreenCover(isPresented: $swimPresented, onDismiss: { swimEntry = .setup; cardioStartPreset = nil; releaseCardioWorkout() }) {
+                SwimRecordView(estimatedIntensity: pendingCardioEstimate, entry: swimEntry, preset: cardioStartPreset,
                                  onSaved: { _ in workoutSaved(); releaseCardioWorkout() })
             }
             .fullScreenCover(isPresented: $yogaHomePresented,

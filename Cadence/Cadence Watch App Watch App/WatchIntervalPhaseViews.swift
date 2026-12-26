@@ -68,7 +68,7 @@ struct WatchIntervalPhaseTimerFace: View {
                         .accessibilityIdentifier("intervalCountdown")
                     HStack(spacing: 4) {
                         Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-                        Text(verbatim: heartText).monospacedDigit()
+                        Text(verbatim: heartText).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .watchBodySemibold()
                     WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
@@ -186,7 +186,7 @@ struct WatchIntervalWorkRestFace: View {
                 if !isLuminanceReduced {
                     HStack(spacing: 4) {
                         Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
-                        Text(verbatim: heartText).monospacedDigit()
+                        Text(verbatim: heartText).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .watchBodySemibold()
                     WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)

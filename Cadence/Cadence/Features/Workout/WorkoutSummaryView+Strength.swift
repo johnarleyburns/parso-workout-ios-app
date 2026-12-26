@@ -57,6 +57,10 @@ extension WorkoutSummaryView {
                 items.append((String(localized: "Pace"), CardioMath.formatPace(secPerKm: data.paceSecPerKm),
                               "summary.metric.pace"))
             }
+            if let elevation = data.elevation {
+                items.append((String(localized: "Elevation"), elevation.text(unit: DistanceFormat.storedUnit()),
+                              "summary.metric.elevation"))
+            }
             if let avg = data.avgHR {
                 items.append((String(localized: "Avg HR"), Format.heartRate(avg), "summary.metric.avgHR"))
             }

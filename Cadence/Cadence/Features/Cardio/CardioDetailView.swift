@@ -28,7 +28,8 @@ struct CardioDetailView: View {
     }
 
     private var metrics: [ActivityMetric] {
-        ActivityPresentation.metrics(ActivityFigures(workout: workout, climbMeters: analysis.climbMeters),
+        ActivityPresentation.metrics(ActivityFigures(workout: workout, climbMeters: analysis.climbMeters,
+                                                     descentMeters: analysis.descentMeters),
                                      unit: settings.distanceUnit)
     }
 

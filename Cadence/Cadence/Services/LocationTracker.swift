@@ -121,7 +121,7 @@ extension LocationTracker: CLLocationManagerDelegate {
             let fix = LocationFix(
                 t: loc.timestamp.timeIntervalSince(start),
                 lat: loc.coordinate.latitude, lon: loc.coordinate.longitude,
-                elevation: loc.altitude, horizontalAccuracy: loc.horizontalAccuracy)
+                elevation: loc.verticalAccuracy > 0 ? loc.altitude : 0, horizontalAccuracy: loc.horizontalAccuracy)
             builder.add(fix, speed: loc.speed >= 0 ? loc.speed : nil)
             if pausedMovement?.add(fix) == true {
                 movedWhilePaused = true

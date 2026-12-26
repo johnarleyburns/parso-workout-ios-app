@@ -6,6 +6,8 @@ import CadencePhoneFeatures
 struct CardioGoalSheet: View {
     let type: CardioType
     let recommendation: CoachSession?
+    /// A recent workout to set the page up like.
+    let preset: CardioStartPreset?
     let scheduleOnly: Bool
     let initialScheduleDate: Date
     let onScheduled: (() -> Void)?
@@ -41,6 +43,7 @@ struct CardioGoalSheet: View {
     @State private var showingCustomActivity = false
     init(type: CardioType,
          recommendation: CoachSession? = nil,
+         preset: CardioStartPreset? = nil,
          scheduleOnly: Bool = false,
          initialScheduleDate: Date = Date(),
          onScheduled: (() -> Void)? = nil,
@@ -52,6 +55,7 @@ struct CardioGoalSheet: View {
          onStart: @escaping (Double?, Bool, CardioTrainingMode, String) -> Void) {
         self.type = type
         self.recommendation = recommendation
+        self.preset = preset
         self.scheduleOnly = scheduleOnly
         self.initialScheduleDate = initialScheduleDate
         self.onScheduled = onScheduled
@@ -62,7 +66,9 @@ struct CardioGoalSheet: View {
         _preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
         _gpsHighAccuracy = State(initialValue: ws.gpsHighAccuracy)
         _autoPause = State(initialValue: ws.autoPause)
-        _indoors = State(initialValue: !type.usesGPS)
+        _indoors = State(initialValue: preset?.indoors ?? !type.usesGPS)
+        _selectedGoalMeters = State(initialValue: preset?.goalMeters)
+        _customTitle = State(initialValue: preset?.customTitle)
         _warmupMinutes = State(initialValue: max(1, ws.warmupMinutes))
         _cooldownMinutes = State(initialValue: max(1, ws.cooldownMinutes))
     }
@@ -77,6 +83,9 @@ struct CardioGoalSheet: View {
                     : title,
                 detail: detail.isEmpty ? nil : detail,
                 rationale: nil)
+        }
+        if let preset, preset.type == selectedType, let customTitle {
+            return RedesignCardioStartHero(title: customTitle, detail: nil, rationale: nil)
         }
         return RedesignCardioStartPresenter.hero(
             type: selectedType, suggestion: nil, suggestedMinutes: nil)
@@ -128,7 +137,7 @@ struct CardioGoalSheet: View {
             .sheet(isPresented: $showingOptions) { optionsSheet }
             .heartRateStartPage(selectedType, isActive: !scheduleOnly)
             .onAppear { loadSettings() }
-            .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
+            .onChange(of: mode) { _, picked in if picked != preset?.mode { settings.lastCardioMode = picked } }
         }
         .accessibilityIdentifier("cardioStart.screen")
     }
@@ -304,7 +313,8 @@ struct CardioGoalSheet: View {
         autoPause = ws.autoPause
         interval = settings.cardioIntervalSelection
         // What was picked last, unless a plan already says how to train.
-        if recommendation == nil { mode = settings.lastCardioMode }
+        if recommendation == nil { mode = preset?.mode ?? settings.lastCardioMode }
+        if let plan = preset?.intervalPlan { interval.select(plan: plan) }
         warmupMinutes = max(1, ws.warmupMinutes)
         cooldownMinutes = max(1, ws.cooldownMinutes)
     }
@@ -325,6 +335,7 @@ struct CardioGoalSheet: View {
             useHRMonitoring: settings.useHRMonitoring
         )
         settings.lastCardioSettings = ws
+        if preset != nil { settings.lastCardioMode = mode }
         settings.preWorkoutCountdown = preWorkoutCountdown
         settings.gpsHighAccuracy = gpsHighAccuracy
         settings.autoPause = autoPause

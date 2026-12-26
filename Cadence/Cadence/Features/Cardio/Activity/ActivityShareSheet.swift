@@ -206,7 +206,7 @@ private struct ActivityCard: View {
         case .distance: return Text("Distance")
         case .movingTime: return Text("Moving time")
         case .rate: return type == .cycle ? Text("Avg speed") : Text("Avg pace")
-        case .climb: return Text("Climb")
+        case .climb: return Text("Elevation")
         case .averageHR: return Text("Avg HR")
         case .maximumHR: return Text("Max HR")
         case .laps: return Text("Laps")

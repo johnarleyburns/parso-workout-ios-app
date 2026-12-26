@@ -149,6 +149,8 @@ capture() {
   local appearance="$1" name="$2" delay="$3"; shift 3
   # Retake a single picture with CADENCE_SCREENSHOT_ONLY=workout.
   if [ -n "${CADENCE_SCREENSHOT_ONLY:-}" ] && [ "$CADENCE_SCREENSHOT_ONLY" != "$name" ]; then return 0; fi
+  # A single picture is the app's first, slowest launch in that language.
+  if [ -n "${CADENCE_SCREENSHOT_ONLY:-}" ]; then delay=$((delay + 30)); fi
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed \
     "${LAUNCH_LANGUAGE_ARGS[@]}" "$@" >/dev/null

@@ -78,6 +78,9 @@ struct WatchCardioSummaryView: View {
                 if let pace = paceLine {
                     metricRow(pace.label, pace.value)
                 }
+                if let elevation = metrics.elevationText {
+                    metricRow(String(localized: "Elevation"), elevation)
+                }
                 if let laps = lapText {
                     metricRow(String(localized: "Laps"), laps)
                 }

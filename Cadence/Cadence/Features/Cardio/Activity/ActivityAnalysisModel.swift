@@ -11,6 +11,7 @@ struct ActivityAnalysis: Sendable {
     var pace: [RouteChartPoint] = []
     var elevation: [RouteChartPoint] = []
     var climbMeters: Double?
+    var descentMeters: Double?
     var bestEfforts: [String: TimeInterval] = [:]
 
     @MainActor
@@ -29,6 +30,7 @@ struct ActivityAnalysis: Sendable {
                 pace: analysis.paceChart(),
                 elevation: analysis.elevationChart(),
                 climbMeters: analysis.hasElevation ? analysis.elevationGainMeters : nil,
+                descentMeters: analysis.hasElevation ? analysis.elevationLossMeters : nil,
                 bestEfforts: isRun ? detail.bestEfforts ?? analysis.bestEfforts() : [:])
         }.value
     }

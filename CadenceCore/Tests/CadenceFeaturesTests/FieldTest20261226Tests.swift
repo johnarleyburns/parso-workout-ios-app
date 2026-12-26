@@ -169,6 +169,97 @@ import Testing
     }
 }
 
+/// Recent above Start, heart rate digits on the Watch, and elevation.
+@MainActor struct RecentAndElevationTests {
+    private let now = Date(timeIntervalSince1970: 1_798_300_000)
+    private func text(_ path: String) throws -> String {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        return try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+    }
+    private func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
+
+    @Test func recentListsFourDifferentWorkoutsNewestFirst() {
+        let first = UUID()
+        let items = HomeRecentPresenter.latest([
+            HomeRecentPresenter.strength(id: UUID(), title: "Upper Body", exercises: [], date: ago(9)),
+            HomeRecentPresenter.strength(id: first, title: "upper body ", exercises: [], date: ago(1)),
+            HomeRecentPresenter.cardio(.init(type: .run, goalMeters: 5_000), date: ago(2)),
+            HomeRecentPresenter.cardio(.init(type: .run), date: ago(4)),
+            HomeRecentPresenter.yoga(routineID: "sun", title: "Sun Salutation", date: ago(3)),
+            HomeRecentPresenter.cardio(.init(type: .walk), date: ago(5)),
+            HomeRecentPresenter.cardio(.init(type: .cycle), date: ago(6))
+        ], now: now)
+        #expect(items.map(\.title) == ["upper body", "Run", "Sun Salutation", "Walk"])
+        #expect(items[0].target == .strength(first))
+        #expect(items[1].target == .cardio(.init(type: .run, goalMeters: 5_000)))
+    }
+
+    @Test func recentIsEmptyAfterTwelveWeeks() {
+        let old = HomeRecentPresenter.cardio(.init(type: .run), date: ago(85))
+        let kept = HomeRecentPresenter.cardio(.init(type: .walk), date: ago(83))
+        #expect(HomeRecentPresenter.latest([old], now: now).isEmpty)
+        #expect(HomeRecentPresenter.latest([old, kept], now: now) == [kept])
+    }
+
+    @Test func intervalsOpenWithTheSameIntervals() throws {
+        let known = try #require(IntervalProtocolCatalog.all.first)
+        let summary = IntervalSummary.from(plan: known.plan, elapsed: known.plan.totalDuration)
+        #expect(CardioStartPreset.plan(for: summary) == known.plan)
+        let own = IntervalPlan.custom(name: "Hills", warmup: 60, rounds: 5, work: 45, rest: 75, cooldown: 0)
+        #expect(CardioStartPreset.plan(for: .from(plan: own, elapsed: own.totalDuration)) == own)
+        #expect(CardioStartPreset(type: .run, intervalPlan: own).mode == .intervals)
+    }
+
+    @Test func recentStandsAboveStartWithTheSameTiles() throws {
+        let page = try text("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
+        let recent = try #require(page.range(of: "HomeRecentSection("))
+        let start = try #require(page.range(of: "workoutStartControls"))
+        #expect(recent.lowerBound < start.lowerBound)
+        for file in ["HomeRecentSection", "HomeWorkoutStartControls"] {
+            let source = try text("Cadence/Cadence/Features/Home/\(file).swift")
+            #expect(source.contains("HomeStartTile(title:"), "\(file)")
+            #expect(source.contains("HomeStartSectionTitle(title:"), "\(file)")
+        }
+    }
+
+    @Test func watchHeartRateNeverWraps() throws {
+        let root = "Cadence/Cadence Watch App Watch App/"
+        let faces = try text(root + "WatchCardioMetricFaces.swift")
+        let number = try #require(faces.range(of: "struct WatchHeartRateNumber"))
+        #expect(faces[number.lowerBound...].contains(".lineLimit(1)\n        .fixedSize()"))
+        #expect(!faces.contains("Text(bpm).monospacedDigit()"))
+        #expect(try text(root + "WatchCardioDetailFaces.swift").contains("WatchHeartRateNumber("))
+    }
+
+    private func route(_ heights: [Double]) -> [LocationFix] {
+        heights.enumerated().map { LocationFix(t: Double($0.offset), lat: 30, lon: -97, elevation: $0.element) }
+    }
+
+    @Test func climbAndDescentAreBothMeasured() throws {
+        let up = (0...50).map { 100 + Double($0) }, down = (1...30).map { 150 - Double($0) }
+        let change = try #require(ElevationChange.along(route(up + down)))
+        #expect(abs(change.gain - 48) < 3)
+        #expect(abs((change.loss ?? 0) - 28) < 3)
+        #expect(ElevationChange(gain: 10, loss: 4).text(unit: .kilometers) == "↑ 10 m  ↓ 4 m")
+    }
+
+    @Test func aLateFirstHeightIsNotAMountain() throws {
+        let change = try #require(ElevationChange.along(route([0, 0, 0] + Array(repeating: 150, count: 20))))
+        #expect(change == ElevationChange(gain: 0, loss: 0))
+        #expect(ElevationChange.along(route([0, 0, 0])) == nil)
+    }
+
+    @Test func elevationShowsLiveAndAfterwardsOnBothDevices() throws {
+        let root = "Cadence/Cadence Watch App Watch App/"
+        #expect(try text("Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift").contains("outdoor.elevation"))
+        #expect(try text("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Strength.swift").contains("summary.metric.elevation"))
+        #expect(try text(root + "WatchCardioMetricFaces.swift").contains("watch.cardio.elevation"))
+        #expect(try text(root + "WatchCardioSummaryView.swift").contains("metrics.elevationText"))
+        #expect(try text(root + "WatchCardioSessionView.swift").contains("route.track.elevation"))
+    }
+}
+
 /// Moderate or Vigorous on a strength workout is credited when it ends.
 @Suite(.serialized) @MainActor struct StrengthIntensityEstimateTests {
     private func finished(_ setup: (WorkoutSession, InMemoryDefaultsStore) -> Void) -> WorkoutSession {

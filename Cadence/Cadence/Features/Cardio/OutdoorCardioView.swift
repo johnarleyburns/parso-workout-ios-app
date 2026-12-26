@@ -258,6 +258,7 @@ private struct OutdoorLiveMetricsSection: View {
     let type: CardioType
     let clock: WorkoutClock
     let recorder: CardioRecorder?
+    @Environment(AppSettings.self) private var settings
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -277,7 +278,18 @@ private struct OutdoorLiveMetricsSection: View {
                 heartRateBPM: recorder?.currentBPM,
                 splitSecPer500m: type == .rowing ? pace.map { $0 / 2 } : nil)
             let metrics = RedesignCardioLivePresenter.metrics(from: base)
-            OutdoorMetricBoard(metrics: metrics, idPrefix: "outdoor")
+            VStack(alignment: .leading, spacing: 20) {
+                OutdoorMetricBoard(metrics: metrics, idPrefix: "outdoor")
+                if let elevation = recorder?.elevation {
+                    HStack(spacing: 8) {
+                        Text("Elevation").foregroundStyle(CadenceTheme.textSecondary)
+                        Text(verbatim: elevation.text(unit: settings.distanceUnit)).monospacedDigit()
+                    }
+                    .cadenceFont(.bodySemibold)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("outdoor.elevation")
+                }
+            }
         }
     }
 }

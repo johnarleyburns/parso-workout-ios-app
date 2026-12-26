@@ -160,6 +160,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
     /// Cardio only: the sport decides between pace, speed and time per 100.
     public let cardioType: CardioType?
     public let poolLengthMeters: Double?
+    public let elevation: ElevationChange?
     /// Cardio only: opens the saved activity from the summary.
     public let workoutID: UUID?
 
@@ -198,9 +199,11 @@ public struct WorkoutSummaryData: Equatable, Sendable {
                 hrCompletionPending: Bool = false,
                 cardioType: CardioType? = nil,
                 poolLengthMeters: Double? = nil,
+                elevation: ElevationChange? = nil,
                 workoutID: UUID? = nil) {
         self.cardioType = cardioType
         self.poolLengthMeters = poolLengthMeters
+        self.elevation = elevation
         self.workoutID = workoutID
         self.hrCoverage = hrCoverage
         self.hrSampleCount = hrSampleCount
@@ -262,6 +265,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             && lhs.durationSec == rhs.durationSec
             && lhs.distanceM == rhs.distanceM
             && lhs.paceSecPerKm == rhs.paceSecPerKm
+            && lhs.elevation == rhs.elevation
             && lhs.calories == rhs.calories
             && lhs.avgHR == rhs.avgHR
             && lhs.maxHR == rhs.maxHR
@@ -501,6 +505,7 @@ public struct WorkoutSummaryData: Equatable, Sendable {
             isLogged: cardio.isLogged,
             cardioType: cardio.typeValue,
             poolLengthMeters: cardio.activityDetail.poolLengthMeters,
+            elevation: ElevationChange.along(cardio.routeFixes),
             workoutID: cardio.id
         )
     }

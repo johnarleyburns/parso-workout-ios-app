@@ -118,17 +118,7 @@ struct WatchCardioOverviewFace: View {
                         lapCounter
                     }
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 4) {
-                        heartRateLine
-                        Spacer(minLength: 4)
-                        if timing == nil { elapsedLabel }
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        heartRateLine
-                        if timing == nil { elapsedLabel }
-                    }
-                }
+                heartRateAndTime
             } else {
                 HStack(spacing: 4) {
                     paceLabel
@@ -138,11 +128,7 @@ struct WatchCardioOverviewFace: View {
                 if isQuickCardio {
                     quickHeartRate
                 } else {
-                    HStack(spacing: 4) {
-                        heartRateLine
-                        Spacer(minLength: 4)
-                        if timing == nil { elapsedLabel }
-                    }
+                    heartRateAndTime
                 }
             }
 
@@ -153,6 +139,12 @@ struct WatchCardioOverviewFace: View {
                 elapsedLabel
                     .watchBody()
                     .foregroundStyle(WatchTone.secondary)
+            }
+            if let elevation = metrics.elevationText {
+                Text(verbatim: elevation).watchBodySemibold().monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Text("Elevation") + Text(verbatim: " " + elevation))
+                    .accessibilityIdentifier("watch.cardio.elevation")
             }
             if let sensors = metrics.sensorText {
                 Text(verbatim: sensors).watchBodySemibold().monospacedDigit().foregroundStyle(WatchTone.cardio)
@@ -214,19 +206,26 @@ struct WatchCardioOverviewFace: View {
             .accessibilityIdentifier("watch.cardio.laps")
     }
 
+    /// The time moves below the heart rate when both do not fit side by side.
+    private var heartRateAndTime: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) {
+                heartRateLine
+                Spacer(minLength: 4)
+                if timing == nil { elapsedLabel }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                heartRateLine
+                if timing == nil { elapsedLabel }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private var heartRateLine: some View {
         Group {
             if let bpm = presentation.bpmText, bpm != "0" {
-                HStack(spacing: 3) {
-                    Image(systemName: "heart.fill")
-                        .foregroundStyle(WatchTone.heart)
-                    Text(bpm).monospacedDigit()
-                    if let zone = presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil) {
-                        Text(verbatim: "Z\(zone)")
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
-                }
+                WatchHeartRateNumber(bpm: bpm, zone: presentation.hrZone ?? (metrics.hrZone > 0 ? metrics.hrZone : nil))
                 .watchBodySemibold()
                 .foregroundStyle(WatchTone.primary)
                 .accessibilityElement(children: .combine)
@@ -275,5 +274,22 @@ struct WatchCardioOverviewFace: View {
                 .monospacedDigit()
                 .foregroundStyle(WatchTone.primary)
         }
+    }
+}
+
+/// Heart and beats per minute on one line. Three digits never wrap or get cut:
+/// whatever stands beside them gives way.
+struct WatchHeartRateNumber: View {
+    let bpm: String
+    let zone: Int?
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "heart.fill").foregroundStyle(WatchTone.heart)
+            Text(verbatim: bpm).monospacedDigit()
+            if let zone { Text(verbatim: "Z\(zone)") }
+        }
+        .lineLimit(1)
+        .fixedSize()
     }
 }

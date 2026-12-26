@@ -5,14 +5,19 @@ import CadenceWorkoutFeatures
 
 /// Cladiron Watch v4 screens 047 / 049–053 — steady cardio live face. Turn the
 /// Digital Crown through the enabled metric faces within one session; all
-/// faces share the same timer and heart-rate/sensor owner.
+/// faces share the same timer and heart-rate/sensor owner. Lowering the wrist
+/// goes back to the first face, so a sleeve on the Crown never hides it.
 struct WatchCardioView: View {
     let metrics: CardioMetricsModel
     let kind: WorkoutConfigurationSpec.CardioKind
     let spec: WorkoutConfigurationSpec
     var initialFace: WatchCardioFace? = nil
+    /// False while another page, such as Controls or the map, is in front.
+    var isShowing = true
 
     @Environment(AppSettings.self) private var watchSettings
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.scenePhase) private var scenePhase
     @State private var face: WatchCardioFace = .overview
     @State private var faceSelection: Double = 0
     @State private var configured = false
@@ -55,15 +60,18 @@ struct WatchCardioView: View {
                         from: 0,
                         through: Double(max(1, faces.count - 1)),
                         by: 1,
-                        sensitivity: .medium,
+                        sensitivity: .low,
                         isContinuous: false,
                         isHapticFeedbackEnabled: true)
                     .accessibilityHidden(true)
             }
             .defaultFocus($crownFocused, true)
             .onChange(of: faceSelection) { _, value in
+                guard isShowing, !isLuminanceReduced else { return showFirstFace() }
                 selectFace(Int(value.rounded()))
             }
+            .onChange(of: isLuminanceReduced) { _, _ in showFirstFace() }
+            .onChange(of: scenePhase) { _, _ in showFirstFace() }
             .onAppear {
                 crownFocused = true
                 guard !configured else { return }
@@ -98,6 +106,13 @@ struct WatchCardioView: View {
 
     private var activeLapCount: Int {
         kind == .swim ? metrics.lapCount : metrics.manualLapCount
+    }
+
+    /// Quietly back to the face the workout opened with.
+    private func showFirstFace() {
+        guard initialFace == nil, let first = availableFaces.first else { return }
+        if face != first { face = first }
+        if faceSelection != 0 { faceSelection = 0 }
     }
 
     private func selectFace(_ index: Int) {

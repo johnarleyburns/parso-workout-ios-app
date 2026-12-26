@@ -122,7 +122,7 @@ struct WatchCardioSessionView: View {
                 onLap: { watchManager.incrementManualLap(); update(metrics) }
             )
             .tag(Page.controls)
-            WatchCardioView(metrics: metrics, kind: kind, spec: spec)
+            WatchCardioView(metrics: metrics, kind: kind, spec: spec, isShowing: page == .metrics)
                 .tag(Page.metrics)
             if spec.usesGPS {
                 WatchRoutePage(isShowing: page == .map)

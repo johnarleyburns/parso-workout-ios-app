@@ -269,6 +269,16 @@ import Testing
         #expect(!laps.contains("WatchMetricText("))
     }
 
+    @Test func aNudgedCrownNeverHidesTheNormalNumbers() throws {
+        let live = try text("Cadence/Cadence Watch App Watch App/WatchCardioView.swift")
+        #expect(live.contains("sensitivity: .low"))
+        #expect(live.contains("guard isShowing, !isLuminanceReduced else { return showFirstFace() }"))
+        #expect(live.contains(".onChange(of: isLuminanceReduced) { _, _ in showFirstFace() }"))
+        #expect(live.contains(".onChange(of: scenePhase) { _, _ in showFirstFace() }"))
+        #expect(try text("Cadence/Cadence Watch App Watch App/WatchCardioSessionView.swift")
+            .contains("isShowing: page == .metrics"))
+    }
+
     @Test func everyLiveOutdoorMapMovesAndZooms() throws {
         let features = "Cadence/Cadence/Features/"
         for path in ["Cardio/OutdoorCardioView", "Cardio/RaceRecordView", "Intervals/IntervalRoutePanel"] {

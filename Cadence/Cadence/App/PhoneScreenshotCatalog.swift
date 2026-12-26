@@ -47,7 +47,6 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case calendarCardioPickerView = "CalendarCardioPickerView"
     case calendarEditScheduleView = "CalendarEditScheduleView"
     // Train & library
-    case strengthStartView = "StrengthStartView"
     case strengthSetCardSurface = "StrengthSetCardSurface"
     case strengthRestSurface = "StrengthRestSurface"
     case strengthOptionsSheet = "StrengthOptionsSheet"

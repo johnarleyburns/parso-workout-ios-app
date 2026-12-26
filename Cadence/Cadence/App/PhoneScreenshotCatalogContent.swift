@@ -55,7 +55,7 @@ struct PhoneScreenshotCatalogContent: View {
              .calendarYogaPickerView, .calendarCardioPickerView,
              .calendarEditScheduleView:
             return .calendar
-        case .strengthStartView, .strengthSetCardSurface, .strengthRestSurface,
+        case .strengthSetCardSurface, .strengthRestSurface,
              .strengthOptionsSheet, .strengthPlanSheet, .strengthSetsSheet,
              .strengthAddExerciseSheet, .strengthPlatesSheet, .strengthHowToSheet,
              .strengthKeypadSheet, .strengthLastTimeSheet,

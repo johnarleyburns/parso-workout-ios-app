@@ -140,11 +140,12 @@ struct CardioIntervalModeTests {
             "Cadence/Cadence/Features/Cardio/TimerCardioSetupView.swift",
             "Cadence/Cadence/Features/Cardio/SwimRecordView.swift",
             "Cadence/Cadence/Features/Cardio/CardioLogViews.swift",
-            "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift",
         ] {
             let text = try source(path)
             #expect(text.contains("CardioMode"), "\(path) must offer Steady State / Intervals")
         }
+        let heartRate = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
+        #expect(!heartRate.contains("CardioMode"), "Connect Heart Rate only connects heart rate")
         let picker = try source("Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift")
         #expect(picker.contains("IntervalPickerView"))
         #expect(picker.contains("lastIntervalProtocolID"))

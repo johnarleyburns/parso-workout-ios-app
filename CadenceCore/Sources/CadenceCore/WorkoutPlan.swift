@@ -145,10 +145,13 @@ public struct RoutineInfo: Sendable, Identifiable {
     public let notes: String?
     public let evidenceBasis: String?
     public let citations: [Citation]
+    /// The training style free-exercise-db++ files the routine under.
+    public let category: String?
 
     public init(id: String, groupName: String, summary: String,
                 notes: String? = nil, evidenceBasis: String? = nil,
-                citations: [Citation]) {
+                citations: [Citation], category: String? = nil) {
+        self.category = category
         self.id = id
         self.groupName = groupName
         self.summary = summary
@@ -159,6 +162,7 @@ public struct RoutineInfo: Sendable, Identifiable {
 
     public init(routine: DBPPReferenceRoutine) {
         self.id = routine.routineId
+        self.category = routine.category
         self.groupName = routine.name
         self.summary = routine.summary
         self.notes = routine.notes

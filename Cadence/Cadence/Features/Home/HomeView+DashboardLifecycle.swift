@@ -298,7 +298,6 @@ extension HomeView {
         workoutEditorPlan = nil
         suggestedWorkoutPlan = nil
         quickLiftPresented = false
-        strengthRoutinesPresented = false
         pendingQuickLiftStart = nil
         pendingStrengthStartEditable = nil
         cardioGoalFor = nil

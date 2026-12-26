@@ -38,7 +38,7 @@ extension HomeView {
         } else if arguments.contains("-CadenceScreenshotFind") {
             rootTabSelection.wrappedValue = .search
         } else if arguments.contains("-CadenceScreenshotPrograms") {
-            strengthRoutinesPresented = true
+            quickLiftPresented = true
         } else if arguments.contains("-CadenceScreenshotCardio") {
             cardioGoalFor = .run
         } else if arguments.contains("-CadenceScreenshotProgress") {
@@ -65,7 +65,6 @@ extension HomeView {
             recentCardioTypes: recentCardioTypes,
             onQuickLift: startQuickLift,
             onQuickCardio: startQuickCardio,
-            onRoutines: startStrengthRoutines,
             onYoga: { yogaHomePresented = true },
             onSuggested: { openTodaySuggestion() },
             onCardio: { start($0) },

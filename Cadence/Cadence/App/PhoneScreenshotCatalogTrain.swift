@@ -10,17 +10,6 @@ extension PhoneScreenshotCatalogContent {
     @ViewBuilder
     var trainScreens: some View {
         switch screen {
-        case .strengthStartView:
-            StrengthStartView(
-                todayWorkout: StrengthStartTodayWorkout(
-                    title: "Upper Strength",
-                    detail: "3 exercises · 9 sets",
-                    plan: fixtures.editablePlan,
-                    scheduledRecordID: nil,
-                    occurrenceDayKey: "2026-12-20"),
-                onStartToday: { _ in },
-                onStartPlan: { _, _ in },
-                onStartEditable: { _ in })
         case .strengthSetCardSurface:
             strengthSetCardScreenshot
         case .strengthRestSurface:

@@ -8,7 +8,8 @@ extension QuickLiftRoutineView {
     func routineRow(title: LocalizedStringKey,
                     subtitle: String?,
                     systemImage: String,
-                    identifier: String) -> some View {
+                    identifier: String,
+                    showsChevron: Bool = true) -> some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
                 .cadenceFont(.bodySemibold)
@@ -27,10 +28,12 @@ extension QuickLiftRoutineView {
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .cadenceFont(.captionSemibold)
-                .foregroundStyle(CadenceTheme.textSecondary)
-                .accessibilityHidden(true)
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .cadenceFont(.captionSemibold)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
         }
         .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
         .contentShape(Rectangle())

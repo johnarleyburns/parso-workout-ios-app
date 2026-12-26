@@ -56,12 +56,6 @@ public struct EditablePlan: Hashable, Identifiable, Sendable {
         recommendationRationale != nil || suggestedWorkoutStyle != nil
     }
 
-    /// Reset only clears the exercise list. The generated title, warm-up and
-    /// rationale remain, so "why?" still explains where the plan started.
-    public mutating func removeAllExercises() {
-        exercises.removeAll()
-    }
-
     /// Converts a reusable SwiftData template into the same editable draft
     /// used by personalized and custom workouts. Keeping this conversion here
     /// makes template reuse follow one start boundary and preserves the

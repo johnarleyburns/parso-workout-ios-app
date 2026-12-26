@@ -538,6 +538,24 @@ public enum HomeRecommendationEngine {
         }
     }
 
+    private static let backMuscles: Set<MuscleGroup> = [.lats, .middleBack, .traps, .lowerBack]
+
+    private static func trainsBack(_ template: ExerciseTemplate) -> Bool {
+        !backMuscles.isDisjoint(with: template.directMuscles + template.primaryMuscleGroups)
+    }
+
+    /// Tracked muscles that already reached their goal, least trained first. They
+    /// round out a workout when nothing else is behind.
+    private static func onTargetMuscles(gap: StrengthGap, others: [StrengthGap],
+                                        context: Context) -> [MuscleGroup] {
+        let behind = Set(others.map(\.group) + [gap.group])
+        let sets = context.input.weeklySetsByMuscle
+        return context.input.trackedMuscles.subtracting(behind).sorted {
+            let (left, right) = (sets[$0] ?? 0, sets[$1] ?? 0)
+            return left == right ? MuscleGroup.canonicalIndex($0) < MuscleGroup.canonicalIndex($1) : left < right
+        }
+    }
+
     private static func strengthCandidates(for gap: StrengthGap, others: [StrengthGap],
                                            context: Context) -> [HomeRecommendation] {
         let input = context.input
@@ -561,37 +579,36 @@ public enum HomeRecommendationEngine {
         let exerciseCount = max(2, Int(ceil(Double(totalRemaining) / Double(preferredSets))))
         var results: [HomeRecommendation] = []
         let choices = eligibleStrengthExercises(for: gap.group, role: .fullOrPart, context: context)
+        let supporting = eligibleStrengthExercises(for: gap.group, role: .support, context: context)
         for offset in 0..<min(2, choices.count) {
-            let chosenTemplates = Array(varied(choices.dropFirst(offset), for: gap.group).prefix(exerciseCount))
-            guard !chosenTemplates.isEmpty else { continue }
-            var remaining = totalRemaining
+            // Two exercises for the muscle furthest behind, then other muscles: a
+            // workout is always a mix, never one muscle or only the back.
             var items: [PlanItem] = []
-            for (index, template) in chosenTemplates.enumerated() {
-                let sets = min(preferredSets, remaining)
-                guard sets > 0 else { break }
-                remaining -= sets
-                items.append(PlanItem(id: index, movement: template.name,
-                                      reps: reps, targetSets: sets))
-            }
-            guard !items.isEmpty else { continue }
-            // Too few different movements for this muscle: the next muscles behind fill
-            // the workout, then lifts that support it, never the same exercise again.
-            var groups = [gap.group]
-            var names = Set(items.map { $0.movement.lowercased() })
-            func add(_ template: ExerciseTemplate, sets: Int) {
-                guard items.count < exerciseCount, names.insert(template.name.lowercased()).inserted else { return }
+            var names = Set<String>()
+            var backExercises = 0
+            @discardableResult
+            func add(_ template: ExerciseTemplate, sets: Int) -> Bool {
+                let isBack = trainsBack(template)
+                guard items.count < exerciseCount, !isBack || backExercises < 2,
+                      names.insert(template.name.lowercased()).inserted else { return false }
+                if isBack { backExercises += 1 }
                 items.append(PlanItem(id: items.count, movement: template.name, reps: reps,
                                       targetSets: min(preferredSets, max(1, sets))))
+                return true
             }
+            var remaining = totalRemaining
+            for template in varied(choices.dropFirst(offset), for: gap.group) + supporting
+            where items.count < 2 && remaining > 0 {
+                if add(template, sets: remaining) { remaining -= preferredSets }
+            }
+            guard !items.isEmpty else { continue }
+            var groups = [gap.group]
             let keyLine = exerciseKeyLine(items.map(\.movement))
-            for other in others where items.count < exerciseCount {
-                guard let template = eligibleStrengthExercises(for: other.group, context: context)
-                    .dropFirst(offset).first(where: { !names.contains($0.name.lowercased()) }) else { continue }
-                groups.append(other.group)
-                add(template, sets: Int(other.remaining.rounded(.up)))
-            }
-            for template in eligibleStrengthExercises(for: gap.group, role: .support, context: context) {
-                add(template, sets: preferredSets)
+            for other in others.map({ ($0.group, Int($0.remaining.rounded(.up))) })
+                + onTargetMuscles(gap: gap, others: others, context: context).map({ ($0, preferredSets) })
+            where items.count < exerciseCount {
+                let fits = eligibleStrengthExercises(for: other.0, context: context).dropFirst(offset)
+                if fits.contains(where: { add($0, sets: other.1) }) { groups.append(other.0) }
             }
             let plannedSets = items.reduce(0) { $0 + ($1.targetSets ?? 0) }
             let planID = "v3.strength.routine.\(gap.group.rawValue).\(offset)."

@@ -13,9 +13,9 @@ struct WorkoutPlanLayoutGuardTests {
         return try String(contentsOf: root.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
-    @Test func planHeaderOffersWhyAndResetAboveTheExercises() throws {
+    @Test func planHeaderOffersWhyWithoutAReset() throws {
         let editor = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
-        #expect(editor.contains("removeAllExercises()"))
+        #expect(!editor.contains("removeAllExercises()"))
         #expect(editor.contains("yourWorkoutHeader"))
 
         let editing = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Editing.swift")
@@ -24,7 +24,7 @@ struct WorkoutPlanLayoutGuardTests {
         let header = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor+Header.swift")
         #expect(header.contains("Workout generated for you"))
         #expect(header.contains("why?"))
-        #expect(header.contains("Reset"))
+        #expect(!header.contains("Reset"))
         #expect(header.contains("lastTimeText(for exercise:"))
     }
 

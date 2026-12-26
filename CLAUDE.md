@@ -200,7 +200,8 @@ diagnostic, export, or recovery path instead of implying a control the app does
 not have.
 
 ## Workflow rules for Claude Code
-- **Change only what the owner asked for (2026-12-25).** No new pages, layouts, floating buttons or wording on the side. Reuse the existing page for a step the app already has (heart rate: `PreWorkoutHRView`). If an audit turns up something else, report it and ask.
+- **STOP making changes the owner never asked for (owner, 2026-12-25, repeated).** The request is the whole scope. Before every commit, read the diff line by line against the owner's words: anything they did not ask for comes out. Never add a control, option or step to a page that has another job: Connect Heart Rate only connects heart rate, with no steady state/intervals choice.
+- **Change only what the owner asked for.** No new pages, layouts, floating buttons or wording on the side. Reuse the existing page for a step the app already has (heart rate: `PreWorkoutHRView`). If an audit turns up something else, report it and ask.
 - **Automated issue-intake worker contract:** when running inside the non-interactive issue-to-PR workflow, save the requested source and test edits in the worktree; do not personally commit, push, or open the PR because the wrapper performs publication. Before responding, run `git diff --check`, report `git diff --name-only`, run required tests in the foreground (never background them), and audit the actual saved diff against the issue. A prose-only description is not a deliverable.
 - **We do NOT use `current_status.md` to track status** (the file has been removed). Do not create or update it; derive state from the code, git history, and this file.
 - For any non-trivial feature, **propose a plan first** (plan mode), wait for approval, then implement.

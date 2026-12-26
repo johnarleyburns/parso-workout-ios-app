@@ -31,10 +31,6 @@ extension HRSourceChoice {
 struct PreWorkoutHRView: View {
     let workoutType: CardioType?
     var showsIntensityEstimate = false
-    /// When present, lets the same gate also choose Steady State vs Intervals
-    /// for cardio types whose setup screen has no separate mode step.
-    var cardioMode: Binding<CardioTrainingMode>? = nil
-    var intervalSelection: Binding<CardioIntervalSelection>? = nil
     let onContinue: (_ source: HRSourceChoice, _ estimate: EstimatedCardioIntensity?) -> Void
     let onCancel: () -> Void
 
@@ -84,14 +80,6 @@ struct PreWorkoutHRView: View {
                 .padding(.horizontal, CadenceTheme.cardInset)
 
                 VStack(spacing: CadenceTheme.cardSpacing) {
-                    if let cardioMode, let intervalSelection {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Workout style")
-                                .cadenceFont(.bodySemibold)
-                            CardioModeCompactPicker(mode: cardioMode, interval: intervalSelection)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                     PreWorkoutHRStrapRow()
                     PreWorkoutHRWatchCard(workoutType: workoutType, watchSelected: $watchSelected)
                 }

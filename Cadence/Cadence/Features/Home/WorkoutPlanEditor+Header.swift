@@ -4,12 +4,12 @@ import CadenceFeatures
 import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
-/// The plan-level explanation, Reset action, empty state and last-time lookup.
+/// The plan-level explanation, empty state and last-time lookup.
 /// Split out of `WorkoutPlanEditor.swift` to keep the editor under the
 /// test-pyramid's 400-LOC cap.
 extension WorkoutPlanEditor {
-    /// The generated-for-you explanation and the one-tap reset stay above the
-    /// exercise list, where they explain what the rows below are.
+    /// The generated-for-you explanation stays above the exercise
+    /// list, where it explains what the rows below are.
     var yourWorkoutHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -32,15 +32,6 @@ extension WorkoutPlanEditor {
                         .cadenceFont(.bodySemibold)
                 }
                 Spacer(minLength: 12)
-                if !plan.exercises.isEmpty {
-                    Button("Reset", role: .destructive) {
-                        resetPresented = true
-                    }
-                    .buttonStyle(.plain)
-                    .cadenceFont(.bodySemibold)
-                    .foregroundStyle(CadenceTheme.destructive)
-                    .accessibilityIdentifier("editor.reset")
-                }
             }
             .foregroundStyle(CadenceTheme.textSecondary)
             .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)

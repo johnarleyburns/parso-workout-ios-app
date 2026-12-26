@@ -139,7 +139,6 @@ struct RedesignPhase6Tests {
     @Test func phoneScreenshotCatalogCoversRedesignedSurfaces() throws {
         let catalog = try source("Cadence/Cadence/App/PhoneScreenshotCatalog.swift")
         let expected: [(raw: String, name: String)] = [
-            ("StrengthStartView", "strengthStartView"),
             ("StrengthSetCardSurface", "strengthSetCardSurface"),
             ("StrengthRestSurface", "strengthRestSurface"),
             ("StrengthOptionsSheet", "strengthOptionsSheet"),
@@ -179,7 +178,6 @@ struct RedesignPhase6Tests {
         #expect(fixtures.contains("screen == .strengthAddExerciseSheet"))
         #expect(fixtures.contains(".yogaStartView"))
         let train = try source("Cadence/Cadence/App/PhoneScreenshotCatalogTrain.swift")
-        #expect(train.contains("StrengthStartTodayWorkout("))
         #expect(train.contains("StrengthPlanRow("))
         #expect(train.contains("StrengthFocusDraft("))
         #expect(train.contains("StrengthRestSurface("))
@@ -219,8 +217,8 @@ struct RedesignPhase6Tests {
     @Test func redesignCopyLivesInThePhoneCatalog() throws {
         let phone = try source("Cadence/Cadence/Localizable.xcstrings")
         for key in [
-            "TODAY’S WORKOUT", "Strength routines", "Yoga routines",
-            "Empty workout", "Repeat last workout", "Search exercises",
+            "Strength routines", "Yoga routines",
+            "Empty workout", "Repeat Workout", "Search exercises",
             "Minimize workout", "Finish workout", "Set type",
             "Plates, each side", "Last time", "Got it",
             "This week", "Why this workout", "Muscle balance",

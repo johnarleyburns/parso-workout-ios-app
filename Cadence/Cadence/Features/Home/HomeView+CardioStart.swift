@@ -135,7 +135,6 @@ extension HomeView {
                 launch(kind)
             } else {
                 begin(kind)
-                pendingCardioMode = .steady
             }
         }
     }

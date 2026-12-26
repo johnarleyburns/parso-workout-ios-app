@@ -24,18 +24,16 @@ extension HomeView {
                 guard acquireCardio(.swim(id: UUID())) else { return }
                 swimPresented = true
             }
-        } else if type.usesGPS, let c = type.cardioType {
+        } else if type != .hiit, let c = type.cardioType {
             if quickCardioFlow {
                 begin(.cardioSetup(type))
             } else {
                 startOutdoorWithGoal(c)
             }
-        } else if type == .hiit {
+        } else {
             // Retired top-level type: never surfaced in the launcher, but an old
             // deep link is treated as an interval session on Other Cardio.
             intervalType = .other
-        } else if let c = type.cardioType {
-            begin(.timer(c))
         }
     }
 

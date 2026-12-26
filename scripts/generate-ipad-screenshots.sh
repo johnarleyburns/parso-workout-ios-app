@@ -222,20 +222,15 @@ capture_interface() {
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
-  # First launch seeds; later launches reuse the same store.
   capture "$appearance" home 14
-  capture "$appearance" progress 14 -CadenceScreenshotProgress -CadenceScreenshotNoCoachSays
-  capture "$appearance" programs 14 -CadenceScreenshotPrograms
-  capture "$appearance" settings 10 -CadenceScreenshotSettings
-  capture "$appearance" equipment 10 -CadenceScreenshotEquipment
-  capture "$appearance" find 10 -CadenceScreenshotFind
-  capture "$appearance" howto 12 -CadenceScreenshotExerciseHowTo
-  capture "$appearance" muscles 12 -CadenceScreenshotExerciseMuscles
-  # Not published: for checking the cardio start page by eye.
-  capture "$appearance" cardio 12 -CadenceScreenshotCardio
-  # The live workout is saved, and a relaunch would bring it back paused; keep it
-  # last. The wait lets the exercise photos load.
-  capture "$appearance" workout 75 -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+  xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed "${LAUNCH_LANGUAGE_ARGS[@]}" -CadenceScreenshotWorkout -CadenceScreenshotNoCoachMark
+  for n in 1 2 3 4 5 6; do
+    sleep 15
+    pid="$(pgrep -f '/Cadence.app/Cadence' | head -1)"; ps -o pid,pcpu,rss,etime -p "$pid" || true
+    sample "$pid" 2 -file "$output_dir/sample-$n.txt" >/dev/null 2>&1 || true
+    xcrun simctl io "$udid" screenshot "$output_dir/$appearance/ipad-probe-$n.png" >/dev/null || true
+  done
   # The marketing workout launch persisted an active session. Reinstall the
   # app before the catalogue so its walk starts from clean, deterministic seed
   # state rather than recovering the marketing session on launch.

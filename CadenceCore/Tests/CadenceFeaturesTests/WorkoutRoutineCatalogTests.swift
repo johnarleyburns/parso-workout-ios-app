@@ -5,6 +5,16 @@ import Testing
 
 @Suite("Workout routine catalog")
 struct WorkoutRoutineCatalogTests {
+    @Test func routinesAreListedByStyleWithNothingLeftOut() {
+        let sections = WorkoutRoutineCatalog.sections
+        #expect(sections.map(\.style) == [.powerlifting, .olympic, .calisthenics, .bodybuilding])
+        #expect(sections.flatMap { $0.plans.map(\.id) }.sorted()
+                == WorkoutRoutineCatalog.all.flatMap { $0.plans.map(\.id) }.sorted())
+        #expect(sections[0].plans.contains { $0.id == "preset-531-squat" })
+        #expect(sections[2].plans.allSatisfy { $0.id.hasPrefix("preset-cali") })
+        #expect(WorkoutRoutineStyle(category: "something new") == .other)
+    }
+
     @Test func everyGroupCarriesAtLeastOneRoutineAndACitation() throws {
         #expect(!WorkoutRoutineCatalog.all.isEmpty)
         for group in WorkoutRoutineCatalog.all {

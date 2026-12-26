@@ -237,16 +237,15 @@ struct WatchPhoneFieldTestRequirementsTests {
         // Steady state vs Intervals.
         let start = try source("Cadence/Cadence/Features/Home/HomeView+Start.swift")
         #expect(start.contains("startOutdoorWithGoal(c)"))
-        #expect(start.contains("begin(.timer(c))"))
+        #expect(!start.contains("begin(.timer(c))"), "every cardio type uses the one start page")
         #expect(start.contains("swimPresented = true"))
         let goal = try source("Cadence/Cadence/Features/Cardio/CardioGoalSheet.swift")
         #expect(goal.contains("CardioModeSelectionView(mode: $mode, interval: $interval)"))
-        // Swim, timer cardios, quick-cardio HR gate, and Other Cardio all
+        // Swim, timer cardios, and Other Cardio all
         // expose the same mode choice before Start.
         for path in [
             "Cadence/Cadence/Features/Cardio/SwimRecordView.swift",
             "Cadence/Cadence/Features/Cardio/TimerCardioSetupView.swift",
-            "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift",
             "Cadence/Cadence/Features/Cardio/CardioLogViews.swift",
         ] {
             let surface = try source(path)

@@ -112,14 +112,31 @@ struct HomeRecommendationEngineTests {
 
     /// 2026-12-25: a lower back 12 sets short became four kinds of back extension.
     @Test func aLowerBackGapIsNotAWorkoutOfBackExtensions() throws {
-        let alone = try strengthPlan([.lowerBack: 0])
-        #expect(alone.count >= 3, "\(alone)")
-        #expect(backExtensions(in: alone) == 1, "\(alone)")
-        #expect(alone.contains("Deadlift"))
-        let withChest = try strengthPlan([.lowerBack: 0, .chest: 6])
-        #expect(withChest.count == 4, "\(withChest)")
-        #expect(withChest.contains("Bench Press"), "\(withChest)")
-        #expect(backExtensions(in: withChest) == 1, "\(withChest)")
+        // Everything else on target, the case that listed four back exercises.
+        for gaps in [[.lowerBack: 0], [.lowerBack: 0, .chest: 6],
+                     [.lowerBack: 0, .lats: 0, .middleBack: 0, .traps: 0]] as [[MuscleGroup: Double]] {
+            let plan = try strengthPlan(gaps)
+            #expect(plan.count == 4, "\(plan)")
+            #expect(backExtensions(in: plan) <= 1, "\(plan)")
+            #expect(backExercises(in: plan) <= 2, "\(plan)")
+        }
+        #expect(try strengthPlan([.lowerBack: 0, .chest: 6]).contains("Bench Press"))
+    }
+
+    /// No strength workout is all one muscle, whichever is furthest behind.
+    @Test func everyFullWorkoutMixesMuscles() throws {
+        for group in MuscleGroup.defaultTracked {
+            let plan = try strengthPlan([group: 0])
+            #expect(plan.count == 4, "\(group): \(plan)")
+            #expect(backExercises(in: plan) <= 2, "\(group): \(plan)")
+        }
+    }
+
+    private func backExercises(in plan: [String]) -> Int {
+        let back: Set<MuscleGroup> = [.lats, .middleBack, .traps, .lowerBack]
+        return plan.filter { name in
+            ExerciseLibrary.starter.first { $0.name == name }.map { !back.isDisjoint(with: $0.directMuscles) } ?? false
+        }.count
     }
 
     /// Whatever muscle is behind, no workout repeats an exercise.

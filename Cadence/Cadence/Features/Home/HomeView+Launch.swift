@@ -85,10 +85,6 @@ extension HomeView {
         hrGateKind = kind
     }
     func begin(_ kind: PendingWorkout.Kind) {
-        if case .timer = kind {
-            pendingCardioMode = settings.lastCardioMode
-            pendingCardioInterval = settings.cardioIntervalSelection
-        }
         hrGateKind = kind
     }
 
@@ -104,28 +100,17 @@ extension HomeView {
         // interval setup. Its completion launches directly, not through the gate.
         if case .cardioSetup(let type) = kind {
             cardioSetupAfterHR = true
-            if type.usesGPS, let c = type.cardioType {
+            if type != .hiit, let c = type.cardioType {
                 cardioRecommendation = nil
                 outdoorGoalMeters = nil
                 cardioGoalFor = c
-            } else if type == .hiit || type == .boxing {
+            } else {
                 intervalType = type
             }
             return
         }
         if case .interval = kind {
             launch(kind)
-            return
-        }
-        if case .timer = kind { settings.lastCardioMode = pendingCardioMode }
-        if case .timer(let type) = kind, pendingCardioMode == .intervals {
-            settings.lastIntervalProtocolID = pendingCardioInterval.protocolID
-            let interval = IntervalLaunch(
-                plan: pendingCardioInterval.plan,
-                saveType: type,
-                captureHR: captureHR,
-                usesGPS: false)
-            launch(.interval(interval))
             return
         }
         // Steady cardio counts down inside its own recorder, so every route to
@@ -173,7 +158,7 @@ extension HomeView {
             // Defensive: the HR gate handles this before launch. If a countdown
             // slipped through, present the setup rather than starting silently.
             cardioSetupAfterHR = true
-            if type.usesGPS, let c = type.cardioType {
+            if type != .hiit, let c = type.cardioType {
                 cardioGoalFor = c
             } else {
                 intervalType = type

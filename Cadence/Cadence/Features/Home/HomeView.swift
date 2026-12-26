@@ -95,8 +95,6 @@ struct HomeView: View {
     @State var hrGateKind: PendingWorkout.Kind?
     @State var startWarmupAfterHRGate = false
     /// Style chosen on the HR gate for indoor timer cardio.
-    @State var pendingCardioMode: CardioTrainingMode = .steady
-    @State var pendingCardioInterval = CardioIntervalSelection(storedID: nil)
     @State var today: DayActivity?
     @State var activityTrend: [DayActivity] = []
     @State var passiveSamples: [PassiveReadinessSample] = []
@@ -160,7 +158,6 @@ struct HomeView: View {
     /// destination while the originating sheet dismisses (generic warning page).
     @State var workoutEditorPlan: EditablePlan?
     @State var quickLiftPresented = false  // Opens the routine page first.
-    @State var strengthRoutinesPresented = false
     @State var pendingQuickLiftStart: QuickLiftStartRequest?
     @State var pendingStrengthStartEditable: EditablePlan?
     /// Holds a start request until the launching sheet finishes dismissing.

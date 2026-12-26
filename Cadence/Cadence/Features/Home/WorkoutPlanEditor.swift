@@ -94,7 +94,6 @@ struct WorkoutPlanEditor: View {
     @State var partnersPresented = false
     @State var repsPresented = false
     @State var whyPresented = false
-    @State var resetPresented = false
     @State var sendToWatchResultPresented = false
     @State var sendToWatchSucceeded = false
     @Environment(AppModel.self) var model
@@ -227,17 +226,6 @@ struct WorkoutPlanEditor: View {
             Text(sendToWatchSucceeded
                  ? "Open Cladiron on your Watch and start it from Sent from your phone. It leaves that list once you start it."
                  : "Cladiron couldn't reach a paired Apple Watch with the app installed. Check Settings, then try again.")
-        }
-        .alert("Reset workout?", isPresented: $resetPresented) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset", role: .destructive) {
-                plan.removeAllExercises()
-                lastTimeTexts = [:]
-                refreshPlanVolume()
-                refreshPlanWeeklyVolume()
-            }
-        } message: {
-            Text("This removes every exercise below. You can then add your own.")
         }
         .sheet(item: $exercisePickerIntent) { intent in
             NavigationStack {

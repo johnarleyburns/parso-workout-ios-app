@@ -18,7 +18,6 @@ struct HomeWorkoutStartControls: View {
     let recentCardioTypes: [WorkoutType]
     let onQuickLift: () -> Void
     let onQuickCardio: () -> Void
-    let onRoutines: () -> Void
     let onYoga: () -> Void
     let onSuggested: () -> Void
     let onCardio: (WorkoutType) -> Void

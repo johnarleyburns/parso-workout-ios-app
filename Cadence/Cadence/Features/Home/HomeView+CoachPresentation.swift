@@ -207,7 +207,7 @@ extension HomeView {
             // intermediate review sheet.
             startHomeRecommendation(recommendation)
         case .browseRoutines:
-            startStrengthRoutines()
+            startQuickLift()
         case .findExercises:
             rootTabSelection.wrappedValue = .search
         case .viewThisWeek:

@@ -97,79 +97,13 @@ struct RedesignPhase7Tests {
             createdAt: date(2026, 12, 20))
     }
 
-    // MARK: Strength start (SPEC §4.4 / §9.1)
+    // MARK: Strength opens its routines directly
 
-    @Test func strengthStartLaunchesTheFullMultiExerciseTodayWorkout() throws {
-        let hero = try #require(RedesignStrengthStartPresenter.todayWorkout(
-            presentation: presentation(strengthRecommendation()),
-            scheduledStrength: nil,
-            unit: .kilograms,
-            warmupMinutes: 5,
-            cooldownMinutes: 0))
-        #expect(hero.title == "Upper Strength")
-        #expect(hero.detail == "3 exercises · 9 sets")
-        #expect(hero.plan.exercises.count == 3)
-        #expect(hero.plan.exercises.map(\.name) == ["Bench Press", "Overhead Press", "Barbell Row"])
-        #expect(hero.plan.exercises.reduce(0) { $0 + $1.sets.count } == 9)
-        #expect(hero.scheduledRecordID == nil)
-    }
-
-        @Test func strengthStartHidesTodayHeroWhenTodayIsNotAStrengthWorkout() {
-        #expect(RedesignStrengthStartPresenter.todayWorkout(
-            presentation: presentation(cardioRecommendation()),
-            scheduledStrength: nil,
-            unit: .kilograms,
-            warmupMinutes: 5,
-            cooldownMinutes: 0) == nil)
-    }
-
-    @Test func strengthStartUsesTheScheduledStrengthWorkoutToday() throws {
-        let recordID = UUID()
-        let scheduledPlan = EditablePlan(
-            title: "Upper Strength",
-            warmupMinutes: 0,
-            cooldownMinutes: 0,
-            exercises: [
-                EditableExercise(name: "Bench Press",
-                                 sets: [EditableSet(targetReps: 8, targetWeight: 60),
-                                        EditableSet(targetReps: 8, targetWeight: 60)],
-                                 notes: ""),
-                EditableExercise(name: "Overhead Press",
-                                 sets: [EditableSet(targetReps: 8, targetWeight: 40),
-                                        EditableSet(targetReps: 8, targetWeight: 40)],
-                                 notes: "")
-            ])
-        let scheduledItem = HomeTodayScheduledItem(
-            recordID: recordID, occurrenceID: "occ.phase7.strength",
-            title: "Upper Strength", scheduledDate: date(2026, 12, 20, 17),
-            durationMinutes: 35, isRepeating: false, modality: .strength)
-        let hero = try #require(RedesignStrengthStartPresenter.todayWorkout(
-            presentation: presentation(nil, scheduled: [scheduledItem]),
-            scheduledStrength: StrengthStartScheduledWorkout(
-                recordID: recordID, occurrenceDayKey: "2026-12-20",
-                title: "Upper Strength", plan: scheduledPlan),
-            unit: .kilograms,
-            warmupMinutes: 5,
-            cooldownMinutes: 0))
-        #expect(hero.title == "Upper Strength")
-        #expect(hero.detail == "2 exercises · 4 sets")
-        #expect(hero.plan.exercises.count == 2)
-        #expect(hero.scheduledRecordID == recordID)
-        #expect(hero.occurrenceDayKey == "2026-12-20")
-    }
-
-    @Test func strengthStartNeverBuildsASingleExerciseSession() throws {
-        let view = try source("Cadence/Cadence/Features/Train/StrengthStartView.swift")
-        #expect(!view.contains("singleExercisePlan"))
-        #expect(!view.contains("startSingle"))
-        #expect(!view.contains("Start with"))
-        #expect(view.contains("TODAY’S WORKOUT"))
-        #expect(view.contains("Strength routines"))
-        #expect(view.contains("Empty workout"))
-        #expect(view.contains("Repeat last workout"))
-        #expect(view.contains("Search exercises"))
-        #expect(view.contains("WorkoutPlanEditor("))
-        #expect(!view.contains("ExercisePickerView(action: .use"))
+    @Test func strengthOpensTheRoutinesWithoutAScreenInBetween() throws {
+        let dashboard = try source("Cadence/Cadence/Features/Home/HomeView+Dashboard.swift")
+        #expect(!dashboard.contains("StrengthStartView("))
+        let sheet = try #require(dashboard.range(of: ".sheet(isPresented: $quickLiftPresented"))
+        #expect(dashboard[sheet.lowerBound...].prefix(400).contains("QuickLiftRoutineView("))
 
         let session = try source("Cadence/Cadence/Features/Train/SessionView+RenderingSupport.swift")
         #expect(session.contains("presentStrengthAdd()"))

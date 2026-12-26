@@ -6,10 +6,9 @@ import CadenceWorkoutFeatures
 import CadencePhoneFeatures
 
 /// Strength routines selection page. Nothing starts until the owner chooses
-/// a routine. Custom routines come first, then the installed evidence-annotated
-/// library; only custom rows can be swiped away.
+/// a routine. The owner's section comes first and open; the installed library
+/// follows by style, collapsed. Only custom rows can be swiped away.
 struct QuickLiftRoutineView: View {
-    /// `nil` means the Empty Routine flow, which starts with no movements.
     let onStart: (WorkoutPlan?, [Int]?) -> Void
     /// Lets the saved-template editor reuse the same start boundary.
     let onStartEditable: ((EditablePlan) -> Void)?
@@ -37,16 +36,9 @@ struct QuickLiftRoutineView: View {
     @State private var pendingDelete: CustomRoutine?
     @State private var undoDelete: CustomRoutine?
     @State private var deleteError: String?
-
-    private var emptyPlan: WorkoutPlan {
-        WorkoutPlan(
-            id: "quick-lift-empty",
-            name: String(localized: "Workout"),
-            source: .user,
-            scheme: .strength,
-            items: [],
-            flexibleScheme: true)
-    }
+    /// Only the owner's own section starts open.
+    @State private var expandedSections: Set<String> = [Self.mySection]
+    private static let mySection = "mine"
 
     var body: some View {
         Group {
@@ -127,98 +119,12 @@ struct QuickLiftRoutineView: View {
 
     private var customSection: some View {
         Section {
-            ForEach(customRoutines) { routine in
-                NavigationLink {
-                    CustomRoutineDetailView(
-                        routineID: routine.id,
-                        onStart: { plan, ladder in
-                            start(plan: plan, ladder: ladder)
-                        },
-                        onEdit: { plan in
-                            activeSheet = .editor(.edit(routineID: routine.id, plan: plan))
-                        })
-                } label: {
-                    RoutineBrowserRow(name: routine.name,
-                                      exerciseCount: routine.exerciseCount,
-                                      isCustom: true)
-                }
-                .accessibilityIdentifier("quickLift.customRoutine.\(routine.id.uuidString)")
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button(role: .destructive) {
-                        pendingDelete = routine
-                    } label: {
-                        Label("Delete", systemImage: "trash")
-                    }
-                    .accessibilityIdentifier("quickLift.delete.\(routine.id.uuidString)")
-                }
-            }
-
-            Button {
-                activeSheet = .createChoice
+            DisclosureGroup(isExpanded: expansion(Self.mySection)) {
+                customRows
             } label: {
-                routineRow(title: "Create routine",
-                           subtitle: nil,
-                           systemImage: "plus",
-                           identifier: "quickLift.createRoutine")
+                sectionTitle(Text("My Routines"))
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("quickLift.createRoutine")
-
-            Button {
-                activeSheet = .repScheme(emptyPlan)
-            } label: {
-                routineRow(title: "Empty Routine",
-                           subtitle: String(localized: "Choose a rep scheme and start"),
-                           systemImage: "square.dashed",
-                           identifier: "quickLift.emptyRoutine")
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("quickLift.emptyRoutine")
-
-            Button {
-                suggestRoutine()
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "wand.and.stars")
-                        .cadenceFont(.bodySemibold)
-                        .foregroundStyle(CadenceTheme.accentText)
-                        .frame(minWidth: 28)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Suggest a Routine")
-                            .cadenceFont(.bodySemibold)
-                        Text(suggestionLoading
-                             ? String(localized: "Building a routine from your history…")
-                             : String(localized: "Let the coach build a routine for you"))
-                            .cadenceFont(.caption)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    if suggestionLoading {
-                        ProgressView()
-                            .controlSize(.small)
-                            .accessibilityIdentifier("quickLift.suggestRoutine.loading")
-                    } else {
-                        Image(systemName: "chevron.right")
-                            .cadenceFont(.captionSemibold)
-                            .foregroundStyle(CadenceTheme.textSecondary)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(suggestionLoading)
-            .accessibilityIdentifier("quickLift.suggestRoutine")
-
-        } header: {
-            // Custom Routines
-            Text("My Routines")
-                .textCase(.uppercase)
-                .tracking(CadenceTheme.sectionLabelTracking)
-                .cadenceFont(.sectionLabel)
-                .foregroundStyle(CadenceTheme.textSecondary)
+            .accessibilityIdentifier("quickLift.section.mine")
         } footer: {
             Text("Select a routine below to begin.")
                 .cadenceFont(.caption)
@@ -227,45 +133,136 @@ struct QuickLiftRoutineView: View {
         }
     }
 
+    private func expansion(_ id: String) -> Binding<Bool> {
+        Binding(get: { expandedSections.contains(id) },
+                set: { if $0 { expandedSections.insert(id) } else { expandedSections.remove(id) } })
+    }
+
+    private func sectionTitle(_ title: Text) -> some View {
+        title
+            .cadenceFont(.bodySemibold)
+            .foregroundStyle(CadenceTheme.textPrimary)
+            .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight), alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     @ViewBuilder
-    private var presetsSection: some View {
-        Section {
-            ForEach(WorkoutRoutineCatalog.all.flatMap(\.plans)) { plan in
-                NavigationLink {
-                    RoutineDetailView(plan: plan, onStart: { plan, ladder in
+    private var customRows: some View {
+        ForEach(customRoutines) { routine in
+            NavigationLink {
+                CustomRoutineDetailView(
+                    routineID: routine.id,
+                    onStart: { plan, ladder in
                         start(plan: plan, ladder: ladder)
+                    },
+                    onEdit: { plan in
+                        activeSheet = .editor(.edit(routineID: routine.id, plan: plan))
                     })
-                } label: {
-                    RoutineBrowserRow(name: plan.name,
-                                      exerciseCount: plan.items.count,
-                                      isCustom: false)
-                }
-                .accessibilityIdentifier("quickLift.routine.\(plan.id)")
+            } label: {
+                RoutineBrowserRow(name: routine.name,
+                                  exerciseCount: routine.exerciseCount,
+                                  isCustom: true)
             }
-        } header: {
-            Text("Presets")
-                .textCase(.uppercase)
-                .tracking(CadenceTheme.sectionLabelTracking)
-                .cadenceFont(.sectionLabel)
-                .foregroundStyle(CadenceTheme.textSecondary)
+            .accessibilityIdentifier("quickLift.customRoutine.\(routine.id.uuidString)")
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(role: .destructive) {
+                    pendingDelete = routine
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
+                .accessibilityIdentifier("quickLift.delete.\(routine.id.uuidString)")
+            }
+        }
+
+        Button {
+            activeSheet = .createChoice
+        } label: {
+            routineRow(title: "Create routine",
+                       subtitle: nil,
+                       systemImage: "plus",
+                       identifier: "quickLift.createRoutine")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("quickLift.createRoutine")
+
+        if let onStartEditable {
+            NavigationLink {
+                PreviousWorkoutsView(onEditorStart: onStartEditable)
+            } label: {
+                routineRow(title: "Repeat Workout",
+                           subtitle: nil,
+                           systemImage: "clock.arrow.circlepath",
+                           identifier: "quickLift.repeatWorkout",
+                           showsChevron: false)
+            }
+            .accessibilityIdentifier("quickLift.repeatWorkout")
+        }
+
+        Button {
+            suggestRoutine()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "wand.and.stars")
+                    .cadenceFont(.bodySemibold)
+                    .foregroundStyle(CadenceTheme.accentText)
+                    .frame(minWidth: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Suggest a Routine")
+                        .cadenceFont(.bodySemibold)
+                    Text(suggestionLoading
+                         ? String(localized: "Building a routine from your history…")
+                         : String(localized: "Let the coach build a routine for you"))
+                        .cadenceFont(.caption)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if suggestionLoading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityIdentifier("quickLift.suggestRoutine.loading")
+                } else {
+                    Image(systemName: "chevron.right")
+                        .cadenceFont(.captionSemibold)
+                        .foregroundStyle(CadenceTheme.textSecondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(minHeight: CGFloat(LayoutMetrics.listRowMinHeight))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(suggestionLoading)
+        .accessibilityIdentifier("quickLift.suggestRoutine")
+    }
+
+    private var presetsSection: some View {
+        ForEach(WorkoutRoutineCatalog.sections) { section in
+            Section {
+                DisclosureGroup(isExpanded: expansion(section.id)) {
+                    ForEach(section.plans) { plan in
+                        NavigationLink {
+                            RoutineDetailView(plan: plan, onStart: { plan, ladder in
+                                start(plan: plan, ladder: ladder)
+                            })
+                        } label: {
+                            RoutineBrowserRow(name: plan.name,
+                                              exerciseCount: plan.items.count,
+                                              isCustom: false)
+                        }
+                        .accessibilityIdentifier("quickLift.routine.\(plan.id)")
+                    }
+                } label: {
+                    sectionTitle(Text(verbatim: section.style.title))
+                }
+                .accessibilityIdentifier("quickLift.section.\(section.id)")
+            }
         }
     }
 
     @ViewBuilder
     private func sheetContent(_ sheet: QuickLiftSheet) -> some View {
         switch sheet {
-        case .repScheme(let plan):
-            NavigationStack {
-                RepSchemePicker(plan: plan) { plan, ladder in
-                    start(plan: plan.items.isEmpty ? nil : plan, ladder: ladder)
-                }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        CadenceToolbarIconButton(systemImage: "xmark", label: "Cancel") { activeSheet = nil }
-                            .accessibilityIdentifier("quickLift.repScheme.cancel")
-                    }
-                }
-            }
         case .createChoice:
             RoutineBuilderStartChoiceView(customRoutines: customRoutines) { presentation in
                 activeSheet = .editor(presentation)
@@ -373,14 +370,12 @@ struct QuickLiftRoutineView: View {
 }
 
 private enum QuickLiftSheet: Identifiable {
-    case repScheme(WorkoutPlan)
     case createChoice
     case editor(RoutineEditorPresentation)
     case suggested(WorkoutPlan)
 
     var id: String {
         switch self {
-        case .repScheme(let plan): return "repScheme-\(plan.id)"
         case .createChoice: return "createChoice"
         case .editor(let presentation): return "editor-\(presentation.id)"
         case .suggested(let plan): return "suggested-\(plan.id)"

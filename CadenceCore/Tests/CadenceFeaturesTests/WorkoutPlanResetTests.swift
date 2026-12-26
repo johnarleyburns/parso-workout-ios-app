@@ -3,8 +3,8 @@ import CadenceCore
 import CadenceFeatures
 import CadenceWorkoutFeatures
 
-/// Workout Plan's generated-for-you header and Reset action are value-layer
-/// decisions: the view should only render them from these facts.
+/// Workout Plan's generated-for-you header is a value-layer decision: the view
+/// should only render it from this fact.
 struct WorkoutPlanResetTests {
 
     private func plan(generated: Bool) -> EditablePlan {
@@ -29,16 +29,5 @@ struct WorkoutPlanResetTests {
     @Test func generatedPlanIsIdentifiedByItsGeneratedProvenance() {
         #expect(plan(generated: true).isGenerated)
         #expect(!plan(generated: false).isGenerated)
-    }
-
-    @Test func resetRemovesEveryExerciseButKeepsTheGeneratedExplanation() {
-        var plan = plan(generated: true)
-        plan.removeAllExercises()
-
-        #expect(plan.exercises.isEmpty)
-        #expect(plan.title == "Upper")
-        #expect(plan.warmupMinutes == 5)
-        #expect(plan.recommendationRationale?.whyWorkout == "why")
-        #expect(plan.isGenerated)
     }
 }

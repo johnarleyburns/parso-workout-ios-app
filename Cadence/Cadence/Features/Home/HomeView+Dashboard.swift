@@ -276,30 +276,16 @@ extension HomeView {
                 .accessibilityIdentifier("workoutEditor.plan")
             }
             .sheet(isPresented: $quickLiftPresented, onDismiss: launchPendingQuickLiftIfNeeded) {
-                StrengthStartView(
-                    todayWorkout: strengthStartTodayWorkout,
-                    onStartToday: { startStrengthStartToday($0) },
-                    onStartPlan: { plan, ladder in
-                        pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
-                        quickLiftPresented = false
-                    },
-                    onStartEditable: { plan in
-                        pendingStrengthStartEditable = plan
-                        quickLiftPresented = false
-                    })
-            }
-            .sheet(isPresented: $strengthRoutinesPresented,
-                   onDismiss: launchPendingQuickLiftIfNeeded) {
                 NavigationStack {
                     QuickLiftRoutineView(
                         embedded: true,
                         onStart: { plan, ladder in
                             pendingQuickLiftStart = QuickLiftStartRequest(plan: plan, ladder: ladder)
-                            strengthRoutinesPresented = false
+                            quickLiftPresented = false
                         },
                         onStartEditable: { plan in
                             pendingStrengthStartEditable = plan
-                            strengthRoutinesPresented = false
+                            quickLiftPresented = false
                         })
                 }
             }

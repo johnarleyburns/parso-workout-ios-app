@@ -94,7 +94,7 @@ public final class AppSettings {
         self.cardioMaximumHROverride = defaults.object(forKey: "settings.cardioMaximumHROverride") as? Double
         self.syncedCardioIntensityProfile = (defaults.data(forKey: "settings.syncedCardioIntensityProfile"))
             .flatMap(CardioIntensityProfileProvider.decode)
-        self.useHRMonitoring = defaults.object(forKey: "settings.useHRMonitoring") as? Bool ?? false
+        self.useHRMonitoring = defaults.object(forKey: "settings.useHRMonitoring") as? Bool ?? true
         self.recoveryAwareCoachV2 = defaults.object(forKey: "settings.recoveryAwareCoachV2") as? Bool ?? true
         self.lastCoachComputeDay = defaults.string(forKey: "settings.lastCoachComputeDay") ?? ""
         self.lastSeenCoachKBVersion = defaults.string(forKey: "settings.lastSeenCoachKBVersion") ?? ""
@@ -134,6 +134,7 @@ public final class AppSettings {
         self.swimTargetLaps = defaults.object(forKey: "settings.swimTargetLaps") as? Int ?? 20
         self.lastCardioMode = Self.read(defaults, "settings.lastCardioMode", CardioTrainingMode.self) ?? .steady
         raiseOldCountdowns()
+        turnOnHeartRateOnce()
         // In UI tests the countdown is off by default (so workout-start flows stay
         // fast); a test can opt in with `-preCountdown N`.
         if ProcessInfo.processInfo.arguments.contains("-uiTest") {
@@ -359,6 +360,15 @@ public final class AppSettings {
 
     public var lastIntervalSettings: WorkoutSettings {
         didSet { Self.writeWorkoutSettings(defaults, "settings.lastIntervalSettings", lastIntervalSettings) }
+    }
+
+    /// The old switch sat in Options, was off by default and decided nothing. On
+    /// the start pages it is on until someone turns it off there.
+    private func turnOnHeartRateOnce() {
+        let key = "settings.heartRateOnStartPages"
+        guard !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        useHRMonitoring = true
     }
 
     /// Get Ready used to be 5 seconds, and that number stayed in every saved

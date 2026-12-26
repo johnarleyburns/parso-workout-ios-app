@@ -50,10 +50,6 @@ struct FieldTest20261224EveningTests {
         #expect(relay.receive(bpm: 90, requestID: id, now: now))
         #expect(relay.freshBPM(at: now.addingTimeInterval(60)) == nil)
         #expect(relay.holdsRequest)
-        let quiet = PreWorkoutHRState(watchBPM: nil, strapConnected: false, watchRequested: true,
-                                      relayBusy: relay.holdsRequest)
-        #expect(!PreWorkoutHRPresenter.stopsWatchOnContinue(quiet))
-        #expect(PreWorkoutHRPresenter.continueAction(quiet) == .watch)
         relay.timeout()
         #expect(!relay.holdsRequest)
     }
@@ -90,22 +86,10 @@ struct FieldTest20261224EveningTests {
         let cardio = try phone("App/AppModel+PhoneCardio.swift")
         #expect(cardio.contains("stopWatchWorkout(forPhoneSessionID: sessionID)"))
         #expect(!cardio.contains("stopWatchWorkout()"))
-        let leaves = try phone("Features/Shared/PreWorkoutHRLeaves.swift")
-        #expect(leaves.contains("relayBusy: model.watchHRRelay.holdsRequest"))
+        #expect(try phone("Features/Shared/HeartRateSources.swift").contains("model.watchHRRelay.holdsRequest"))
     }
 
     // MARK: Screens
-
-    @Test func connectRowsStartWithTheirName() throws {
-        let leaves = try phone("Features/Shared/PreWorkoutHRLeaves.swift")
-        let card = try #require(leaves.range(of: "private struct HRSourceCard"))
-        let body = String(leaves[card.lowerBound...])
-        let title = try #require(body.range(of: "Text(title)"))
-        let icon = try #require(body.range(of: "Image(systemName: icon)"))
-        #expect(title.lowerBound < icon.lowerBound)
-        let gate = try phone("Features/Shared/PreWorkoutHRView.swift")
-        #expect(gate.contains(".padding(.horizontal, CadenceTheme.cardInset)"))
-    }
 
     @Test func yogaHasThreeEqualFloatingButtonsAndNoOthers() throws {
         let player = try phone("Features/Yoga/YogaRoutinePlayerView.swift")

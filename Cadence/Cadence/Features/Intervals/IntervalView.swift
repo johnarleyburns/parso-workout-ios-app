@@ -81,8 +81,7 @@ struct IntervalView: View {
                     PreWorkoutCountdownView(
                         seconds: settings.preWorkoutCountdown,
                         soundsEnabled: settings.workoutSounds,
-                        onStart: { gettingReady = false; beginPreStart(from: 0) },
-                        onCancel: { model.stopWatchWorkout(); dismiss() })
+                        onStart: { gettingReady = false; beginPreStart(from: 0) })
                 } else if gettingReady == false {
                     runnerView
                         .keepAwake()

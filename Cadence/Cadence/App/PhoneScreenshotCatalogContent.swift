@@ -46,7 +46,7 @@ struct PhoneScreenshotCatalogContent: View {
              .plannedWorkoutsListView,
              .homeHistoryDestinationView, .missingWorkoutRouteView,
              .exerciseDetailScreenshotDestination, .preWorkoutCountdownView,
-             .preWorkoutHRView, .repSchemePicker, .customRepEditor,
+             .repSchemePicker, .customRepEditor,
              .suggestExerciseView, .suggestedExerciseInfoView,
              .suggestedCardioPreviewView, .workoutPlanEditor,
              .workoutSettingsSheet, .repSchemeSheet, .cardioTypePickerView:

@@ -143,7 +143,6 @@ struct CatalogLocalizationTests {
         Entry(id: "P069", symbol: "OutdoorCardioView", path: "Cadence/Cadence/Features/Cardio/OutdoorCardioView.swift"),
         Entry(id: "P071", symbol: "PlannedWorkoutsListView", path: "Cadence/Cadence/Features/Home/PlannedWorkoutsSection.swift"),
         Entry(id: "P072", symbol: "PreWorkoutCountdownView", path: "Cadence/Cadence/Features/Home/PreWorkoutCountdownView.swift"),
-        Entry(id: "P073", symbol: "PreWorkoutHRView", path: "Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift"),
         Entry(id: "P074", symbol: "PreviousWorkoutPicker", path: "Cadence/Cadence/Features/Train/SessionView.swift"),
         Entry(id: "P075", symbol: "ProgressAnalyticsView", path: "Cadence/Cadence/Features/Progress/ProgressView.swift"),
         Entry(id: "P076", symbol: "QuickLiftRoutineView", path: "Cadence/Cadence/Features/Train/QuickLiftRoutineView.swift"),
@@ -221,7 +220,7 @@ struct CatalogLocalizationTests {
 
     @Test func everyCatalogScreenHasItsRenderer() throws {
         let root = root()
-        #expect(Self.entries.count == 198)
+        #expect(Self.entries.count == 197)
         for entry in Self.entries {
             let url = root.appendingPathComponent(entry.path)
             let source = try String(contentsOf: url, encoding: .utf8)

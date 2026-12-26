@@ -41,8 +41,7 @@ struct RaceRecordView: View {
                 PreWorkoutCountdownView(
                     seconds: settings.preWorkoutCountdown,
                     soundsEnabled: settings.workoutSounds,
-                    onStart: { showCountdown = false; beginLeg() },
-                    onCancel: close)
+                    onStart: { showCountdown = false; beginLeg() })
             } else if race.isFinished {
                 RaceSummaryView(race: race, unit: settings.distanceUnit) {
                     rootTabSelection.wrappedValue = .home

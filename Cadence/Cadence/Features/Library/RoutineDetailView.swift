@@ -48,6 +48,7 @@ struct RoutineDetailView: View {
     }
 
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
     @Query(sort: \Assessment.date, order: .reverse) private var assessments: [Assessment]
     @Query(filter: #Predicate<Exercise> { $0.isCustom == true },
            sort: \Exercise.name) var customExercises: [Exercise]
@@ -98,6 +99,11 @@ struct RoutineDetailView: View {
         (routineDescription?.count ?? 0) > 120
     }
 
+    /// Start is on this page. A flexible routine starts on the page after it.
+    private var startsHere: Bool {
+        !scheduleOnly && onStart != nil && !(plan.flexibleScheme && plan.repLadder == nil)
+    }
+
     var body: some View {
         CadenceAdaptivePage { _ in
             ScrollView {
@@ -131,6 +137,7 @@ struct RoutineDetailView: View {
                         .buttonStyle(CadenceSecondaryButtonStyle())
                         .accessibilityIdentifier("routine.copy")
                     }
+                    if startsHere { HeartRateStartSection(type: nil) }
                 }
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -138,6 +145,7 @@ struct RoutineDetailView: View {
                 .padding(.bottom, CadenceTheme.pageBottomInset)
             }
         }
+        .heartRateStartPage(nil, isActive: startsHere)
         .navigationTitle(plan.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -248,6 +256,7 @@ struct RoutineDetailView: View {
                 .accessibilityIdentifier("routine.chooseScheme")
             } else {
                 Button {
+                    model.heartRateStart.commit()
                     onStart(plan, plan.repLadder)
                 } label: {
                     Label("Start", systemImage: "play.fill")

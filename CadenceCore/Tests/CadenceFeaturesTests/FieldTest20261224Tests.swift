@@ -91,12 +91,10 @@ struct FieldTest20261224Tests {
         #expect(try watch("WatchWorkoutManagerHealthKit.swift").contains("didDisconnectFromRemoteDeviceWithError"))
     }
 
-    @Test func oneConnectButtonWithTheKnownStatusBelow() throws {
-        let card = try phone("Features/Shared/PreWorkoutHRLeaves.swift")
-        let button = try #require(card.range(of: "Button(\"Connect\")"))
-        let status = try #require(card.range(of: "model.watchHRKnownStatus(now: freshnessTick)"))
-        #expect(button.lowerBound < status.lowerBound)
-        for path in ["Features/Shared/PreWorkoutHRLeaves.swift", "Features/Shared/PreWorkoutHRView.swift",
+    @Test func theWatchRowShowsTheKnownStatus() throws {
+        let section = try phone("Features/Shared/HeartRateStartSection.swift")
+        #expect(section.contains("model.watchHRKnownStatus(now: timeline.date)"))
+        for path in ["Features/Shared/HeartRateStartSection.swift",
                      "Features/Train/SessionInfoSheets.swift", "Features/Train/SessionView+Rendering.swift",
                      "App/AppModel.swift", "Localizable.xcstrings"] {
             let text = try phone(path)

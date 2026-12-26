@@ -9,11 +9,11 @@ import CadencePhoneFeatures
 /// What to launch once the countdown finishes.
 struct PendingWorkout: Identifiable {
     let id = UUID()
-    enum Kind { case strength, quickLift(EditablePlan, [Int]?), plan(WorkoutPlan, [Int]?), reuse(WorkoutSession), outdoor(CardioType), interval(IntervalLaunch), timer(CardioType), swim, cardioSetup(WorkoutType), race(PhoneRaceSetup)
+    enum Kind { case strength, quickLift(EditablePlan, [Int]?), plan(WorkoutPlan, [Int]?), reuse(WorkoutSession), outdoor(CardioType), interval(IntervalLaunch), timer(CardioType), swim, race(PhoneRaceSetup)
         var isStrength: Bool {
             switch self {
             case .strength, .quickLift, .plan, .reuse: true
-            case .outdoor, .interval, .timer, .swim, .cardioSetup, .race: false
+            case .outdoor, .interval, .timer, .swim, .race: false
             }
         }
         var cardioType: CardioType? {
@@ -22,7 +22,6 @@ struct PendingWorkout: Identifiable {
             case .interval(let l): return l.saveType
             case .swim: return .swim
             case .race: return .other
-            case .cardioSetup(let type): return type.cardioType
             case .strength, .quickLift, .plan, .reuse: return nil
             }
         }

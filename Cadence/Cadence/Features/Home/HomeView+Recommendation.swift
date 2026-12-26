@@ -313,7 +313,13 @@ extension HomeView {
             recentIDs.removeAll { $0 == currentID }
             recentIDs.insert(currentID, at: 0)
         }
-        let recent = recentIDs
+        // The day's coach workout stays until "Another" asks for a different one.
+        let recent = excludingCurrent ? recentIDs
+            : recentIDs.filter { !$0.hasPrefix(HomeRecommendationEngine.coachIDPrefix) }
+        let skipped = excludingCurrent ? recommendationState.recommendation?.exerciseNames ?? [] : []
+        let coachSettings = TodaySuggestionSettingsSnapshot(
+            settings, historyIndexStorageURL: ExerciseHistoryIndexStore.defaultStorageURL())
+        let activeID = active.strengthSession?.id
         let setsByMuscle = Dictionary(uniqueKeysWithValues: dashboard.volume.map {
             ($0.group, $0.sets)
         })
@@ -346,7 +352,9 @@ extension HomeView {
                 preferredSetsPerExercise: preferredSetsPerExercise,
                 trainingGoal: trainingGoal,
                 preferredWorkoutStyle: preferredWorkoutStyle,
-                scheduledToday: scheduledToday)
+                scheduledToday: scheduledToday,
+                coachPlan: HomeCoachPlan.make(container: container, settings: coachSettings,
+                                              activeSessionID: activeID, skipping: skipped, now: now))
             return HomeRecommendationEngine.recommend(input: input)
         }.value
         guard !Task.isCancelled, recommendationGenerationToken == token else { return }
@@ -362,39 +370,6 @@ extension HomeView {
         Task { @MainActor in
             await generateHomeRecommendation(weather: weather, now: now,
                                              excludingCurrent: true)
-        }
-    }
-
-    func startHomeRecommendation(_ recommendation: HomeRecommendation) {
-        Haptics.selection()
-        switch recommendation.choice {
-        case .strength(let routine):
-            let plan = EditablePlan.from(
-                plan: routine.plan,
-                ladder: nil,
-                unit: settings.unit,
-                warmupMinutes: settings.warmupMinutes,
-                cooldownMinutes: settings.cooldownMinutes)
-            // Start means start: heart-rate gate, then warm-up, then the workout.
-            handleEditorStart(plan)
-        case .cardio(let type, let indoor):
-            let duration = recommendation.durationMinutes ?? 20
-            if !indoor, type.usesGPS {
-                startOutdoorWithGoal(type)
-            } else {
-                let suggestion = CardioSuggestion(
-                    type: type,
-                    durationMinutes: duration,
-                    intensity: .moderate,
-                    indoor: indoor,
-                    rationale: recommendation.reason,
-                    citationIDs: [CitationRegistry.piercy2018PhysicalActivityGuidelines.id])
-                launchSuggestedCardio(suggestion)
-            }
-        case .yoga:
-            yogaHomePresented = true
-        case .goalAchieved, .browse:
-            rootTabSelection.wrappedValue = .progress
         }
     }
 }

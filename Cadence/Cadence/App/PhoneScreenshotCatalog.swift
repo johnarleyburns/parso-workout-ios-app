@@ -29,7 +29,6 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case missingWorkoutRouteView = "MissingWorkoutRouteView"
     case exerciseDetailScreenshotDestination = "ExerciseDetailScreenshotDestination"
     case preWorkoutCountdownView = "PreWorkoutCountdownView"
-    case preWorkoutHRView = "PreWorkoutHRView"
     case repSchemePicker = "RepSchemePicker"
     case customRepEditor = "CustomRepEditor"
     case suggestExerciseView = "SuggestExerciseView"

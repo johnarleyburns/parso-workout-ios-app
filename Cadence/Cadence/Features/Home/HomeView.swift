@@ -75,14 +75,8 @@ struct HomeView: View {
         nonmutating set { pathBinding.wrappedValue = newValue }
     }
     @State var cardioType: CardioType?
-    /// Quick Cardio is a picker-first flow; it also suppresses the live cardio
-    /// presentation. Reset when the cardio presentation ends.
-    @State var quickCardioFlow = false
     /// Pre-workout estimate used when the user starts cardio without HR.
     @State var pendingCardioEstimate: EstimatedCardioIntensity?
-    /// True when a Quick Cardio setup screen follows the HR gate, so its
-    /// completion launches directly instead of showing the HR gate twice.
-    @State var cardioSetupAfterHR = false
     /// Explicit indoor/outdoor choice for distance-capable cardio. nil keeps
     /// the standalone recorder's legacy default for non-distance flows.
     @State var cardioTracksGPS: Bool?
@@ -92,9 +86,9 @@ struct HomeView: View {
     @State var intervalLaunch: IntervalLaunch?
     @State var swimPresented = false; @State var swimEntry = SwimEntry.setup
     @State var pending: PendingWorkout?
-    @State var hrGateKind: PendingWorkout.Kind?
-    @State var startWarmupAfterHRGate = false
-    /// Style chosen on the HR gate for indoor timer cardio.
+    @State var startsWithWarmup = false
+    /// Runs once the cardio picker has closed, so what it opens is never dropped.
+    @State var afterCardioPicker: (() -> Void)?
     @State var today: DayActivity?
     @State var activityTrend: [DayActivity] = []
     @State var passiveSamples: [PassiveReadinessSample] = []

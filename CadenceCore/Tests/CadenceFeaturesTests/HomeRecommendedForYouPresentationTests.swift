@@ -54,6 +54,7 @@ struct HomeRecommendedForYouPresentationTests {
         #expect(cardView.contains("home.recommendedForYou.exercises"))
         #expect(cardView.contains("routine.exerciseSummary"))
         let actions = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+            + (try source("Cadence/Cadence/Features/Home/HomeView+RecommendationStart.swift"))
         #expect(actions.contains("homeRecommendedForYouCard"))
         #expect(actions.contains("case .strength(let routine)"))
         #expect(actions.contains("EditablePlan.from("))

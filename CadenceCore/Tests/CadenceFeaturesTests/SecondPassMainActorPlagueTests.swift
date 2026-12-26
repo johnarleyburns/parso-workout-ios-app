@@ -96,24 +96,14 @@ struct SecondPassMainActorPlagueTests {
         #expect(!leaves.contains("struct IntervalPhaseBackground"))
     }
 
-        @Test func preWorkoutHRGateLeavesOwnLiveObservations() throws {
-        let view = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
-        #expect(!view.contains("@Environment(AppModel"))
-        #expect(!view.contains("@Query"))
-        #expect(!view.contains("freshnessTick"))
-        #expect(!view.contains("while !Task.isCancelled"))
-        #expect(!view.contains("watchHRRelay"))
-        #expect(view.contains("PreWorkoutHRStrapRow()"))
-        #expect(view.contains("PreWorkoutHRWatchCard("))
-        #expect(view.contains("PreWorkoutHRActions("))
-        #expect(view.contains("Spacer(minLength: 12).frame(maxHeight: 40)"))
-        let leaves = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRLeaves.swift")
-        #expect(leaves.contains("struct PreWorkoutHRStrapRow"))
-        #expect(leaves.contains("struct PreWorkoutHRWatchCard"))
-        #expect(leaves.contains("struct PreWorkoutHRIntensityEstimate"))
-        #expect(leaves.contains("struct PreWorkoutHRActions"))
-        #expect(leaves.contains("prehr.watchBPM"))
-        #expect(leaves.contains("prehr.start"))
+    /// A heartbeat redraws the section only, never the start page around it.
+    @Test func startPagesDoNotObserveLiveHeartRate() throws {
+        for path in ["Cardio/CardioGoalSheet", "Cardio/TimerCardioSetupView", "Cardio/RaceSetupView",
+                     "Home/WorkoutPlanEditor", "Library/RoutineDetailView"] {
+            let view = try source("Cadence/Cadence/Features/\(path).swift")
+            #expect(!view.contains("watchHRRelay"), "\(path)")
+            #expect(!view.contains("currentBPM"), "\(path)")
+        }
     }
 
     @Test func activeStrengthSessionDoesNotObservePeopleWithQuery() throws {

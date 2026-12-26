@@ -91,7 +91,7 @@ struct PhoneFieldTest20261223Tests {
         #expect(!routing.contains("plannedWorkoutDetail"))
         let content = try source("Cadence/Cadence/Features/Home/HomeView+DashboardContent.swift")
         #expect(!content.contains("plannedWorkoutDetail"))
-        let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+Recommendation.swift")
+        let recommendation = try source("Cadence/Cadence/Features/Home/HomeView+RecommendationStart.swift")
         #expect(recommendation.contains("handleEditorStart(plan)"))
         let scroll = try source("Cadence/Cadence/Features/Home/HomeView+DashboardScroll.swift")
         #expect(scroll.contains("homeTodayScheduleOrRecommendationContent"))
@@ -479,33 +479,13 @@ struct PhoneFieldTest20261223Tests {
         #expect(relay.contains("case .timedOut, .failed, .actionRequired, .unavailable:"))
     }
 
-    @Test func hr3StrengthConnectHeartRateOffersNoHeartRateEstimate() throws {
-        let overlays = try source("Cadence/Cadence/Features/Home/HomeView+DashboardOverlays.swift")
-        #expect(overlays.contains("showsIntensityEstimate: true"))
+    @Test func hr3StrengthOffersNoHeartRateEstimate() throws {
+        let plan = try source("Cadence/Cadence/Features/Home/WorkoutPlanEditor.swift")
+        #expect(plan.contains("HeartRateStartSection(type: nil)"))
         let rendering = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(rendering.contains("HRConnectView(workoutType: nil, showsIntensityEstimate: true,"))
-        let leaves = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRLeaves.swift")
-        #expect(leaves.contains("Text(\"No heart rate? Estimate intensity\")"))
         let connect = try source("Cadence/Cadence/Features/Shared/HRConnectView.swift")
         #expect(connect.contains("No heart rate? Estimate intensity"))
-    }
-
-    @Test func hr4ConnectHeartRateDetailsAreHiddenByDefault() throws {
-        let view = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
-        #expect(view.contains("@State private var showsDetails = false"))
-        #expect(view.contains("Text(showsDetails ? \"Hide details\" : \"Show details...\")"))
-        #expect(view.contains("prehr.details.toggle"))
-        let detailStart = try #require(view.range(of: "if showsDetails {"))
-        let details = String(view[detailStart.lowerBound...].prefix(1_500))
-        #expect(details.contains("Use a Bluetooth chest strap or Apple Watch"))
-        #expect(view.components(separatedBy: "Use a Bluetooth").count - 1 == 1,
-                "The strap/Watch text must only appear behind Show details")
-        #expect(details.contains("Cladiron opens on your Apple Watch by itself."))
-        #expect(details.contains("You can also start an exercise directly in Cladiron on your Apple Watch."))
-        #expect(details.contains("No heart rate arrived from your Apple Watch."))
-        #expect(details.contains("prehr.details"))
-        let leaves = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRLeaves.swift")
-        #expect(!leaves.contains("prehr.watch.instructions"))
     }
 
     // MARK: - CA1 and CA3 cardio setup alignment / bottom start

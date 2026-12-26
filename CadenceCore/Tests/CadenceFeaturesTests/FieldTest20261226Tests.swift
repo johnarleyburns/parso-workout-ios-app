@@ -1,0 +1,195 @@
+import CadenceCore
+import CadenceFeatures
+import CadencePhoneFeatures
+import CadenceWorkoutFeatures
+import Foundation
+import Testing
+
+/// Field test 2026-12-26: one planner for the phone card and Coach's Pick, no
+/// Cancel on Get Ready, and heart rate on the start pages themselves.
+@MainActor struct FieldTest20261226Tests {
+    private func text(_ path: String) throws -> String {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<4 { root.deleteLastPathComponent() }
+        return try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+    }
+    private func phone(_ path: String) throws -> String { try text("Cadence/Cadence/Features/\(path).swift") }
+
+    // MARK: Recommended for You is the coach's workout
+
+    private let movements = ["Back Squat", "Bench Press", "Barbell Row", "Overhead Press",
+                             "Back Extension", "Dumbbell Curl", "Standing Calf Raise", "Plank"]
+
+    private func coach(_ names: [String]) -> WorkoutPlan {
+        WorkoutPlan(id: "coach", name: "Lift", source: .coachSuggested, scheme: .strength,
+                    items: names.enumerated().map { PlanItem(id: $0.offset, movement: $0.element, reps: 8, targetSets: 3) })
+    }
+
+    private func recommend(_ plan: WorkoutPlan?) -> HomeRecommendation {
+        HomeRecommendationEngine.recommend(input: HomeRecommendationInput(
+            weeklySetsByMuscle: Dictionary(uniqueKeysWithValues: MuscleGroup.allCases.map { ($0, $0 == .lowerBack ? 0 : 6) }),
+            trackedMuscles: Set(MuscleGroup.allCases), weeklySetsGoal: 12,
+            now: Date(timeIntervalSince1970: 1_798_300_000), enabledGoals: [.strength], coachPlan: plan))
+    }
+
+    @Test func theCardOffersTheWholeCoachWorkout() {
+        let pick = recommend(coach(movements))
+        #expect(pick.exerciseNames == Set(movements))
+        #expect(pick.title == "Coach's Pick")
+        #expect(pick.sets == 24)
+        #expect(pick.primaryMuscle == .lowerBack)
+    }
+
+    @Test func theReasonNamesOnlyExercisesThatTrainTheShortMuscle() {
+        #expect(recommend(coach(movements)).reason.contains("Back Extension targets the gap"))
+        // Nothing here trains the lower back, so the card speaks of one it does train.
+        let curls = recommend(coach(["Dumbbell Curl"]))
+        #expect(curls.primaryMuscle == .biceps)
+        #expect(curls.reason.contains("Dumbbell Curl"))
+    }
+
+    @Test func aNewAthleteStillGetsARecommendation() {
+        #expect(!recommend(nil).exerciseNames.isEmpty)
+    }
+
+    @Test func homeUsesTheCoachPlanner() throws {
+        #expect(try phone("Home/HomeView+Recommendation").contains("coachPlan: HomeCoachPlan.make("))
+        #expect(try text("CadenceCore/Sources/CadencePhoneFeatures/HomeCoachPlan.swift")
+            .contains("CoachSuggestionService.generate("))
+        #expect(try text("CadenceCore/Sources/CadenceWorkoutFeatures/WatchMesocycleInputBuilder.swift")
+            .contains("CoachSuggestionService.generate("))
+    }
+
+    // MARK: Watch and Get Ready
+
+    @Test func watchViewsButtonIsAboveStart() throws {
+        let page = try text("Cadence/Cadence Watch App Watch App/WatchCardioSetupView+Page.swift")
+        let views = try #require(page.range(of: "watch.cardio.workoutViews"))
+        let start = try #require(page.range(of: "startButton(title: buttonTitle)"))
+        #expect(views.lowerBound < start.lowerBound)
+    }
+
+    @Test func getReadyHasNoCancel() throws {
+        let view = try phone("Home/PreWorkoutCountdownView")
+        #expect(!view.contains("Cancel"))
+        #expect(view.contains("countdown.skip"))
+    }
+
+    // MARK: Heart rate on the start pages
+
+    @Test func intensityDefaults() {
+        #expect(HeartRateStart.defaultIntensity(for: .run) == .vigorous)
+        for type in CardioType.allCases where type != .run {
+            #expect(HeartRateStart.defaultIntensity(for: type) == .moderate, "\(type)")
+        }
+        #expect(HeartRateStart.defaultIntensity(for: nil) == .moderate)
+    }
+
+    @Test func theSourceUsedLastIsOffered() {
+        #expect(HeartRateStart.source(last: .watch, hasSavedStrap: true, watchAvailable: true) == .watch)
+        #expect(HeartRateStart.source(last: .bluetooth, hasSavedStrap: true, watchAvailable: true) == .bluetooth)
+        #expect(HeartRateStart.source(last: nil, hasSavedStrap: true, watchAvailable: true) == .bluetooth)
+        #expect(HeartRateStart.source(last: nil, hasSavedStrap: false, watchAvailable: true) == .watch)
+        #expect(!HeartRateStart.isUsable(.watch, hasStrap: true, watchAvailable: false))
+        #expect(!HeartRateStart.isUsable(.bluetooth, hasStrap: false, watchAvailable: true))
+    }
+
+    @Test func aChoiceLastsUntilItsWorkoutStartsAndNoLonger() {
+        let (first, second) = (UUID(), UUID())
+        var choice = HeartRateStartChoice()
+        choice.open(page: first, type: .run)
+        choice.intensity = .moderate
+        choice.commit()
+        var stopsWatch = choice.close(page: first)
+        #expect(!stopsWatch)
+        let (picked, afterwards) = (choice.take(for: .run), choice.take(for: .run))
+        #expect(picked == .moderate)
+        #expect(afterwards == .vigorous)
+
+        choice.open(page: first, type: .walk)
+        choice.watchRequested = true
+        choice.open(page: second, type: .run)
+        stopsWatch = choice.close(page: first)
+        #expect(!stopsWatch)
+        #expect(choice.watchRequested)
+        #expect(choice.intensity == .vigorous)
+        stopsWatch = choice.close(page: second)
+        #expect(stopsWatch)
+        #expect(choice == HeartRateStartChoice())
+    }
+
+    @Test func heartRateIsOnUntilItIsTurnedOffHere() {
+        let defaults = InMemoryDefaultsStore()
+        defaults.set(false, forKey: "settings.useHRMonitoring")
+        let settings = AppSettings(storage: defaults)
+        #expect(settings.useHRMonitoring)
+        settings.useHRMonitoring = false
+        #expect(!AppSettings(storage: defaults).useHRMonitoring)
+    }
+
+    @Test func everyStartPageHasTheSectionAboveStart() throws {
+        let pages = [("Cardio/CardioGoalSheet", "cardioStart.start\""), ("Cardio/TimerCardioSetupView", "timerCardio.start\""),
+                     ("Cardio/SwimRecordView", "swim.start\""), ("Cardio/RaceSetupView", "race.start\""),
+                     ("Cardio/CardioLogViews", "otherCardio.start\""), ("Intervals/IntervalSetupView", "interval.start\""),
+                     ("Home/WorkoutPlanEditor", "sendToWatchButton }"), ("Home/WorkoutPlanEditor+Volume", "saveAndStart()\n            }\n            .disabled"),
+                     ("Library/RoutineDetailView", "routine.start\""), ("Home/RepSchemePicker", "customRep.start\""),
+                     ("Home/WorkoutForYouModalityView", "suggestedCardio.start\"")]
+        for (path, start) in pages {
+            let page = try phone(path)
+            let section = try #require(page.range(of: "HeartRateStartSection("), "\(path)")
+            let button = try #require(page.range(of: start), "\(path)")
+            #expect(section.lowerBound < button.lowerBound, "\(path)")
+            #expect(path.hasSuffix("+Volume") || page.contains(".heartRateStartPage("), "\(path)")
+            #expect(path.hasSuffix("+Volume") || page.contains("heartRateStart.commit()"), "\(path)")
+        }
+    }
+
+    @Test func theSectionHasNoContinueOrCancel() throws {
+        let section = try phone("Shared/HeartRateStartSection")
+        #expect(!section.contains("\"Continue"))
+        #expect(!section.contains("\"Cancel"))
+        #expect(section.contains("Toggle(\"Use heart rate\", isOn: $settings.useHRMonitoring)"))
+        #expect(try phone("Home/HomeView+Launch").contains("HeartRateSources.start(kind.cardioType"))
+    }
+
+    /// Opening the Watch app begins a workout there, so a page that only opens must not do it.
+    @Test func openingAPageNeverStartsTheWatch() throws {
+        let section = try phone("Shared/HeartRateStartSection")
+        let start = try #require(section.range(of: "private func connectStrapIfChosen()"))
+        let end = try #require(section.range(of: "private func pick("))
+        #expect(!section[start.lowerBound..<end.lowerBound].contains("connectWatch"))
+    }
+}
+
+/// Moderate or Vigorous on a strength workout is credited when it ends.
+@Suite(.serialized) @MainActor struct StrengthIntensityEstimateTests {
+    private func finished(_ setup: (WorkoutSession, InMemoryDefaultsStore) -> Void) -> WorkoutSession {
+        let defaults = InMemoryDefaultsStore()
+        let start = Date(timeIntervalSince1970: 1_798_300_000)
+        let session = WorkoutSession(title: "Lift", date: start)
+        setup(session, defaults)
+        let active = ActiveWorkoutModel(defaults: defaults)
+        #expect(active.startStrength(session, now: start))
+        active.endStrength(now: start.addingTimeInterval(2_400))
+        return session
+    }
+
+    @Test func itIsCreditedForTheWholeWorkout() {
+        let session = finished { StrengthIntensityEstimate.set(.moderate, for: $0.id, defaults: $1) }
+        #expect(session.intensitySummary?.moderateDuration == 2_400)
+        #expect(session.intensitySummary?.method == .estimatedIntensity)
+    }
+
+    @Test func measuredHeartRateWins() {
+        let session = finished { session, defaults in
+            session.hrSamplePoints = [HRSamplePoint(t: 0, bpm: 120)]
+            StrengthIntensityEstimate.set(.vigorous, for: session.id, defaults: defaults)
+        }
+        #expect(session.intensitySummary == nil)
+    }
+
+    @Test func anotherWorkoutsChoiceIsIgnored() {
+        let session = finished { StrengthIntensityEstimate.set(.vigorous, for: UUID(), defaults: $1) }
+        #expect(session.intensitySummary == nil)
+    }
+}

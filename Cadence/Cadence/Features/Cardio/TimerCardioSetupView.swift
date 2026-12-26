@@ -21,11 +21,12 @@ struct TimerCardioSetupView: View {
     var onSaved: (CardioWorkout) -> Void = { _ in }
 
     @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var started = false
     @State private var startedSwim = false
     @State private var preWorkoutCountdown: Int
-    @State private var useHR: Bool
     @State private var indoors = true
     @State private var goalMeters: Double?
     @State private var mode: CardioTrainingMode = .steady
@@ -39,12 +40,11 @@ struct TimerCardioSetupView: View {
     @State private var cooldownMinutes: Int
     @State private var showingActivities = false
     @State private var showingCustomActivity = false
-    @State private var showingHR = false
     @State private var showingWarmup = false
     @State private var showingCooldown = false
     @State private var showingOptions = false
+    @State private var captureHR = false
     @State private var estimatedIntensity: EstimatedCardioIntensity?
-    @State private var hrConnected = false
 
     init(type: CardioType, suggestedMinutes: Int? = nil,
          suggestion: CardioSuggestion? = nil,
@@ -61,7 +61,6 @@ struct TimerCardioSetupView: View {
         self.onSaved = onSaved
         let ws = WorkoutSettings.default
         _preWorkoutCountdown = State(initialValue: ws.preWorkoutCountdown)
-        _useHR = State(initialValue: ws.useHRMonitoring)
         _selectedType = State(initialValue: type)
         _indoors = State(initialValue: !type.usesGPS)
         _warmupMinutes = State(initialValue: max(1, suggestion?.warmupMinutes ?? ws.warmupMinutes))
@@ -72,7 +71,7 @@ struct TimerCardioSetupView: View {
         if let intervalPlan {
             IntervalView(plan: intervalPlan,
                          saveType: intervalPlan.name == "Boxing" ? .boxing : selectedType,
-                         captureHR: settings.useHRMonitoring,
+                         captureHR: captureHR,
                          customTitle: customTitle,
                          estimatedIntensity: estimatedIntensity,
                          onSaved: onSaved)
@@ -82,7 +81,7 @@ struct TimerCardioSetupView: View {
             OutdoorCardioView(type: selectedType,
                               customTitle: customTitle,
                               goalMeters: goalMeters,
-                              captureHR: settings.useHRMonitoring,
+                              captureHR: captureHR,
                               estimatedIntensity: estimatedIntensity,
                               warmupMinutes: warmupEnabled ? warmupMinutes : 0,
                               cooldownMinutes: cooldownEnabled ? cooldownMinutes : 0,
@@ -91,7 +90,7 @@ struct TimerCardioSetupView: View {
             RecordCardioView(initialType: selectedType,
                              tracksGPS: selectedType.usesGPS ? !indoors : nil,
                              customTitle: customTitle,
-                             captureHR: settings.useHRMonitoring,
+                             captureHR: captureHR,
                              estimatedIntensity: estimatedIntensity,
                              warmupMinutes: warmupEnabled ? warmupMinutes : 0,
                              cooldownMinutes: cooldownEnabled ? cooldownMinutes : 0,
@@ -139,6 +138,7 @@ struct TimerCardioSetupView: View {
                     if scheduleOnly { scheduleSection } else {
                         CardioPlaceAndGoalView(type: selectedType, mode: mode, indoors: $indoors,
                                                goalMeters: $goalMeters)
+                        HeartRateStartSection(type: selectedType)
                     }
                 }
                 .padding(.horizontal, CadenceTheme.pagePaddingCompact)
@@ -161,6 +161,7 @@ struct TimerCardioSetupView: View {
             .background(CadenceTheme.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showingOptions) { optionsSheet }
+            .heartRateStartPage(selectedType, isActive: !scheduleOnly)
             .onAppear { loadSettings() }
             .onChange(of: mode) { _, picked in settings.lastCardioMode = picked }
         }
@@ -191,14 +192,6 @@ struct TimerCardioSetupView: View {
                     enabled: cooldownEnabled, minutes: cooldownMinutes),
                 identifier: "timerCardio.cooldown") {
                     showingCooldown = true
-                }
-            Divider().overlay(CadenceTheme.separator)
-            RedesignValueRow(
-                title: "Heart rate",
-                value: hrConnected ? String(localized: "Connected")
-                                   : String(localized: "Connect"),
-                identifier: "timerCardio.heartRate") {
-                    showingHR = true
                 }
         }
     }
@@ -236,8 +229,6 @@ struct TimerCardioSetupView: View {
                     Stepper("Get-ready countdown: \(preWorkoutCountdown > 0 ? "\(preWorkoutCountdown)s" : "off")",
                             value: $preWorkoutCountdown, in: 0...60, step: 5)
                         .accessibilityIdentifier("timerCardio.countdown")
-                    Toggle("Use HR monitoring", isOn: $useHR)
-                        .accessibilityIdentifier("timerCardio.hrToggle")
                 }
                 Section {
                     scheduleSection
@@ -284,16 +275,7 @@ struct TimerCardioSetupView: View {
                         self.mode = mode
                         interval.select(protocolID)
                         showingCustomActivity = false
-                    })
-                }
-            }
-            .sheet(isPresented: $showingHR) {
-                HRConnectView(workoutType: selectedType,
-                              showsIntensityEstimate: true) { hasHR, estimate in
-                    hrConnected = hasHR
-                    if hasHR { useHR = true }
-                    if let estimate { estimatedIntensity = estimate }
-                    showingHR = false
+                    }, startsWorkout: false)
                 }
             }
             .sheet(isPresented: $showingWarmup) {
@@ -345,7 +327,6 @@ struct TimerCardioSetupView: View {
     private func loadSettings() {
         let ws = settings.lastCardioSettings
         preWorkoutCountdown = settings.preWorkoutCountdown
-        useHR = ws.useHRMonitoring
         interval = settings.cardioIntervalSelection
         // What was picked last, unless a plan already says how to train.
         if suggestion == nil { mode = settings.lastCardioMode }
@@ -365,11 +346,14 @@ struct TimerCardioSetupView: View {
             spokenCues: settings.lastCardioSettings.spokenCues,
             warmupMinutes: warmupMinutes,
             cooldownMinutes: cooldownMinutes,
-            useHRMonitoring: useHR
+            useHRMonitoring: settings.useHRMonitoring
         )
         settings.lastCardioSettings = ws
         settings.preWorkoutCountdown = preWorkoutCountdown
-        settings.useHRMonitoring = useHR
+        model.heartRateStart.commit()
+        let heartRate = HeartRateSources.start(selectedType, model: model, settings: settings, context: context)
+        captureHR = heartRate.captureHR
+        estimatedIntensity = heartRate.estimate
         if mode == .intervals {
             settings.lastIntervalProtocolID = interval.protocolID
             intervalPlan = interval.plan

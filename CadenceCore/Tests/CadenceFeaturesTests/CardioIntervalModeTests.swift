@@ -144,8 +144,8 @@ struct CardioIntervalModeTests {
             let text = try source(path)
             #expect(text.contains("CardioMode"), "\(path) must offer Steady State / Intervals")
         }
-        let heartRate = try source("Cadence/Cadence/Features/Shared/PreWorkoutHRView.swift")
-        #expect(!heartRate.contains("CardioMode"), "Connect Heart Rate only connects heart rate")
+        let heartRate = try source("Cadence/Cadence/Features/Shared/HeartRateStartSection.swift")
+        #expect(!heartRate.contains("CardioMode"), "The heart rate section only does heart rate")
         let picker = try source("Cadence/Cadence/Features/Cardio/CardioModeSelectionView.swift")
         #expect(picker.contains("IntervalPickerView"))
         #expect(picker.contains("lastIntervalProtocolID"))

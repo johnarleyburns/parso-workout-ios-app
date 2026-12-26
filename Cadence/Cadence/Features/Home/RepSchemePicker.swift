@@ -11,6 +11,7 @@ struct RepSchemePicker: View {
     let onStart: (WorkoutPlan, [Int]) -> Void
     var onSelect: (([Int]) -> Void)? = nil
     var current: [Int]? = nil
+    @Environment(AppModel.self) private var model
 
     private let presets = RepSchemePreset.all
 
@@ -32,12 +33,15 @@ struct RepSchemePicker: View {
         if let onSelect {
             onSelect(ladder)
         } else if let plan {
+            model.heartRateStart.commit()
             onStart(plan, ladder)
         }
     }
 
     var body: some View {
         List {
+            // Choosing a scheme starts the workout, so heart rate comes first.
+            if plan != nil { Section { HeartRateStartSection(type: nil) } }
             Section {
                 ForEach(presets) { preset in
                     Button {
@@ -95,6 +99,7 @@ struct RepSchemePicker: View {
             }
         }
         .listStyle(.insetGrouped)
+        .heartRateStartPage(nil, isActive: plan != nil)
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle(plan?.name ?? String(localized: "Rep structure"))
         .navigationBarTitleDisplayMode(.inline)
@@ -107,6 +112,7 @@ struct CustomRepEditor: View {
     var onSelect: (([Int]) -> Void)? = nil
 
     @State private var reps: [Int] = [12, 10, 8]
+    @Environment(AppModel.self) private var model
 
     init(plan: WorkoutPlan, onStart: @escaping (WorkoutPlan, [Int]) -> Void) {
         self.plan = plan
@@ -125,6 +131,7 @@ struct CustomRepEditor: View {
         if let onSelect {
             onSelect(reps)
         } else if let plan {
+            model.heartRateStart.commit()
             onStart(plan, reps)
         }
     }
@@ -175,6 +182,7 @@ struct CustomRepEditor: View {
                     .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("customRep.preview")
             }
+            if plan != nil { Section { HeartRateStartSection(type: nil) } }
             Section {
                 Button {
                     save()
@@ -193,6 +201,7 @@ struct CustomRepEditor: View {
             }
         }
         .listStyle(.insetGrouped)
+        .heartRateStartPage(nil, isActive: plan != nil)
         .background(CadenceTheme.groupedSurface.ignoresSafeArea())
         .navigationTitle("Custom")
         .navigationBarTitleDisplayMode(.inline)

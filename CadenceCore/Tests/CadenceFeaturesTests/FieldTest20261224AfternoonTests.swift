@@ -85,12 +85,12 @@ struct FieldTest20261224AfternoonTests {
         #expect(row.contains(".lineLimit(1)"))
     }
 
-    @Test func routinesOpenConnectHeartRateBeforeTheWorkout() throws {
+    @Test func routinesStartThroughTheSharedStart() throws {
         let file = try phone("Home/HomeView+QuickLift.swift")
         let start = try #require(file.range(of: "func startQuickLift(plan:"))
         let launch = try #require(file.range(of: "func launchQuickLift("))
         let choose = String(file[start.lowerBound..<launch.lowerBound])
-        #expect(choose.contains("hrGateKind = .quickLift(editable, effectiveLadder)"))
+        #expect(choose.contains("begin(.quickLift(editable, effectiveLadder))"))
         #expect(!choose.contains("startStrengthAfterLease"))
         #expect(try phone("Home/HomeView+Launch.swift").contains("launchQuickLift(plan, effectiveLadder: ladder)"))
     }
@@ -105,8 +105,7 @@ struct FieldTest20261224AfternoonTests {
         }
         // Home must not add a second countdown in front of the recorder's own.
         let launch = try phone("Home/HomeView+Launch.swift")
-        #expect(launch.contains("if case .outdoor = kind { launch(kind); return }"))
-        #expect(launch.contains("if case .timer = kind { launch(kind); return }"))
+        #expect(launch.contains("} else if kind.isStrength {"))
         let countdown = try phone("Home/PreWorkoutCountdownView.swift")
         #expect(countdown.contains("(1...3).contains(remaining)"))
         #expect(!countdown.contains("confirmationDialog"))

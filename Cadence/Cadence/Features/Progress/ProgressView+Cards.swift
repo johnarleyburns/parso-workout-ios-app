@@ -134,9 +134,15 @@ extension ProgressAnalyticsView {
                 }, uniquingKeysWith: { first, _ in first }),
                 in: modelContext)
             plan.apply(to: session)
+            // Heart rate already connected on the plan page belongs to this workout.
+            if let id = model.watchPreflightReservation?.phoneWorkoutSessionID { session.id = id }
             try modelContext.save()
             addLiftPlan = nil
-            _ = active.startStrength(session)
+            if active.startStrength(session) {
+                model.adoptWatchPreflight(into: session)
+                let heartRate = HeartRateSources.start(nil, model: model, settings: settings, context: modelContext)
+                StrengthIntensityEstimate.set(heartRate.estimate, for: session.id)
+            }
         } catch {
             addLiftPlan = nil
         }

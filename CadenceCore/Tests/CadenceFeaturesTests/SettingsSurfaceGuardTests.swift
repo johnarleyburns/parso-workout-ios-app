@@ -60,8 +60,9 @@ struct SettingsSurfaceGuardTests {
         let session = try source("Cadence/Cadence/Features/Train/SessionView+Rendering.swift")
         #expect(!session.contains("useHR:"))
 
-        // Cardio/interval keep their own per-workout HR choices.
+        // Heart rate is on the start page itself, not in Options.
         let cardio = try source("Cadence/Cadence/Features/Cardio/CardioGoalSheet.swift")
-        #expect(cardio.contains("Use HR monitoring"))
+        #expect(!cardio.contains("Use HR monitoring"))
+        #expect(cardio.contains("HeartRateStartSection("))
     }
 }

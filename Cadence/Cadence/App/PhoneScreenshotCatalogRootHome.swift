@@ -129,9 +129,7 @@ extension PhoneScreenshotCatalogContent {
                 EmptyView()
             }
         case .preWorkoutCountdownView:
-            PreWorkoutCountdownView(seconds: 10, onStart: {}, onCancel: {})
-        case .preWorkoutHRView:
-            PreWorkoutHRView(workoutType: .run, onContinue: { _, _ in }, onCancel: {})
+            PreWorkoutCountdownView(seconds: 10, onStart: {})
         case .repSchemePicker:
             NavigationStack {
                 RepSchemePicker(plan: fixtures.builtInPlan, onStart: { _, _ in })

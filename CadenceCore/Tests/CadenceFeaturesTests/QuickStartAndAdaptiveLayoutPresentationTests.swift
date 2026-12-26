@@ -25,7 +25,7 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         let quickLift = String(quickLiftFile[liftStart.lowerBound..<liftEnd.lowerBound])
         #expect(quickLift.contains("quickLiftPresented = true"))
         #expect(!quickLift.contains("launch("))
-        #expect(!quickLift.contains("hrGateKind"))
+        #expect(!quickLift.contains("begin("))
         #expect(!quickLift.contains("presentWarmup"))
         #expect(!quickLift.contains("pending ="))
 
@@ -48,11 +48,11 @@ struct QuickStartAndAdaptiveLayoutPresentationTests {
         #expect(!picker.contains("routine.info"))
 
         let cardioStart = try #require(launch.range(of: "func startQuickCardio()"))
-        let cardioEnd = try #require(launch.range(of: "func startQuickStartStrength()"))
+        let cardioEnd = try #require(launch.range(of: "func launchSuggestedCardio("))
         let quickCardio = String(launch[cardioStart.lowerBound..<cardioEnd.lowerBound])
         #expect(quickCardio.contains("cardioPickerPresented = true"))
         #expect(!quickCardio.contains("launch(.timer(.other)"))
-        #expect(!quickCardio.contains("hrGateKind"))
+        #expect(!quickCardio.contains("begin("))
         #expect(!quickCardio.contains("preWorkoutCountdown"))
         #expect(!quickCardio.contains("startOutdoorWithGoal"))
 

@@ -109,7 +109,7 @@ struct FieldTest20261224EveningTests {
         #expect(!rest.isOver)
         rest.start(seconds: 1)
         #expect(!rest.isOver)
-        rest.tick()
+        rest.tick(now: Date().addingTimeInterval(1))
         #expect(rest.isOver)
         rest.start(seconds: 30)
         #expect(!rest.isOver)

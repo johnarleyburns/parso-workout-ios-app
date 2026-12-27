@@ -78,13 +78,9 @@ struct YogaRoutinePlayerView: View {
                 lastTick = Date()
             }
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                lastTick = Date()
-                reconcile()
-            } else {
-                reconcile()
-            }
+        .onChange(of: scenePhase) { _, _ in
+            // The time away counts: only Pause stops a pose.
+            reconcile()
         }
         .onDisappear {
             voice.stop()

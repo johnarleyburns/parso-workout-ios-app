@@ -41,9 +41,9 @@ enum HeartRateSources {
     }
 
     /// Runs when a workout starts, with or without a start page before it.
-    /// Connects the source used last; without one, returns the intensity to credit.
+    /// Connects the source used last. The intensity is credited when no reading arrives.
     static func start(_ type: CardioType?, model: AppModel, settings: AppSettings,
-                      context: ModelContext) -> (captureHR: Bool, estimate: EstimatedCardioIntensity?) {
+                      context: ModelContext) -> (captureHR: Bool, estimate: EstimatedCardioIntensity) {
         let watchRunning = model.watchHRRelay.holdsRequest || model.heartRateStart.watchRequested
         let intensity = model.heartRateStart.take(for: type)
         let strap = defaultStrap(in: context)
@@ -65,7 +65,7 @@ enum HeartRateSources {
             if watchRunning { stopWatch(model) }
             if strapConnected(model) { model.hrm.stopScanning() } else if let id = strap?.id { model.hrm.connect(id) }
         }
-        return (true, nil)
+        return (true, intensity)
     }
 
     /// Connects the strap someone chose and makes it the one used next time.

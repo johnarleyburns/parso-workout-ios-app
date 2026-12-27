@@ -76,7 +76,7 @@ extension RaceRecordView {
         summary.intensityProfile = profile
         summary.intensitySummary = CardioMinuteAccumulator.summarize(
             duration: summary.movingSeconds, samples: summary.movingHRSamples, profile: profile)
-        if let estimatedIntensity {
+        if let estimatedIntensity, summary.movingHRSamples.isEmpty {
             summary.intensitySummary = estimatedIntensity.minuteSummary(duration: summary.movingSeconds)
         }
         summary.metEstimate = METEstimator.cardio(type: summary.type, duration: summary.movingSeconds)

@@ -20,19 +20,22 @@ struct FieldTest20261225Tests {
         #expect(GetReadyCountdown.defaultSeconds == 10)
         #expect(WorkoutSettings.default.preWorkoutCountdown == 10)
         #expect(WorkoutSettings.cardioDefault.preWorkoutCountdown == 10)
-        var countdown = GetReadyCountdown(seconds: 10)
-        for _ in 0..<4 { countdown.tick() }
+        let start = Date(timeIntervalSince1970: 1_000)
+        var countdown = GetReadyCountdown(seconds: 10, now: start)
+        for second in 1...4 { countdown.tick(now: start.addingTimeInterval(Double(second))) }
         #expect(countdown.remaining == 6)
         countdown.addTime()
         countdown.addTime()
         #expect(countdown.remaining == 66)
-        countdown.isPaused = true
+        countdown.togglePause(now: start.addingTimeInterval(4))
         countdown.addTime()
-        let counted = countdown.tick()
+        let counted = countdown.tick(now: start.addingTimeInterval(500))
         #expect(!counted)
         #expect(countdown.remaining == 96)
-        countdown.isPaused = false
-        for _ in 0..<200 { countdown.tick() }
+        countdown.togglePause(now: start.addingTimeInterval(500))
+        countdown.tick(now: start.addingTimeInterval(501))
+        #expect(countdown.remaining == 95)
+        countdown.tick(now: start.addingTimeInterval(600))
         #expect(countdown.isOver)
     }
 

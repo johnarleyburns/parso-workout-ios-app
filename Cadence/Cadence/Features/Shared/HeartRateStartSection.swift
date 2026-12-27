@@ -46,7 +46,7 @@ struct HeartRateStartSection: View {
                     selection: Binding(get: { source }, set: { pick($0) }), identifier: "heartRate.source")
                 if source == .watch { watchRow } else { strapRows }
             }
-            if !settings.useHRMonitoring || !isUsable { intensity }
+            intensity
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: settings.useHRMonitoring) { _, on in
@@ -184,6 +184,7 @@ struct HeartRateStartSection: View {
     // MARK: Intensity
 
     @ViewBuilder private var intensity: some View {
+        if settings.useHRMonitoring { note("Used if heart rate is unavailable") }
         CardioSegmentedChoice(
             options: [.init(value: EstimatedCardioIntensity.moderate, title: "Moderate",
                             identifier: "heartRate.intensity.moderate"),
@@ -192,7 +193,11 @@ struct HeartRateStartSection: View {
                 get: { model.heartRateStart.intensity ?? HeartRateStart.defaultIntensity(for: type) },
                 set: { model.heartRateStart.intensity = $0 }),
             identifier: "heartRate.intensity")
-        Text("The workout's minutes will be credited at this intensity.")
+        note("The workout's minutes will be credited at this intensity.")
+    }
+
+    private func note(_ text: LocalizedStringKey) -> some View {
+        Text(text)
             .cadenceFont(.caption)
             .foregroundStyle(CadenceTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)

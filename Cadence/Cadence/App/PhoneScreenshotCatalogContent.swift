@@ -41,7 +41,7 @@ struct PhoneScreenshotCatalogContent: View {
             return .root
         case .homeView, .thisWeekDetailView, .whyWorkoutView,
              .strengthView, .cardioWeekView, .homeMuscleDetailSheet,
-             .homeRecommendationDetailSheet, .recommendationRationaleSheet,
+             .homeConditionsRow, .homeRecommendationDetailSheet, .recommendationRationaleSheet,
              .readinessCheckInView, .recoveryOptionsView, .muscleGroupQuickStartView,
              .plannedWorkoutsListView,
              .homeHistoryDestinationView, .missingWorkoutRouteView,

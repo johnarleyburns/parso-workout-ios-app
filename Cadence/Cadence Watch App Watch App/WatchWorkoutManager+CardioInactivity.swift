@@ -15,7 +15,9 @@ import CadenceWorkoutFeatures
 /// (which clears the record). Fallback for swim / intervals / monitoring / pre-migration
 /// sessions without a record: no automatic pause; the 4-hour orphan recovery still applies.
 extension WatchWorkoutManager {
-    var cardioInactivity: WatchCardioInactivityTracker { WatchCardioInactivityTracker() }
+    var cardioInactivity: WatchCardioInactivityTracker { Self.inactivityTracker }
+    /// One tracker, so the record is read from disk once and not several times a second.
+    private static let inactivityTracker = WatchCardioInactivityTracker()
 
     /// Builder callbacks arrive more than once a second. The durable deadline
     /// task is authoritative; this keeps a periodic app-level reconciliation
@@ -44,6 +46,7 @@ extension WatchWorkoutManager {
         cardioInactivityTask?.cancel(); cardioInactivityTask = nil
         cardioInactivity.clear()
         cardioAutoPaused = false
+        pauseIntent.clear()
     }
 
     /// Feed one piece of evidence. Passive traffic must never be passed here.
@@ -64,8 +67,9 @@ extension WatchWorkoutManager {
     func toggleCardioPauseIfTracked(_ s: HKWorkoutSession) -> Bool {
         guard let record = cardioInactivity.record else { return false }
         let now = Date()
-        if record.pauseOrigin == nil, s.state == .running || !record.ownsSession {
-            if record.ownsSession { s.pause(); elapsedTracker.startPause(now: now) }
+        if record.pauseOrigin == nil, s.state == .running || s.state == .paused || !record.ownsSession {
+            pauseIntent.request(pause: true)
+            if record.ownsSession { if s.state == .running { s.pause() }; elapsedTracker.startPause(now: now) }
             cardioInactivity.recordManualPause(at: now)
             cardioInactivityTask?.cancel(); cardioInactivityTask = nil
         } else if record.pauseOrigin != nil {
@@ -85,6 +89,7 @@ extension WatchWorkoutManager {
             reconcileCardioInactivity(now: now) // terminal deadline passed: reconciliation ends it
             return
         }
+        pauseIntent.request(pause: false)
         if ownsSession, s?.state == .paused { s?.resume() }
         if ownsSession { elapsedTracker.resume(now: now) }
         cardioAutoPaused = false
@@ -95,6 +100,7 @@ extension WatchWorkoutManager {
     func pauseCardioForInactivity(at deadline: Date) {
         guard let record = cardioInactivity.record, record.pauseOrigin == nil else { return }
         route.pause(at: deadline) // before the session reports its own, later pause
+        pauseIntent.request(pause: true)
         if record.ownsSession {
             if session?.state == .running { session?.pause() }
             elapsedTracker.startPause(now: deadline)

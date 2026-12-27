@@ -11,6 +11,7 @@ final class WatchCueAudioHub {
 
     let audio: WatchCueAudioCoordinator
     let speech: WatchCueSpeechController
+    let speechDriver = WatchAVSpeechDriver()
     let bells: WatchCueBellController
     private var observers: [NSObjectProtocol] = []
     private var observedSettings: AppSettings?
@@ -18,7 +19,7 @@ final class WatchCueAudioHub {
     private init() {
         let scheduler = WatchCueTaskScheduler()
         audio = WatchCueAudioCoordinator(driver: WatchWorkoutAudioSession(), scheduler: scheduler)
-        speech = WatchCueSpeechController(audio: audio, driver: WatchAVSpeechDriver(), scheduler: scheduler)
+        speech = WatchCueSpeechController(audio: audio, driver: speechDriver, scheduler: scheduler)
         bells = WatchCueBellController(audio: audio, driver: WatchAVBellDriver(), scheduler: scheduler)
         observeSession()
     }

@@ -73,6 +73,7 @@ struct WatchCardioSessionView: View {
                                     spokenCuesEnabled: watchSettings.spokenCues)
                 WatchWorkoutVoiceCoach.shared.speak(
                     .workoutStarted(title: String(describing: kind)), enabled: watchSettings.spokenCues)
+                WatchWorkoutVoiceCoach.shared.prepare([.paused, .resumed], enabled: watchSettings.spokenCues)
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -128,7 +129,7 @@ struct WatchCardioSessionView: View {
                 WatchRoutePage(isShowing: page == .map)
                     .tag(Page.map)
             }
-            WatchHeartPage()
+            WatchHeartPage(isShowing: page == .heart)
                 .tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -205,7 +206,7 @@ struct WatchCardioSessionView: View {
         metrics.splitText = watchManager.route.splitText()
         metrics.sensorText = watchManager.route.sensorText
         // Kept once known: the summary shows it after the route is handed over.
-        metrics.elevationText = watchManager.route.track.elevation?.text(unit: metrics.distanceUnit) ?? metrics.elevationText
+        metrics.elevationText = watchManager.route.elevation()?.text(unit: metrics.distanceUnit) ?? metrics.elevationText
         metrics.lapCount = watchManager.autoLapCount
         metrics.manualLapCount = watchManager.manualLapCount
         metrics.trackLapCount(kind == .swim ? metrics.lapCount : metrics.manualLapCount)

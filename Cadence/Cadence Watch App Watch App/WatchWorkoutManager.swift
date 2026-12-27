@@ -137,7 +137,7 @@ final class WatchWorkoutManager: NSObject {
     var hrCount: Int = 0
     /// Durable deduplicated HR series (callbacks, polls, BLE); cleared only at workout end/discard/cardio start.
     var hrRecorder = WatchHeartRateSampleRecorder()
-    var elapsedTracker = ElapsedTimeTracker()
+    var elapsedTracker = ElapsedTimeTracker(); var pauseIntent = WatchPauseIntent()
     var strengthPause = StrengthPauseProvenance()
     var watchAppSettings: AppSettings? {
         didSet {
@@ -336,10 +336,11 @@ final class WatchWorkoutManager: NSObject {
         guard let s = session else { return }
         if toggleCardioPauseIfTracked(s) { return }
         if workoutType == "strength" { userToggleStrengthPause(origin: .userControl); return }
-        if s.state == .running { s.pause(); elapsedTracker.startPause() }
-        else if s.state == .paused { s.resume(); elapsedTracker.resume() }
+        guard s.state == .running || s.state == .paused else { return }
+        pauseIntent.request(pause: !isPaused)
+        if isPaused { s.pause(); elapsedTracker.startPause() } else { s.resume(); elapsedTracker.resume() }
     }
-    var isPaused: Bool { session?.state == .paused }
+    var isPaused: Bool { pauseIntent.isPaused(sessionIsPaused: session?.state == .paused) }
 
     /// A poll is a visible physiological reading, so it must be reflected in
     /// the saved aggregate and sample history as well as the live display.

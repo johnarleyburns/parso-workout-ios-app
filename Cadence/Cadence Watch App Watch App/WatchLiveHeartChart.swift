@@ -55,6 +55,37 @@ struct WatchLiveHeartChart: View {
     }
 }
 
+/// The graph of a running workout. Drawing it is by far the most work on the live
+/// screen, so it is redrawn every few seconds and not with every heartbeat;
+/// otherwise taps and spoken cues wait behind it.
+struct WatchLiveHeartTrace: View {
+    var isShowing = true
+    let height: CGFloat
+    @Environment(WatchWorkoutManager.self) private var manager
+    @Environment(AppSettings.self) private var settings
+    @State private var samples: [HRSamplePoint] = []
+
+    var body: some View {
+        WatchLiveHeartChart(samples: samples, profile: settings.resolvedCardioIntensityProfile, height: height)
+            .task(id: isShowing) {
+                while isShowing, !Task.isCancelled {
+                    samples = current
+                    try? await Task.sleep(for: .seconds(5))
+                }
+            }
+    }
+
+    private var current: [HRSamplePoint] {
+        #if DEBUG
+        if WatchScreenshotSupport.isCatalogAutoLaunch || WatchScreenshotSupport.isScreenshotLaunch {
+            let live = manager.currentHRSamplesForSummary
+            return live.isEmpty ? WatchScreenshotData.hrSamples(duration: 754, base: 132) : live
+        }
+        #endif
+        return manager.currentHRSamplesForSummary
+    }
+}
+
 /// Time spent in each heart zone, shown below the trace (screen 132). Values
 /// are raw whole minutes (no unit or seconds) so they fit beside the bars.
 struct WatchZoneBreakdownView: View {

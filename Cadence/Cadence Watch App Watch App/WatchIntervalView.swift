@@ -83,6 +83,7 @@ struct WatchIntervalView: View {
                                 spokenCuesEnabled: watchAppSettings.spokenCues)
             WatchWorkoutVoiceCoach.shared.speak(
                 .workoutStarted(title: kind), enabled: watchAppSettings.spokenCues)
+            WatchWorkoutVoiceCoach.shared.prepare([.paused, .resumed], enabled: watchAppSettings.spokenCues)
         }
         .onDisappear {
             if scenePhase != .background {
@@ -104,7 +105,7 @@ struct WatchIntervalView: View {
                 .tag(Page.controls)
             intervalPage.tag(Page.main)
             if usesGPS { WatchRoutePage(isShowing: page == .map).tag(Page.map) }
-            WatchHeartPage().tag(Page.heart)
+            WatchHeartPage(isShowing: page == .heart).tag(Page.heart)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .sheet(isPresented: $isShowingDetails) { WatchIntervalDetailsView(plan: plan, runner: runner) }

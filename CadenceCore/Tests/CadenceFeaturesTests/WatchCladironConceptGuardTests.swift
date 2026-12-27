@@ -156,7 +156,7 @@ struct WatchCladironConceptGuardTests {
         let heart = try #require(pages.range(of: "struct WatchHeartPage"))
         let source = String(pages[heart.lowerBound...])
         #expect(source.contains(".watchScreenTitle(\"Heart rate\", showsBack: false)"))
-        #expect(source.contains("WatchLiveHeartChart("))
+        #expect(source.contains("WatchLiveHeartTrace("))
         #expect(source.contains("BPM · Zone"))
         #expect(source.contains("Wrist sensor"))
         #expect(!source.contains("watchManager.effectiveElapsed"))

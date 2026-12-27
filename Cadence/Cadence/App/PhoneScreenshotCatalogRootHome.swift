@@ -78,6 +78,17 @@ extension PhoneScreenshotCatalogContent {
             } else {
                 EmptyView()
             }
+        case .homeConditionsRow:
+            VStack {
+                HomeConditionsRow(
+                    dateText: "Sun, Dec 27",
+                    content: .weather(HomeCoachWeatherDisplay(
+                        conditionText: "Partly cloudy", temperatureText: "72°F", symbolName: "cloud.sun.fill",
+                        isUnsafe: false, hazardReason: nil)),
+                    onEnable: {}, onOpenSettings: {}, onRetry: {})
+                Spacer()
+            }
+            .padding(CadenceTheme.pagePaddingCompact)
         case .homeRecommendationDetailSheet:
             HomeRecommendationDetailSheet(
                 recommendation: fixtures.homeRecommendation,

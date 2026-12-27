@@ -38,10 +38,13 @@ struct HomeConditionsRow: View {
     private var weather: some View {
         switch content {
         case .weather(let display):
-            weatherLine(display)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: display.accessibilityLabel))
-            .accessibilityIdentifier("home.conditions.weather")
+            VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                weatherLine(display)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: display.accessibilityLabel))
+                    .accessibilityIdentifier("home.conditions.weather")
+                HomeWeatherCredit()
+            }
         case .enable:
             action("Weather off · Enable", identifier: "home.conditions.enable", perform: onEnable)
         case .openSettings:

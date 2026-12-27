@@ -106,7 +106,7 @@ Supporter badge; it unlocks nothing. There are no subscriptions, trials,
 entitlements, paywalls, or Pro targets.
 
 ## Information Architecture (4 primary tabs plus system Search)
-- **Today** (Home) — the date and current weather above the recommendation (never remove this row), then Recent (up to four different strength, cardio or yoga workouts from the last 12 weeks, same tiles as Start, each opening its start page set up as it was; hidden without one), then strength/cardio/yoga/easy start controls, then Done today at the bottom (finished strength, cardio and yoga; hidden until there is one, one workout shown, several folded behind a count). When a workout is scheduled today, Home shows a compact Your Schedule Today card (its screen holds Start, Reschedule and Skip) with a secondary "Extra challenge" row that accounts for the schedule; otherwise it shows Recommended for You, whose strength workout comes from the same planner as Coach's Pick on the Watch (`HomeCoachPlan`). Custom routines and scheduled workouts update the same Calendar schedule in place.
+- **Today** (Home) — the date and current weather above the recommendation (never remove this row, nor Apple's Weather mark and link in it: Guideline 5.2.5), then Recent (up to four different strength, cardio or yoga workouts from the last 12 weeks, same tiles as Start, each opening its start page set up as it was; hidden without one), then strength/cardio/yoga/easy start controls, then Done today at the bottom (finished strength, cardio and yoga; hidden until there is one, one workout shown, several folded behind a count). When a workout is scheduled today, Home shows a compact Your Schedule Today card (its screen holds Start, Reschedule and Skip) with a secondary "Extra challenge" row that accounts for the schedule; otherwise it shows Recommended for You, whose strength workout comes from the same planner as Coach's Pick on the Watch (`HomeCoachPlan`). Custom routines and scheduled workouts update the same Calendar schedule in place.
 - **Progress** — history, PR timeline, per-exercise trends, assessment trends, consistency heatmap, and the Tests entry point.
 - **Calendar** — month view of one-off and repeating scheduled workouts with add/edit/reschedule/remove flows.
 - **Settings** — exercise library, saved workouts, coach controls, transparency, sync, and app settings.
@@ -129,7 +129,7 @@ Cladiron keeps the full training log on the iPhone in one local-only `Cladiron.s
 - **On-device storage** via SwiftData; JSON export/import is the portable backup. No iCloud or CloudKit access.
 - **CoreBluetooth** (chest-strap HRM `0x180D`; cardio-machine FTMS `0x1826`)
 - **CoreLocation** (geofence + iPhone GPS), **CoreMotion** (activity class), **Swift Charts** (trends)
-- Targets: watchOS 11+, iOS 26+
+- Targets: watchOS 11+, iOS 27+ (owner, 2026-12-27: required for the glass effects and the latest on-device AI; do not lower it)
 
 ## Architecture (decisions already made — don't re-litigate without asking)
 - **`CadenceCore` Swift package** holds the data model, Smart Start ranking, PR logic, and the export/import layer. Both app targets depend on it. Write logging logic ONCE here; it's headlessly testable with `swift test`.

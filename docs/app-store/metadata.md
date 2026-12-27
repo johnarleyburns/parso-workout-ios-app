@@ -258,17 +258,15 @@ Connect will not submit without at least one Apple Watch screenshot):
 ```text
 Cladiron is an open-source, privacy-first strength app for iPhone. It has no accounts, no ads, no analytics, and no developer-operated server; training data stays on the device and a complete JSON export/import is available. The application is released under GPLv3-or-later with the Cladiron App Store Exception; brand assets remain protected under TRADEMARKS.md. Exercise data/images from free-exercise-db (CC0) and Wikimedia assets (CC BY-SA) are attributed in Settings → About.
 
-The tracker is free: logging, history, PRs, analytics, assessments, routines, Apple Health import/write, and JSON export/import. Free users also see the coach's live insights (observations about their training).
+The tracker is free: logging, history, PRs, analytics, assessments, routines, Apple Health import/write, and JSON export/import.
 
-All app features are available without purchase, including coach planning and
-review, logging, history, export, and Watch execution. The optional $29.99
+All features, including coach planning and Watch execution, work without purchase. The optional $29.99
 contribution is one-time, unlocks nothing, and only adds the Supporter badge on
-Home after a successful Apple transaction. A full log → history → export loop
-works without purchase.
+Home after a successful Apple transaction.
 
 HealthKit is used to read steps, heart rate, and workouts recorded by Apple Watch or other apps, and to save summary workouts back to Apple Health. Detailed set/reps/weight history is stored only on the device because HealthKit has no structured schema for it; it is never mirrored to iCloud.
 
-Bluetooth is used only for standard heart-rate monitors that expose the Bluetooth Heart Rate Service (on both iPhone and Apple Watch). The rest timer stays in-app with haptic feedback and does not schedule system alarms. Location is used once while the app is open to check local weather through Apple WeatherKit for workout suggestions, and for iPhone-recorded outdoor workouts where it continues in the background only while that workout is active. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
+Bluetooth is used only for standard heart-rate monitors (iPhone and Apple Watch) and bike speed, cadence and power sensors (iPhone). The rest timer stays in-app with haptic feedback and does not schedule system alarms. Location is used once while the app is open to check local weather through Apple WeatherKit; the Apple Weather mark and data-source link are beside the weather at the top of Today. For outdoor workouts it starts during the Get Ready countdown and continues in the background only until that workout ends. The audio background mode is used only for short spoken/tone workout cues and timers during an active workout; the app does not play continuous audio.
 
 This version includes a companion Apple Watch app for phone-free workouts (strength, HIIT/boxing, and cardio including swim). The watch app runs an HKWorkoutSession for live heart rate, saves workouts to Apple Health, and relays completed sessions to the iPhone over WatchConnectivity. Like the phone app, it has no accounts and no developer server.
 

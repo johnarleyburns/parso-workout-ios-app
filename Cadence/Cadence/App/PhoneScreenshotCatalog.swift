@@ -19,6 +19,7 @@ enum PhoneScreenshotScreen: String, CaseIterable, Hashable {
     case strengthView = "StrengthView"
     case cardioWeekView = "CardioWeekView"
     case homeMuscleDetailSheet = "HomeMuscleDetailSheet"
+    case homeConditionsRow = "HomeConditionsRow"
     case homeRecommendationDetailSheet = "HomeRecommendationDetailSheet"
     case recommendationRationaleSheet = "RecommendationRationaleSheet"
     case readinessCheckInView = "ReadinessCheckInView"

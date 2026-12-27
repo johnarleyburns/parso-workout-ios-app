@@ -109,8 +109,12 @@ struct AppStoreSubmissionReadinessTests {
         #expect(!phonePlist.contains("NSAlarmKitUsageDescription"))
         #expect(phonePlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
 
-        let watchPlist = try source("Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist")
+        // The file the Watch target builds with. Its namesake in the source folder ships nowhere.
+        #expect(try source("Cadence/Cadence.xcodeproj/project.pbxproj")
+            .contains("INFOPLIST_FILE = \"Cadence-Watch-App-Watch-App-Info.plist\";"))
+        let watchPlist = try source("Cadence/Cadence-Watch-App-Watch-App-Info.plist")
         #expect(watchPlist.contains("<key>NSBluetoothAlwaysUsageDescription</key>"))
+        #expect(!watchPlist.contains("remote-notification"))
 
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
@@ -186,6 +190,14 @@ struct AppStoreSubmissionReadinessTests {
         let data = try Data(contentsOf: root.appendingPathComponent(relativePath))
         let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         return try #require(catalog["strings"] as? [String: Any])
+    }
+
+    /// Guideline 5.2.5: Apple's weather needs its mark and the link to the sources beside it.
+    @Test func weatherCarriesApplesMarkAndLink() throws {
+        #expect(try source("Cadence/Cadence/Features/Home/HomeView+WeatherDate.swift").contains("HomeWeatherCredit()"))
+        let credit = try source("Cadence/Cadence/Features/Home/HomeWeatherCredit.swift")
+        #expect(credit.contains("\\u{F8FF} Weather"))
+        #expect(credit.contains("legalPageURL"))
     }
 
     @Test func outdoorWorkoutLocationHasABackgroundPurposeString() throws {

@@ -6,6 +6,8 @@
 	<string>Cladiron</string>
 	<key>CFBundleName</key>
 	<string>Cladiron</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Cladiron connects to a Bluetooth chest strap to record accurate heart rate during workouts.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Cladiron reads heart rate from your Apple Watch during workouts.</string>
 	<key>NSHealthUpdateUsageDescription</key>
@@ -16,7 +18,6 @@
 	<array>
 		<string>location</string>
 		<string>audio</string>
-		<string>remote-notification</string>
 	</array>
 	<key>WKBackgroundModes</key>
 	<array>

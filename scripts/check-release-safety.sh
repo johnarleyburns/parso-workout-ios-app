@@ -43,7 +43,7 @@ fi
 plist_files=(
   "Cadence/Cadence/Info.plist"
   "Cadence/Cadence/PrivacyInfo.xcprivacy"
-  "Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist"
+  "Cadence/Cadence-Watch-App-Watch-App-Info.plist"
   "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy"
   "CadenceWidgets/Info.plist"
   "CadenceWidgets/PrivacyInfo.xcprivacy"
@@ -57,7 +57,13 @@ for plist in "${plist_files[@]}"; do
 done
 
 ios_info="Cadence/Cadence/Info.plist"
-watch_info="Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist"
+# The file the Watch target really builds with (INFOPLIST_FILE), not its namesake
+# in the source folder. Checking that one hid a missing Bluetooth permission.
+watch_info="Cadence/Cadence-Watch-App-Watch-App-Info.plist"
+grep -q 'INFOPLIST_FILE = "Cadence-Watch-App-Watch-App-Info.plist";' Cadence/Cadence.xcodeproj/project.pbxproj || {
+  echo "release-safety: the Watch target builds with another Info.plist than the one checked here" >&2
+  exit 1
+}
 privacy_files=(
   "Cadence/Cadence/PrivacyInfo.xcprivacy"
   "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy"
@@ -83,6 +89,7 @@ test "$(/usr/libexec/PlistBuddy -c 'Print :ITSAppUsesNonExemptEncryption' "$ios_
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthShareUsageDescription' "$watch_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSHealthUpdateUsageDescription' "$watch_info")" != ""
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSBluetoothAlwaysUsageDescription' "$watch_info")" != ""
+test "$(/usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$watch_info")" != ""
 
 if /usr/libexec/PlistBuddy -c 'Print :NSMotionUsageDescription' "$ios_info" >/dev/null 2>&1; then
   echo "release-safety: unused Motion permission remains declared" >&2

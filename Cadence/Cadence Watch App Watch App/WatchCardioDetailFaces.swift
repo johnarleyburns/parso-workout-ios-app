@@ -253,17 +253,6 @@ struct WatchCardioHeartFace: View {
         return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchSettings.userAge))
     }
 
-    private var samples: [HRSamplePoint] {
-        #if DEBUG
-        if WatchScreenshotSupport.isCatalogAutoLaunch || WatchScreenshotSupport.isScreenshotLaunch {
-            let live = watchManager.currentHRSamplesForSummary
-            if !live.isEmpty { return live }
-            return WatchScreenshotData.hrSamples(duration: 754, base: 132)
-        }
-        #endif
-        return watchManager.currentHRSamplesForSummary
-    }
-
     var body: some View {
         VStack(spacing: 4) {
             WatchMetricText(text: bpmText, baseSize: 42)
@@ -275,10 +264,7 @@ struct WatchCardioHeartFace: View {
                 .foregroundStyle(WatchTone.primary)
                 .accessibilityIdentifier("watch.cardio.heart.zone")
             if !isLuminanceReduced {
-                WatchLiveHeartChart(
-                    samples: samples,
-                    profile: watchSettings.resolvedCardioIntensityProfile,
-                    height: 74)
+                WatchLiveHeartTrace(height: 74)
                     .padding(.horizontal, 2)
                 Text(watchManager.hrSource == .bluetooth ? "Chest strap" : "Wrist sensor")
                     .watchBodySemibold()

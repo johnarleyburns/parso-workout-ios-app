@@ -55,6 +55,11 @@ extension WatchWorkoutManager {
             case .none: break
             }
         }
+        if state == .running || state == .paused,
+           let wish = pauseIntent.confirmed(paused: state == .paused), cardioOwnsSession {
+            // Pressed again before Health had caught up with the first press.
+            if wish { session?.pause() } else { session?.resume() }
+        }
         reconcileWatchStrengthInactivity() // reconcile only; never counts as activity
         reconcileCardioInactivity()
         if state == .paused { route.pause(at: date) } else if state == .running { route.resume(at: date) }

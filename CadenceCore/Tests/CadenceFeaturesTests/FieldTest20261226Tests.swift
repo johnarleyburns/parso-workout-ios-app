@@ -256,7 +256,7 @@ import Testing
         #expect(try text("Cadence/Cadence/Features/Workout/WorkoutSummaryView+Strength.swift").contains("summary.metric.elevation"))
         #expect(try text(root + "WatchCardioMetricFaces.swift").contains("watch.cardio.elevation"))
         #expect(try text(root + "WatchCardioSummaryView.swift").contains("metrics.elevationText"))
-        #expect(try text(root + "WatchCardioSessionView.swift").contains("route.track.elevation"))
+        #expect(try text(root + "WatchCardioSessionView.swift").contains("route.elevation()"))
     }
 
     // MARK: Laps and the map
@@ -277,6 +277,51 @@ import Testing
         #expect(live.contains(".onChange(of: scenePhase) { _, _ in showFirstFace() }"))
         #expect(try text("Cadence/Cadence Watch App Watch App/WatchCardioSessionView.swift")
             .contains("isShowing: page == .metrics"))
+    }
+
+    // MARK: Pause after an hour
+
+    @Test func pauseAnswersBeforeHealthConfirms() {
+        var intent = WatchPauseIntent()
+        #expect(!intent.isPaused(sessionIsPaused: false))
+        intent.request(pause: true)
+        #expect(intent.isPaused(sessionIsPaused: false))
+        var open = intent.confirmed(paused: true)
+        #expect(open == nil && intent.wantsPause == nil)
+        // Resumed before Health had even paused: the resume is still carried out.
+        intent.request(pause: true)
+        intent.request(pause: false)
+        open = intent.confirmed(paused: true)
+        #expect(open == false)
+        #expect(!intent.isPaused(sessionIsPaused: true))
+        open = intent.confirmed(paused: false)
+        #expect(open == nil && intent.wantsPause == nil)
+    }
+
+    @Test func theInactivityRecordIsReadFromDiskOnce() {
+        let defaults = InMemoryDefaultsStore()
+        let store = UserDefaultsWatchCardioInactivityStore(defaults: defaults)
+        let tracker = WatchCardioInactivityTracker(store: store)
+        tracker.begin(type: .walk, profile: .outdoor, ownsSession: true, now: Date(timeIntervalSince1970: 1_000))
+        // Still written every time, so a restarted app finds it.
+        #expect(UserDefaultsWatchCardioInactivityStore(defaults: defaults).load() == store.load())
+        defaults.removeObject(forKey: "watch.cardioInactivity.record")
+        #expect(store.load() != nil)
+        tracker.clear()
+        #expect(store.load() == nil)
+    }
+
+    @Test func longWatchWorkoutsStayLight() throws {
+        let root = "Cadence/Cadence Watch App Watch App/"
+        for file in ["WatchStrengthPages", "WatchCardioDetailFaces"] {
+            let view = try text(root + file + ".swift")
+            #expect(view.contains("WatchLiveHeartTrace("), "\(file)")
+            #expect(!view.contains("currentHRSamplesForSummary"), "\(file)")
+        }
+        #expect(try text(root + "WatchCardioSessionView.swift").contains("WatchHeartPage(isShowing: page == .heart)"))
+        for page in ["WatchCardioSessionView", "WatchIntervalView"] {
+            #expect(try text(root + page + ".swift").contains("prepare([.paused, .resumed]"), "\(page)")
+        }
     }
 
     @Test func everyLiveOutdoorMapMovesAndZooms() throws {

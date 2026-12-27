@@ -114,11 +114,21 @@ public final class InMemoryWatchCardioInactivityStore: WatchCardioInactivityStor
 public final class UserDefaultsWatchCardioInactivityStore: WatchCardioInactivityStoring, @unchecked Sendable {
     private let defaults: DefaultsStoring
     private let recordKey = "watch.cardioInactivity.record", noticeKey = "watch.cardioInactivity.notice"
+    private let lock = NSLock()
+    /// The live screen asks for the record several times a second.
+    private var known: WatchCardioInactivityRecord??
     public init(defaults: DefaultsStoring = UserDefaults.standard) { self.defaults = defaults }
     public func load() -> WatchCardioInactivityRecord? {
-        defaults.data(forKey: recordKey).flatMap { try? JSONDecoder().decode(WatchCardioInactivityRecord.self, from: $0) }
+        lock.withLock {
+            if let known { return known }
+            let stored = defaults.data(forKey: recordKey)
+                .flatMap { try? JSONDecoder().decode(WatchCardioInactivityRecord.self, from: $0) }
+            known = .some(stored)
+            return stored
+        }
     }
     public func save(_ r: WatchCardioInactivityRecord?) {
+        lock.withLock { known = .some(r) }
         if let r, let d = try? JSONEncoder().encode(r) { defaults.set(d, forKey: recordKey) }
         else { defaults.removeObject(forKey: recordKey) }
     }

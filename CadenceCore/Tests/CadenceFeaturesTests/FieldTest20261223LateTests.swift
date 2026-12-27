@@ -101,7 +101,7 @@ struct FieldTest20261223LateTests {
     @Test func watchSpeechIsRenderedAndNeverSpokenByTheSystem() throws {
         let driver = try watch("WatchCueAVDrivers.swift")
         #expect(driver.contains("synthesizer.write(utterance, toBufferCallback:"))
-        #expect(driver.contains("AVAudioPlayer(contentsOf: job.writer.url)"))
+        #expect(driver.contains("AVAudioPlayer(contentsOf: url)"))
         for name in ["WatchCueAVDrivers.swift", "WatchCueAudioHub.swift", "WatchWorkoutVoiceCoach.swift",
                      "WatchTripleCue.swift", "WatchIntervalHaptics.swift"] {
             let file = try watch(name)

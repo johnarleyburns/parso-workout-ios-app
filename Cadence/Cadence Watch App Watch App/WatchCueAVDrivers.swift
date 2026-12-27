@@ -18,15 +18,36 @@ final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving {
     /// Everything one cue owns. Each cue has its own synthesizer, so cancelling
     /// one can never drop the next.
     private struct Job {
-        let synthesizer: AVSpeechSynthesizer
-        let writer: WatchSpeechClipWriter
+        var synthesizer: AVSpeechSynthesizer?
+        var writer: WatchSpeechClipWriter?
         var player: AVAudioPlayer?
         var proxy: WatchClipPlayerProxy?
     }
 
     private var jobs: [UUID: Job] = [:]
+    /// Clips rendered ahead, by their text, kept for the whole run of the app.
+    private var ready: [String: URL] = [:]
+    private var preparing: [String: Job] = [:]
+
+    func prepare(text: String) {
+        guard ready[text] == nil, preparing[text] == nil else { return }
+        preparing[text] = render(text, name: UUID()) { [weak self] succeeded in
+            guard let self, let job = self.preparing.removeValue(forKey: text) else { return }
+            job.synthesizer?.delegate = nil
+            if succeeded { self.ready[text] = job.writer?.url } else { job.writer?.discard() }
+        }
+    }
 
     func enqueue(id: UUID, text: String) {
+        if let url = ready[text], FileManager.default.fileExists(atPath: url.path) {
+            jobs[id] = Job()
+            play(id, url: url)
+            return
+        }
+        jobs[id] = render(text, name: id) { [weak self] succeeded in self?.rendered(id, succeeded: succeeded) }
+    }
+
+    private func render(_ text: String, name: UUID, done: @escaping @MainActor @Sendable (Bool) -> Void) -> Job {
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = 0.48
         utterance.volume = 1
@@ -35,16 +56,16 @@ final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving {
             utterance.voice = voice
         }
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("watch-cue-\(id.uuidString)")
+            .appendingPathComponent("watch-cue-\(name.uuidString)")
             .appendingPathExtension("caf")
-        let writer = WatchSpeechClipWriter(url: url) { [weak self] succeeded in
-            Task { @MainActor [weak self] in self?.rendered(id, succeeded: succeeded) }
+        let writer = WatchSpeechClipWriter(url: url) { succeeded in
+            Task { @MainActor in done(succeeded) }
         }
         let synthesizer = AVSpeechSynthesizer()
         synthesizer.usesApplicationAudioSession = true
         synthesizer.delegate = writer
-        jobs[id] = Job(synthesizer: synthesizer, writer: writer)
         synthesizer.write(utterance, toBufferCallback: Self.bufferHandler(writer))
+        return Job(synthesizer: synthesizer, writer: writer)
     }
 
     func cancel(id: UUID) {
@@ -65,8 +86,16 @@ final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving {
     }
 
     private func rendered(_ id: UUID, succeeded: Bool) {
-        guard var job = jobs[id] else { return }
-        guard succeeded, let player = try? AVAudioPlayer(contentsOf: job.writer.url) else {
+        guard let job = jobs[id] else { return }
+        guard succeeded, let url = job.writer?.url else {
+            fail(id)
+            return
+        }
+        play(id, url: url)
+    }
+
+    private func play(_ id: UUID, url: URL) {
+        guard var job = jobs[id], let player = try? AVAudioPlayer(contentsOf: url) else {
             fail(id)
             return
         }
@@ -102,11 +131,11 @@ final class WatchAVSpeechDriver: NSObject, WatchCueSpeechDriving {
     }
 
     private func tearDown(_ job: Job) {
-        job.synthesizer.delegate = nil
-        job.synthesizer.stopSpeaking(at: .immediate)
+        job.synthesizer?.delegate = nil
+        job.synthesizer?.stopSpeaking(at: .immediate)
         job.player?.delegate = nil
         job.player?.stop()
-        job.writer.discard()
+        job.writer?.discard()
     }
 }
 

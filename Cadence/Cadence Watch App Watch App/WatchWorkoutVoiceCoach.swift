@@ -19,6 +19,12 @@ final class WatchWorkoutVoiceCoach {
         controller.speak(cue, owner: owner, enabled: enabled)
     }
 
+    /// Renders these words ahead, so a press is answered at once.
+    func prepare(_ cues: [WatchVoiceCue], enabled: Bool) {
+        guard enabled else { return }
+        for cue in cues { WatchCueAudioHub.shared.speechDriver.prepare(text: cue.speechText) }
+    }
+
     func stop(owner: UUID = WatchWorkoutVoiceCoach.sharedOwner) {
         controller.stop(owner: owner)
     }

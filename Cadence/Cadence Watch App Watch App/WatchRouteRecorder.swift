@@ -26,6 +26,7 @@ final class WatchRouteRecorder: NSObject {
     @ObservationIgnored private var splitCues: SplitCueTracker?
     @ObservationIgnored private var goalCues: GoalCueTracker?
     @ObservationIgnored private var goalIsTime = false
+    @ObservationIgnored private var lastElevation: (change: ElevationChange, at: Date)?
     @ObservationIgnored private var lastJournal = Date.distantPast
     @ObservationIgnored private lazy var manager: CLLocationManager = {
         let m = CLLocationManager()
@@ -45,6 +46,14 @@ final class WatchRouteRecorder: NSObject {
         (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?.contains("location") == true
 
     var distanceMeters: Double { track.distanceMeters }
+
+    /// Climb and descent so far. It is worked out from the whole route, so on a
+    /// long one only every ten seconds.
+    func elevation(at now: Date = Date()) -> ElevationChange? {
+        if let lastElevation, now.timeIntervalSince(lastElevation.at) < 10 { return lastElevation.change }
+        lastElevation = track.elevation.map { ($0, now) }
+        return lastElevation?.change
+    }
 
     // MARK: Session
 
@@ -73,6 +82,7 @@ final class WatchRouteRecorder: NSObject {
         laps = []
         locations = []
         latestSplit = nil
+        lastElevation = nil
         lastJournal = .distantPast
         goalCues = nil
         splitCues = [.run, .walk, .cycle].contains(type) ? SplitCueTracker(unit: DistanceFormat.storedUnit()) : nil

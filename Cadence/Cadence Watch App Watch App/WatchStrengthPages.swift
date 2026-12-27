@@ -199,6 +199,8 @@ enum WatchControlsLayout {
 
 /// Watch v4 screens 038 / 087 / 052 / 053 — live heart page.
 struct WatchHeartPage: View {
+    /// The graph rests while another page is showing.
+    var isShowing = true
     @Environment(WatchWorkoutManager.self) private var watchManager
     @Environment(AppSettings.self) private var watchSettings
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -208,17 +210,6 @@ struct WatchHeartPage: View {
     private var heartZone: Int? {
         guard let bpm = watchManager.currentBPM, bpm > 0 else { return nil }
         return CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: watchSettings.userAge))
-    }
-
-    private var samples: [HRSamplePoint] {
-        #if DEBUG
-        if WatchScreenshotSupport.isCatalogAutoLaunch || WatchScreenshotSupport.isScreenshotLaunch {
-            let live = watchManager.currentHRSamplesForSummary
-            if !live.isEmpty { return live }
-            return WatchScreenshotData.hrSamples(duration: 754, base: 132)
-        }
-        #endif
-        return watchManager.currentHRSamplesForSummary
     }
 
     var body: some View {
@@ -234,9 +225,7 @@ struct WatchHeartPage: View {
                     .foregroundStyle(WatchTone.primary)
                     .accessibilityIdentifier("watchHeart.zone")
                 if !isLuminanceReduced {
-                    WatchLiveHeartChart(samples: samples,
-                                        profile: watchSettings.resolvedCardioIntensityProfile,
-                                        height: 72)
+                    WatchLiveHeartTrace(isShowing: isShowing, height: 72)
                         .padding(.horizontal, 2)
                     Text(watchManager.hrSource == .bluetooth ? "Chest strap" : "Wrist sensor")
                         .watchBodySemibold()

@@ -178,6 +178,8 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
     public let primaryMuscle: MuscleGroup?
     public let equipment: Equipment?
     public let evidence: [String]
+    /// Cardio or yoga minutes still open this week.
+    public let minutesToGoal: Int?
 
     public init(id: String, choice: HomeRecommendationChoice, title: String,
                 reason: String, contextNote: String? = nil, symbol: String,
@@ -192,7 +194,7 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
                 targetMuscleGroups: [MuscleGroup] = [],
                 primaryMuscle: MuscleGroup? = nil,
                 equipment: Equipment? = nil,
-                evidence: [String] = []) {
+                evidence: [String] = [], minutesToGoal: Int? = nil) {
         self.id = id
         self.choice = choice
         self.title = title
@@ -214,6 +216,7 @@ public struct HomeRecommendation: Equatable, Sendable, Identifiable {
         self.primaryMuscle = primaryMuscle
         self.equipment = equipment
         self.evidence = evidence
+        self.minutesToGoal = minutesToGoal
     }
 
     public var modality: HomeWorkoutModality {
@@ -844,7 +847,8 @@ public enum HomeRecommendationEngine {
             targetMuscleGroups: [],
             primaryMuscle: nil,
             equipment: nil,
-            evidence: evidenceLines(context: context, strengthGap: nil))
+            evidence: evidenceLines(context: context, strengthGap: nil),
+            minutesToGoal: max(1, Int(need.remaining.rounded())))
     }
 
     // MARK: Yoga
@@ -875,7 +879,8 @@ public enum HomeRecommendationEngine {
             targetMuscleGroups: [],
             primaryMuscle: nil,
             equipment: nil,
-            evidence: evidenceLines(context: context, strengthGap: nil))]
+            evidence: evidenceLines(context: context, strengthGap: nil),
+            minutesToGoal: max(1, Int(need.remaining.rounded())))]
     }
 
     // MARK: Achieved / browse

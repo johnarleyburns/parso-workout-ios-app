@@ -56,6 +56,8 @@ extension WatchCardioSetupView {
                 .buttonStyle(.watchTap)
                 .accessibilityIdentifier("watch.cardio.workoutViews")
 
+                if WatchStrapPolicy.offersStrap(for: kind) { WatchStrapRow() }
+
                 startButton(title: buttonTitle) { start(mode: mode) }
                     .accessibilityIdentifier("watch.cardio.start")
 

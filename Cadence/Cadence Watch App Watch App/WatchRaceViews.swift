@@ -86,6 +86,7 @@ struct WatchRaceSetupView: View {
                     Text("Another workout is already using the watch. Finish it first.")
                         .watchCaption().foregroundStyle(WatchTone.heart)
                 }
+                WatchStrapRow()
                 Button(kind.legs[0].raceVerb, action: start)
                     .buttonStyle(WatchPillStyle(kind: .primary))
                     .handGestureShortcut(.primaryAction)

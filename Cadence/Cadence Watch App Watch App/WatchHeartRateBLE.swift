@@ -50,7 +50,7 @@ final class WatchHeartRateBLE: NSObject {
 
 extension WatchHeartRateBLE: CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        guard central.state == .poweredOn else { return }
+        guard central.state == .poweredOn else { return onEvent(.disconnected) }
         onEvent(.scanning)
         central.scanForPeripherals(withServices: [heartRateService], options: nil)
     }
@@ -71,6 +71,8 @@ extension WatchHeartRateBLE: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         onEvent(.disconnected)
         heartRateChar = nil
+        // Out of range or a loose strap: take it back as soon as it returns.
+        if self.peripheral === peripheral { central.connect(peripheral, options: nil) }
     }
 }
 

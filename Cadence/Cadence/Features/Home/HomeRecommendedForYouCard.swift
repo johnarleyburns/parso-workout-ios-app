@@ -52,6 +52,16 @@ extension View {
         .frame(minHeight: CGFloat(LayoutMetrics.recommendedRowHeight), alignment: .topLeading)
     }
 
+    /// The same height, with the content held to it. The largest text sizes
+    /// grow the card instead.
+    @ViewBuilder func homeHeroFilledHeight(_ size: DynamicTypeSize) -> some View {
+        if size.isAccessibilitySize {
+            homeHeroReservedHeight()
+        } else {
+            Color.clear.homeHeroReservedHeight().overlay(alignment: .topLeading) { self }
+        }
+    }
+
     /// The same for the one-line Extra challenge row below it.
     func homeSecondaryReservedHeight() -> some View {
         ZStack(alignment: .leading) {
@@ -112,9 +122,11 @@ struct HomeRecommendedForYouCard: View {
                             Text(verbatim: time)
                                 .cadenceFont(.caption)
                                 .foregroundStyle(CadenceTheme.textSecondary)
+                                .homeTitleLines(1, dynamicTypeSize)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .accessibilityIdentifier("home.recommendedForYou.time")
                         }
+                        if !dynamicTypeSize.isAccessibilitySize { filler }
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,7 +142,7 @@ struct HomeRecommendedForYouCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            .homeHeroReservedHeight()
+            .homeHeroFilledHeight(dynamicTypeSize)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -152,6 +164,20 @@ struct HomeRecommendedForYouCard: View {
                 timeText: time,
                 onStart: onStart,
                 onShowAnother: onShowAnother)
+        }
+    }
+
+    /// The fullest text that fits whole in the room left, or none.
+    private var filler: some View {
+        ViewThatFits(in: .vertical) {
+            ForEach(HomeRecommendationCardText.fillers(for: recommendation), id: \.self) { text in
+                Text(verbatim: text)
+                    .cadenceFont(.caption)
+                    .foregroundStyle(CadenceTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("home.recommendedForYou.filler")
+            }
+            Color.clear.frame(height: 0)
         }
     }
 

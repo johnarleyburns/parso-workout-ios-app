@@ -105645,13 +105645,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld组的%@、%lld组%@"
+            "value" : "%1$@，%2$lld/%3$lld 组%4$@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld組的%@、%lld組%@"
+            "value" : "%1$@，%2$lld/%3$lld 組%4$@"
           }
         }
       }

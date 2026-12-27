@@ -97,9 +97,47 @@ def screenshot_tools(errors):
                 errors.append(f"screenshots: {name} cannot capture {code}")
 
 
+# "70% of" is text, not a placeholder, so a space after % never counts.
+PLACEHOLDER = re.compile(r"%(?:(\d+)\$)?[-+0#]*\d*(?:\.\d+)?(hh?|ll?|q|z)?([@diufegsc])")
+
+
+def placeholders(text):
+    """What each argument is read as, by its position."""
+    found, unnumbered = {}, 0
+    for number, length, kind in PLACEHOLDER.findall(text.replace("%%", "")):
+        if not number:
+            unnumbered += 1
+        found[int(number or unnumbered)] = "text" if kind in "@s" else "decimal" if kind in "feg" else f"number {length}"
+    return found
+
+
+def units(node):
+    """Every text of a translation, plural forms included."""
+    if isinstance(node, dict):
+        if "stringUnit" in node:
+            yield node["stringUnit"].get("value", "")
+        for key, child in node.items():
+            if key != "stringUnit":
+                yield from units(child)
+
+
+def app_placeholders(errors):
+    """A number read as text crashes the app, so a translation that moves its
+    placeholders has to number them (%2$@)."""
+    for path in sorted(ROOT.glob("Cadence*/**/*.xcstrings")):
+        if ".build" in path.parts:
+            continue
+        for key, entry in json.loads(path.read_text())["strings"].items():
+            wanted = placeholders(key)
+            for code, translation in entry.get("localizations", {}).items():
+                for text in units(translation):
+                    if any(wanted.get(at) != kind for at, kind in placeholders(text).items()):
+                        errors.append(f"app: {path.relative_to(ROOT)} {code} has other placeholders than {key!r}: {text!r}")
+
+
 def main():
     errors = []
-    for check in (xcode_project, yoga, store, website, screenshot_tools):
+    for check in (app_placeholders, xcode_project, yoga, store, website, screenshot_tools):
         check(errors)
     if errors:
         print("language coverage guardrail failed:")

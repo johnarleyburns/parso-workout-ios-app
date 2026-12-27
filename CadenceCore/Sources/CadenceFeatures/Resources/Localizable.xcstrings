@@ -27269,13 +27269,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已完成 %lld / %lld 组%@。%@ %lld 组 × %lld 次可达成目标。"
+            "value" : "已完成 %1$lld / %2$lld 组%3$@。%5$@ %4$lld 组 × %6$lld 次可达成目标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已完成 %lld / %lld 組%@。%@ %lld 組 × %lld 次可達成目標。"
+            "value" : "已完成 %1$lld / %2$lld 組%3$@。%5$@ %4$lld 組 × %6$lld 次可達成目標。"
           }
         }
       }

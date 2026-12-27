@@ -166,7 +166,7 @@ struct AppStoreSubmissionReadinessTests {
         for path in [
             "Cadence/Cadence/Info.plist",
             "Cadence/Cadence/PrivacyInfo.xcprivacy",
-            "Cadence/Cadence Watch App Watch App/Cadence-Watch-App-Watch-App-Info.plist",
+            "Cadence/Cadence-Watch-App-Watch-App-Info.plist",
             "Cadence/Cadence Watch App Watch App/PrivacyInfo.xcprivacy",
             "CadenceWidgets/Info.plist",
             "CadenceWidgets/PrivacyInfo.xcprivacy",
@@ -305,7 +305,7 @@ struct AppStoreSubmissionReadinessTests {
         #expect(metadata.contains("hotel rooms and apartment gyms"))
         let privacy = try source("docs/privacy.html")
         #expect(privacy.contains("equipment-availability choices"))
-        #expect(privacy.contains("November 30, 2026"))
+        #expect(privacy.contains("December 27, 2026"))
     }
 
     @Test func storeCopyNoLongerAdvertisesICloudOrMotion() throws {

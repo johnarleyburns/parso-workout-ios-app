@@ -91,7 +91,7 @@ struct IntervalView: View {
                 guard gettingReady == nil else { return }
                 if adoptParked() { gettingReady = false; return }
                 gettingReady = settings.preWorkoutCountdown > 0
-                if gettingReady == false { beginPreStart(from: 3) }
+                if gettingReady == false { beginPreStart(from: 3) } else if usesGPS { model.location.warmUp() }
             }
             .onDisappear { preStartTask?.cancel() }
         }

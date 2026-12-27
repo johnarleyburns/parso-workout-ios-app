@@ -64,6 +64,9 @@ final class LocationTracker: NSObject, LocationTracking, @unchecked Sendable {
         if PhoneScreenshotSupport.isScreenshotCapture { return }
         #endif
         manager?.requestWhenInUseAuthorization()
+        // iOS starts no GPS for an app in the background, so it has to be running
+        // already if someone leaves during Get Ready.
+        manager?.allowsBackgroundLocationUpdates = true
         manager?.startUpdatingLocation()
     }
 

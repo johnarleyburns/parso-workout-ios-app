@@ -160,6 +160,32 @@ import Testing
         #expect(try phone("Home/HomeView+Launch").contains("HeartRateSources.start(kind.cardioType"))
     }
 
+    @Test func theIntensityStandsInWhenNoHeartRateArrives() throws {
+        let section = try phone("Shared/HeartRateStartSection")
+        let note = try #require(section.range(of: "note(\"Used if heart rate is unavailable\")"))
+        let choice = try #require(section.range(of: "title: \"Moderate\""))
+        #expect(note.lowerBound < choice.lowerBound)
+        #expect(!section.contains("!isUsable { intensity }"))
+        // The choice goes along with a connected source too; measured readings win.
+        #expect(try phone("Shared/HeartRateSources").contains("return (true, intensity)"))
+        #expect(try phone("Cardio/RaceRecordView+Session").contains("estimatedIntensity, summary.movingHRSamples.isEmpty"))
+    }
+
+    /// iOS sends no ticks to an app in the background, so countdowns follow the clock.
+    @Test func leavingTheAppDoesNotPauseACountdown() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var ready = GetReadyCountdown(seconds: 10, now: start)
+        ready.tick(now: start.addingTimeInterval(2))
+        #expect(ready.remaining == 8)
+        ready.tick(now: start.addingTimeInterval(7))
+        #expect(ready.remaining == 3)
+        ready.tick(now: start.addingTimeInterval(60))
+        #expect(ready.isOver)
+        let view = try phone("Home/PreWorkoutCountdownView")
+        #expect(view.contains("background.begin()"))
+        #expect(try !phone("Yoga/YogaRoutinePlayerView").contains("if phase == .active"))
+    }
+
     /// Opening the Watch app begins a workout there, so a page that only opens must not do it.
     @Test func openingAPageNeverStartsTheWatch() throws {
         let section = try phone("Shared/HeartRateStartSection")

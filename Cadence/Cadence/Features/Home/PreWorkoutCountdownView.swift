@@ -5,7 +5,8 @@ import CadenceWorkoutFeatures
 /// A "get ready" countdown shown before a workout begins (default 10 s, settable
 /// down or to 0 to disable). The last three seconds tick, in step with the number
 /// on screen; the start alert belongs to the workout that follows. Skip starts at
-/// once, and +30 sec adds time as often as it is tapped.
+/// once, and +30 sec adds time as often as it is tapped. Leaving the app does not
+/// stop it: the workout still begins when it runs out.
 struct PreWorkoutCountdownView: View {
     let seconds: Int
     let soundsEnabled: Bool
@@ -13,6 +14,8 @@ struct PreWorkoutCountdownView: View {
 
     @State private var countdown: GetReadyCountdown
     @State private var scale = 1.0
+    @State private var background = BackgroundTime()
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -52,7 +55,7 @@ struct PreWorkoutCountdownView: View {
                 Spacer(minLength: 0)
                 HStack(spacing: CadenceTheme.bottomBarGap) {
                     Button {
-                        countdown.isPaused.toggle()
+                        countdown.togglePause()
                     } label: {
                         Label(paused ? "Resume" : "Pause",
                               systemImage: paused ? "play.fill" : "pause.fill")
@@ -61,9 +64,7 @@ struct PreWorkoutCountdownView: View {
                     .buttonStyle(CadenceSecondaryButtonStyle())
                     .accessibilityIdentifier("countdown.pause")
 
-                    Button {
-                        onStart()
-                    } label: {
+                    Button(action: start) {
                         Label("Skip", systemImage: "forward.fill")
                             .frame(maxWidth: .infinity)
                     }
@@ -76,15 +77,37 @@ struct PreWorkoutCountdownView: View {
         }
         // Part of the workout start sequence — no auto-lock (Phase 1c).
         .keepAwake()
-        .onAppear { if remaining <= 0 { onStart() } }
-        .onReceive(tick) { _ in
-            guard countdown.tick() else { return }
-            if !reduceMotion {
-                withAnimation(.easeOut(duration: 0.16)) { scale = 1.08 }
-                withAnimation(.easeOut(duration: 0.16).delay(0.16)) { scale = 1.0 }
-            }
-            if (1...3).contains(remaining) { WorkoutCues.countdownTick(enabled: soundsEnabled) }
-            if remaining <= 0 { onStart() }
+        .onAppear {
+            countdown = GetReadyCountdown(seconds: seconds)
+            if remaining <= 0 { start() }
         }
+        .onDisappear { background.end() }
+        .onReceive(tick) { _ in count() }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                background.end()
+                count()
+            case .background where !paused && !countdown.isOver:
+                background.begin()
+            default:
+                break
+            }
+        }
+    }
+
+    private func count() {
+        guard countdown.tick() else { return }
+        if !reduceMotion {
+            withAnimation(.easeOut(duration: 0.16)) { scale = 1.08 }
+            withAnimation(.easeOut(duration: 0.16).delay(0.16)) { scale = 1.0 }
+        }
+        if (1...3).contains(remaining) { WorkoutCues.countdownTick(enabled: soundsEnabled) }
+        if remaining <= 0 { start() }
+    }
+
+    private func start() {
+        onStart()
+        background.end()
     }
 }

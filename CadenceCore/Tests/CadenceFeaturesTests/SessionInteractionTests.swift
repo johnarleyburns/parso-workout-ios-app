@@ -102,7 +102,7 @@ struct SessionInteractionTests {
         #expect(model.logSet() != nil)
         #expect(model.stage == .rest)
         #expect(model.restTimer.isRunning)
-        model.restTimer.tick()
+        model.restTimer.tick(now: Date().addingTimeInterval(1))
         #expect(model.restTimer.remaining == 0)
         #expect(!model.restTimer.isRunning)
         #expect(model.stage == .rest)

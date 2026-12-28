@@ -135,9 +135,8 @@ public final class WorkoutLogImportSession {
         if let found = exercises[name] { return found }
         let template = WorkoutLogNames.template(for: name)
         let ours = template?.name ?? name
-        let isNew = template == nil && !(try WorkoutRepository.allExercises(context)).contains {
-            $0.name.compare(ours, options: .caseInsensitive) == .orderedSame
-        }
+        let here = try WorkoutRepository.allExercises(context)
+        let isNew = template == nil && !here.contains { $0.name.compare(ours, options: .caseInsensitive) == .orderedSame }
         let exercise = try WorkoutRepository.findOrCreateExercise(
             named: ours, equipment: template == nil ? WorkoutLogNames.equipment(in: name) : nil, in: context)
         if isNew {

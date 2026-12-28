@@ -85,7 +85,8 @@ struct WorkoutLogImportTests {
         #expect(try WorkoutLogImportSession.undo(result, in: context) == 3)
         #expect(try context.fetch(FetchDescriptor<WorkoutSession>()).map(\.title) == ["Mine"])
         #expect(try context.fetchCount(FetchDescriptor<CardioWorkout>()) == 0)
-        #expect(!(try context.fetch(FetchDescriptor<Exercise>())).contains { $0.name.hasPrefix("Zorblatt") })
+        let exercises = try context.fetch(FetchDescriptor<Exercise>())
+        #expect(!exercises.contains { $0.name.hasPrefix("Zorblatt") })
     }
 }
 #endif

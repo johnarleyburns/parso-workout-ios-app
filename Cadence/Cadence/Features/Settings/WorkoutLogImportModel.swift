@@ -59,8 +59,8 @@ final class WorkoutLogImportModel {
             }.value
             switch outcome {
             case .success(let file): self.file = file; phase = .ready
-            case .failure(WorkoutLogFile.Failure.noWorkouts): phase = .failed(.noWorkouts)
-            case .failure: phase = .failed(.unknownFile)
+            case .failure(let error):
+                phase = .failed(error as? WorkoutLogFile.Failure == .noWorkouts ? .noWorkouts : .unknownFile)
             }
         }
     }

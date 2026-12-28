@@ -15,18 +15,7 @@ struct HomeConditionsRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: CadenceTheme.rowTextGap))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap))
-        layout {
-            Text(verbatim: dateText)
-                .cadenceFont(.bodySemibold)
-                .foregroundStyle(CadenceTheme.textPrimary)
-                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
-                .accessibilityIdentifier("home.conditions.date")
-            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            weather
-        }
+        rows
         // Lines up with the text inside the cards below.
         .padding(.horizontal, CadenceTheme.cardInset)
         .frame(maxWidth: .infinity, minHeight: CadenceTheme.hitTarget, alignment: .leading)
@@ -34,17 +23,65 @@ struct HomeConditionsRow: View {
         .accessibilityIdentifier("home.conditions")
     }
 
+    /// The date and the weather always share one text size: both full size, then
+    /// both a step smaller, then full size with just the temperature. The icon and
+    /// the VoiceOver label still say the condition.
     @ViewBuilder
-    private var weather: some View {
+    private var rows: some View {
         switch content {
         case .weather(let display):
-            VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                weatherLine(display)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: display.accessibilityLabel))
-                    .accessibilityIdentifier("home.conditions.weather")
-                HomeWeatherCredit()
+            let full = HomeConditionsPresenter.weatherText(display)
+            if dynamicTypeSize.isAccessibilitySize {
+                row(.bodySemibold) { weather(full, display: display, role: .bodySemibold) }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    row(.bodySemibold) { weather(full, display: display, role: .bodySemibold) }
+                    row(.captionSemibold) { weather(full, display: display, role: .captionSemibold) }
+                    row(.bodySemibold) {
+                        weather(display.temperatureText ?? full, display: display, role: .bodySemibold)
+                    }
+                }
             }
+        default:
+            row(.bodySemibold) { status }
+        }
+    }
+
+    private func row<Trailing: View>(_ role: CadenceFontRole,
+                                     @ViewBuilder trailing: () -> Trailing) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: CadenceTheme.rowTextGap))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap))
+        return layout {
+            Text(verbatim: dateText)
+                .cadenceFont(role)
+                .foregroundStyle(CadenceTheme.textPrimary)
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+                .accessibilityIdentifier("home.conditions.date")
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            trailing()
+        }
+    }
+
+    private func weather(_ text: String, display: HomeCoachWeatherDisplay,
+                         role: CadenceFontRole) -> some View {
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        return VStack(alignment: isLarge ? .leading : .trailing, spacing: 0) {
+            weatherLabel(text, display: display)
+                .cadenceFont(role)
+                .lineLimit(isLarge ? nil : 1)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: display.accessibilityLabel))
+                .accessibilityIdentifier("home.conditions.weather")
+            HomeWeatherCredit()
+        }
+    }
+
+    @ViewBuilder
+    private var status: some View {
+        switch content {
+        case .weather:
+            EmptyView()
         case .enable:
             action("Weather off · Enable", identifier: "home.conditions.enable", perform: onEnable)
         case .openSettings:
@@ -57,25 +94,6 @@ struct HomeConditionsRow: View {
                 .accessibilityIdentifier("home.conditions.checking")
         case .retry:
             action("Weather unavailable · Retry", identifier: "home.conditions.retry", perform: onRetry)
-        }
-    }
-
-    /// Always one line beside the date: the full text, then the same text a
-    /// step smaller, then just the temperature. The icon and the VoiceOver
-    /// label still say the condition.
-    @ViewBuilder
-    private func weatherLine(_ display: HomeCoachWeatherDisplay) -> some View {
-        let full = HomeConditionsPresenter.weatherText(display)
-        if dynamicTypeSize.isAccessibilitySize {
-            weatherLabel(full, display: display).cadenceFont(.bodySemibold)
-                .fixedSize(horizontal: false, vertical: true)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                weatherLabel(full, display: display).cadenceFont(.bodySemibold).lineLimit(1)
-                weatherLabel(full, display: display).cadenceFont(.captionSemibold).lineLimit(1)
-                weatherLabel(display.temperatureText ?? full, display: display)
-                    .cadenceFont(.bodySemibold).lineLimit(1)
-            }
         }
     }
 

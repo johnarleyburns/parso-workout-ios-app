@@ -80,12 +80,16 @@ extension PhoneScreenshotCatalogContent {
             }
         case .homeConditionsRow:
             VStack {
-                HomeConditionsRow(
-                    dateText: "Sun, Dec 27",
-                    content: .weather(HomeCoachWeatherDisplay(
-                        conditionText: "Partly cloudy", temperatureText: "72°F", symbolName: "cloud.sun.fill",
-                        isUnsafe: false, hazardReason: nil)),
-                    onEnable: {}, onOpenSettings: {}, onRetry: {})
+                // One that fits at full size, one a step smaller, one temperature only.
+                ForEach(["Partly cloudy", "Mostly clear and breezy",
+                         "Scattered thunderstorms with strong gusts"], id: \.self) { condition in
+                    HomeConditionsRow(
+                        dateText: "Sun, Dec 27",
+                        content: .weather(HomeCoachWeatherDisplay(
+                            conditionText: condition, temperatureText: "72°F", symbolName: "cloud.sun.fill",
+                            isUnsafe: false, hazardReason: nil)),
+                        onEnable: {}, onOpenSettings: {}, onRetry: {})
+                }
                 Spacer()
             }
             .padding(CadenceTheme.pagePaddingCompact)

@@ -82,7 +82,7 @@ struct FieldTest20261224AfternoonTests {
     @Test func weatherStaysOnOneLine() throws {
         let row = try phone("Home/HomeView+WeatherDate.swift")
         #expect(row.contains("ViewThatFits(in: .horizontal)"))
-        #expect(row.contains(".lineLimit(1)"))
+        #expect(row.contains(".lineLimit(isLarge ? nil : 1)"))
     }
 
     @Test func routinesStartThroughTheSharedStart() throws {

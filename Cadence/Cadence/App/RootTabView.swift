@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import StoreKit
 import SwiftData
 import CadenceCore
 import CadenceFeatures
@@ -21,6 +22,7 @@ struct RootTabView: View {
     @Environment(ActiveWorkoutModel.self) private var active
     @Environment(ContributionCoordinator.self) private var contributions
     @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Tab = .home
@@ -44,6 +46,14 @@ struct RootTabView: View {
         }
         active.finishedSummary = nil
         selection = .home
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        if RatingPrompt.workoutFinished(version: version) {
+            Task {
+                // After the summary has slid away, on Home.
+                try? await Task.sleep(for: .seconds(1))
+                requestReview()
+            }
+        }
     }
 
     var body: some View {

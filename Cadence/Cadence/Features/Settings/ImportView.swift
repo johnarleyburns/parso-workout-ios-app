@@ -26,6 +26,8 @@ struct ImportView: View {
 
     var body: some View {
         Form {
+            WorkoutLogImportSection()
+
             Section {
                 TextEditor(text: $text)
                     .frame(minHeight: 160)

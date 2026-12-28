@@ -37,6 +37,7 @@ final class WatchWorkoutManager: NSObject {
     @ObservationIgnored var launchSyncStarted = false
     var bleState: BLEConnectionState? = nil
     var bleBattery: Int? = nil
+    @ObservationIgnored var strapPagesShown = 0
 
     private(set) var elapsed: TimeInterval = 0
     private(set) var avgHeartRate: Double?
@@ -345,7 +346,7 @@ final class WatchWorkoutManager: NSObject {
     /// A poll is a visible physiological reading, so it must be reflected in
     /// the saved aggregate and sample history as well as the live display.
     func applyPolledHeartRate(_ bpm: Double, sampleEnd: Date? = nil) {
-        guard isActive || isMonitoring, hrSource == .appleWatch, bpm > 0 else { return }
+        guard isActive || isMonitoring, usesWristHeartRate, bpm > 0 else { return }
         currentBPM = bpm
         recordCardioHeartRate(bpm, sampleEnd: sampleEnd)
         accumulatedHR += bpm
@@ -373,14 +374,14 @@ final class WatchWorkoutManager: NSObject {
         guard isActive || isMonitoring else { return }
         reconcileCardioInactivityIfDue()
         if let id = sample.builderID, builder.map(ObjectIdentifier.init) != id { return }
-        if let bpm = sample.bpm {
+        if let bpm = sample.bpm, usesWristHeartRate {
             currentBPM = bpm
             accumulatedHR += bpm
             hrCount += 1
             recordHeartRateSample(bpm, sampleEnd: sample.bpmSampleEnd)
             recordCardioHeartRate(bpm, sampleEnd: sample.bpmSampleEnd)
             if maxHeartRate == nil || bpm > (maxHeartRate ?? 0) { maxHeartRate = bpm }
-            if hrSource == .appleWatch { relayReading(bpm, endingAt: sample.bpmSampleEnd) }
+            relayReading(bpm, endingAt: sample.bpmSampleEnd)
         }
         if let meters = isSwimSession ? sample.swimmingDistanceMeters : sample.distanceMeters, meters.isFinite, meters >= 0 {
             if isSwimSession {

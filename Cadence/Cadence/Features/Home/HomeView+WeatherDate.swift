@@ -17,7 +17,7 @@ struct HomeConditionsRow: View {
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: CadenceTheme.rowTextGap))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: CadenceTheme.rowGap))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: CadenceTheme.rowGap))
         layout {
             Text(verbatim: dateText)
                 .cadenceFont(.bodySemibold)

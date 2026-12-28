@@ -98,6 +98,8 @@ struct WatchBoxingSetupScreen: View {
                     selection: $restSeconds,
                     identifier: "boxing.rest")
 
+                WatchStrapRow()
+
                 Button {
                     WatchHaptics.tap()
                     let model = IntervalSetupModel(kind: "boxing")

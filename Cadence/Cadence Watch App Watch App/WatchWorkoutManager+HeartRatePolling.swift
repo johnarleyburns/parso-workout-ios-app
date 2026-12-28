@@ -228,7 +228,7 @@ extension WatchWorkoutManager {
     /// Updates the displayed value from the builder without relaying it; the
     /// caller sends.
     private func refreshHeartRateFromBuilder() {
-        guard hrSource == .appleWatch, let reading = latestBuilderHeartRate() else { return }
+        guard usesWristHeartRate, let reading = latestBuilderHeartRate() else { return }
         // Runs with the screen off too, so sparse builder callbacks never lose a sample.
         recordHeartRateSample(reading.bpm, sampleEnd: reading.sampleEnd)
         guard relaySchedule.observeReading(endingAt: reading.sampleEnd, uptime: uptimeNow) else { return }

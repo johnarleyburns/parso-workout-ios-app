@@ -129,7 +129,8 @@ enum WatchScreenshotSupport {
                 session.isLogged = true
             }
             try add("Upper Strength", daysAgo: 3, duration: 45 * 60, rows: [
-                ("Bench Press", 83.91, 3, 8), ("Barbell Row", 60, 3, 8), ("Barbell Curl", 20, 3, 8),
+                // Plates without the bar: 185 lb in the US, 80 kg elsewhere.
+                ("Bench Press", Locale.current.measurementSystem == .us ? 63.503 : 80 - Exercise.defaultBarWeightKg, 3, 8), ("Barbell Row", 60, 3, 8), ("Barbell Curl", 20, 3, 8),
             ])
             try add("Lower Strength", daysAgo: 5, duration: 50 * 60, rows: [
                 ("Back Squat", 80, 4, 8), ("Romanian Deadlift", 60, 4, 8), ("Leg Press", 100, 4, 10),

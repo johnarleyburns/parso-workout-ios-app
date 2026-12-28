@@ -591,11 +591,16 @@ final class PhoneScreenshotFixtures {
         }
     }
 
+    /// The App Store pictures show yoga in their own language.
+    private static var yogaLocale: String {
+        PhoneStorePicture.requested == nil ? "en" : Locale.current.identifier
+    }
+
     private func loadYogaIfNeeded(in context: ModelContext) async {
         if yogaCatalog == nil {
             if let catalog = try? await YogaCatalogCache.shared.catalog() {
                 yogaCatalog = catalog
-                yogaPlan = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: "en").first
+                yogaPlan = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: Self.yogaLocale).first
                 if let plan = yogaPlan, let step = plan.steps.first {
                     yogaPose = step.pose
                 } else {

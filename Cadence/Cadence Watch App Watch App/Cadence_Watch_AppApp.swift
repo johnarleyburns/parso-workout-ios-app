@@ -20,6 +20,12 @@ struct CadenceWatchApp: App {
         if s.unit == .kilograms {
             s.unit = WeightIncrement.unitDefault()
         }
+        #if DEBUG
+        // Miles in the US and UK pictures; a real Watch gets the unit from the iPhone.
+        if WatchScreenshotSupport.isScreenshotLaunch, DistanceFormat.seedUnitIfNeeded() {
+            s.distanceUnit = DistanceFormat.storedUnit()
+        }
+        #endif
         return s
     }()
 

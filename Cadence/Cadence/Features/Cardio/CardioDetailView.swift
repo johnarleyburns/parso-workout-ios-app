@@ -39,7 +39,7 @@ struct CardioDetailView: View {
         }
         // The app or file an imported activity came from.
         if let source = workout.activityDetail.importSource { return source }
-        return workout.sourceValue.rawValue.capitalized
+        return workout.sourceValue.displayName
     }
 
     private var summarySourceDetail: String? {

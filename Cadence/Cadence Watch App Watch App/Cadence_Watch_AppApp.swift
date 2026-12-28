@@ -16,17 +16,9 @@ struct CadenceWatchApp: App {
     @WKApplicationDelegateAdaptor(CadenceWatchAppDelegate.self) private var appDelegate
     private var watchManager: WatchWorkoutManager { appDelegate.watchManager }
     @State private var watchAppSettings: AppSettings = {
-        let s = AppSettings()
-        if s.unit == .kilograms {
-            s.unit = WeightIncrement.unitDefault()
-        }
-        #if DEBUG
-        // Miles in the US and UK pictures; a real Watch gets the unit from the iPhone.
-        if WatchScreenshotSupport.isScreenshotLaunch, DistanceFormat.seedUnitIfNeeded() {
-            s.distanceUnit = DistanceFormat.storedUnit()
-        }
-        #endif
-        return s
+        // The region's units until the iPhone sends the ones chosen there.
+        RegionalUnits.seedIfNeeded()
+        return AppSettings()
     }()
 
     var body: some Scene {

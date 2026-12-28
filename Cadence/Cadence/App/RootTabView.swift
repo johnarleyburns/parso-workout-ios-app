@@ -477,6 +477,7 @@ private struct WatchSettingsContextSync: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: settings.unit) { _, _ in model.pushSettingsContext() }
+            .onChange(of: settings.distanceUnit) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.intervalColorBlind) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.restSeconds) { _, _ in model.pushSettingsContext() }
             .onChange(of: settings.warmupMinutes) { _, _ in model.pushSettingsContext() }

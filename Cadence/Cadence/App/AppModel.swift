@@ -564,18 +564,7 @@ final class AppModel: NSObject, @unchecked Sendable {
             return
         }
         let now = Date()
-        let basePreferences = WatchSync.Preferences(
-            unit: settings.unit,
-            intervalColorBlind: settings.intervalColorBlind,
-            restSeconds: settings.restSeconds,
-            warmupMinutes: settings.warmupMinutes,
-            cooldownMinutes: settings.cooldownMinutes,
-            workoutSounds: settings.workoutSounds,
-            spokenCues: settings.spokenCues,
-            showStrengthEffort: settings.showStrengthEffort,
-            recentPartnerNames: [],
-            intervalProtocolID: settings.lastIntervalProtocolID
-        )
+        let basePreferences = settings.watchPreferences
         let container = _modelContainer
         let activeSessionID = _active?.strengthSession?.id
         let previousCardioIDs = Set(cachedCardioHistory?.liveItems.map(\.id) ?? [])

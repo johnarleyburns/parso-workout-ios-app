@@ -26,6 +26,10 @@ on:
         description: Also capture every screen, for a design check (slow, never published)
         type: boolean
         default: false
+      store_pictures:
+        description: Capture only the App Store listing screens (use appearance light)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +37,7 @@ permissions:
 env:
   CADENCE_SCREENSHOT_ONLY: ${{ inputs.only }}
   CADENCE_SCREENSHOT_EVERY_SCREEN: ${{ inputs.every_screen && '1' || '0' }}
+  CADENCE_STORE_PICTURES: ${{ inputs.store_pictures && '1' || '0' }}
 
 jobs:
   screenshots:

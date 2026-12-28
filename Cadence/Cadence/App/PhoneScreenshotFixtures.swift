@@ -209,6 +209,12 @@ final class PhoneScreenshotFixtures {
         _ = (model, contributions)
     }
 
+    /// The shared fixtures an App Store picture needs.
+    func prepareStorePicture(_ picture: PhoneStorePicture, context: ModelContext) async {
+        populateDynamicFixtures(in: context)
+        if picture == .yoga { await loadYogaIfNeeded(in: context) }
+    }
+
     func extraSettleMilliseconds(for screen: PhoneScreenshotScreen) -> Int {
         switch screen {
         case .adaptiveSessionRoot:
@@ -585,11 +591,16 @@ final class PhoneScreenshotFixtures {
         }
     }
 
+    /// The App Store pictures show yoga in their own language.
+    private static var yogaLocale: String {
+        PhoneStorePicture.requested == nil ? "en" : Locale.current.identifier
+    }
+
     private func loadYogaIfNeeded(in context: ModelContext) async {
         if yogaCatalog == nil {
             if let catalog = try? await YogaCatalogCache.shared.catalog() {
                 yogaCatalog = catalog
-                yogaPlan = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: "en").first
+                yogaPlan = YogaRoutinePlanBuilder.plans(catalog: catalog, locale: Self.yogaLocale).first
                 if let plan = yogaPlan, let step = plan.steps.first {
                     yogaPose = step.pose
                 } else {

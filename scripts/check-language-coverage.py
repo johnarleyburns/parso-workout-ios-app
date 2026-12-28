@@ -37,6 +37,17 @@ def yoga(errors):
                     errors.append(f"app: yoga pose {pose} has no {field} in {code}")
 
 
+def pictures(errors):
+    captions = json.loads((ROOT / "marketing/pictures/captions.json").read_text())
+    for code in APP:
+        for key, english in captions["en"].items():
+            text = captions.get(code, {}).get(key, "")
+            if not text.strip():
+                errors.append(f"App Store: picture {key} has no caption in {code}")
+            elif code in TRANSLATED and text == english:
+                errors.append(f"App Store: picture {key} is still English in {code}")
+
+
 def store(errors):
     english = json.loads((ROOT / "marketing/en-US.json").read_text())["description"]
     seen = {}
@@ -62,7 +73,7 @@ def store(errors):
         # The same sections and the same features in every language.
         if text.count("\n\n") != english.count("\n\n"):
             errors.append(f"App Store: {label} description has different sections from English")
-        listed_here, listed_english = ([part.count("\n- ") for part in t.split("\n\n")[1:3]] for t in (text, english))
+        listed_here, listed_english = ([part.count("\n- ") for part in t.split("\n\n")[1:5]] for t in (text, english))
         if listed_here != listed_english:
             errors.append(f"App Store: {label} lists {listed_here} features, English {listed_english}")
         site = f"/parso-workout-ios-app/{language['site']}/" if language["site"] else "/parso-workout-ios-app/"
@@ -137,7 +148,7 @@ def app_placeholders(errors):
 
 def main():
     errors = []
-    for check in (app_placeholders, xcode_project, yoga, store, website, screenshot_tools):
+    for check in (app_placeholders, xcode_project, yoga, store, pictures, website, screenshot_tools):
         check(errors)
     if errors:
         print("language coverage guardrail failed:")

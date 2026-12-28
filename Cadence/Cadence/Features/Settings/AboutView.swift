@@ -100,7 +100,7 @@ struct AboutView: View {
     private var principles: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Our Principles").cadenceFont(.bodySemibold)
-            Text("Cladiron is your private, science-based strength coach. It's built on a few commitments we don't compromise on:")
+            Text("Cladiron is your private, science-based workout coach. It's built on a few commitments we don't compromise on:")
                 .cadenceFont(.body).foregroundStyle(CadenceTheme.textSecondary)
             principle("lock.shield", String(localized: "Private by design"),
                       String(localized: "Everything runs on your device. There's no account, no server, and nothing about your training is ever sent to us."))

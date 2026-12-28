@@ -23,12 +23,18 @@ struct PhoneScreenshotCatalogHost: View {
     @State private var catalogScreen: PhoneScreenshotScreen? = PhoneScreenshotSupport.interfaceScreen
     @State private var readyScreen: PhoneScreenshotScreen?
     @State private var catalogStarted = false
+    @State private var storePictureReady = false
     @State private var fixtures = PhoneScreenshotFixtures()
 
     var body: some View {
         ZStack {
             Color(.systemBackground).ignoresSafeArea()
-            if let screen = catalogScreen, readyScreen == screen {
+            if let picture = PhoneStorePicture.requested {
+                if storePictureReady {
+                    PhoneStorePictureContent(picture: picture, fixtures: fixtures)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else if let screen = catalogScreen, readyScreen == screen {
                 PhoneScreenshotCatalogContent(screen: screen, fixtures: fixtures)
                     .id(screen)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -63,8 +69,15 @@ struct PhoneScreenshotCatalogHost: View {
     @MainActor
     private func runCatalogIfNeeded() async {
         ScreenshotSupport.seedIfRequested(container: context.container)
-        fixtures.seedCatalogFixturesIfRequested(in: context)
-        if PhoneScreenshotSupport.isCatalogAutoLaunch {
+        // Its titles are English; the store pictures are shown in every language.
+        if PhoneStorePicture.requested == nil {
+            fixtures.seedCatalogFixturesIfRequested(in: context)
+        }
+        if let picture = PhoneStorePicture.requested {
+            await PhoneStoreSamples.prepare(picture, context: context, settings: settings,
+                                            active: active, fixtures: fixtures)
+            storePictureReady = true
+        } else if PhoneScreenshotSupport.isCatalogAutoLaunch {
             for screen in PhoneScreenshotScreen.allCases {
                 guard !Task.isCancelled else { return }
                 let raw = screen.rawValue

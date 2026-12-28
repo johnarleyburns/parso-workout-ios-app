@@ -33,6 +33,19 @@ recaptured without touching the rest of the matrix. Watch `rest` starts a Quick
 Lift and logs its first set in Debug so the capture is the production rest
 screen, not a mock.
 
+## App Store pictures
+
+The listing shows eight captioned pictures per device and language. Run the
+workflow with `store_pictures` on and `appearance` light: it captures the real
+screens of `PhoneStorePictures.swift` with sample data. Then add the captions
+from `marketing/pictures/captions.json`:
+
+```sh
+python3 scripts/compose-store-pictures.py --input <downloaded artifacts>
+```
+
+The screens themselves are never retouched. The website keeps its uncaptioned set.
+
 ## Publish
 
 Download the artifacts and copy them into the repository with:

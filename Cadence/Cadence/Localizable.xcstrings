@@ -32095,54 +32095,54 @@
       },
       "comment" : "UI text shown in: Contribution Support (Cadence/Cadence/Features/Settings/ContributionSupportView.swift)"
     },
-    "Cladiron is your private, science-based strength coach. It's built on a few commitments we don't compromise on:" : {
+    "Cladiron is your private, science-based workout coach. It's built on a few commitments we don't compromise on:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron ist dein privater, wissenschaftsbasierter Kraft-Coach. Er beruht auf einigen Grundsätzen, bei denen wir keine Kompromisse machen:"
+            "value" : "Cladiron ist dein privater, wissenschaftsbasierter Trainingscoach. Er beruht auf einigen Grundsätzen, bei denen wir keine Kompromisse machen:"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron is your private, science-based strength coach. It's built on a few commitments we don't compromise on:"
+            "value" : "Cladiron is your private, science-based workout coach. It's built on a few commitments we don't compromise on:"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron es tu entrenador de fuerza privado y basado en la ciencia. Se apoya en unos compromisos que no negociamos:"
+            "value" : "Cladiron es tu coach de entrenamiento privado y basado en la ciencia. Se apoya en unos compromisos que no negociamos:"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron est votre coach de musculation privé et fondé sur la science. Il repose sur quelques engagements non négociables :"
+            "value" : "Cladiron est votre coach sportif privé et fondé sur la science. Il repose sur quelques engagements non négociables :"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron is je privé, wetenschappelijk onderbouwde krachtcoach. Het rust op een paar principes waar we niet aan tornen:"
+            "value" : "Cladiron is je privé, wetenschappelijk onderbouwde trainingscoach. Het rust op een paar principes waar we niet aan tornen:"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O Cladiron é seu coach de força privado e baseado em ciência. Ele se apoia em alguns compromissos dos quais não abrimos mão:"
+            "value" : "O Cladiron é seu coach de treino privado e baseado em ciência. Ele se apoia em alguns compromissos dos quais não abrimos mão:"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 是你的私人、基于科学的力量教练。它建立在几项我们绝不妥协的承诺之上："
+            "value" : "Cladiron 是一款私密、基于科学的健身教练。它建立在几项我们绝不妥协的承诺之上："
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cladiron 是你的私人、以科學為本的力量教練。它建立在幾項我們絕不妥協的承諾之上："
+            "value" : "Cladiron 是一款私密、以科學為本的健身教練。它建立在幾項我們絕不妥協的承諾之上："
           }
         }
       },

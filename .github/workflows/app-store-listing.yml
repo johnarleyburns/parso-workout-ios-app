@@ -164,7 +164,7 @@ jobs:
           out="$RUNNER_TEMP/cladiron-screenshots"
           mkdir -p "$out"
           for device in iphone ipad watch; do
-            for appearance in light dark; do
+            for appearance in light dark store; do
               src="$root/$device/$appearance"
               [ -d "$src" ] || continue
               for file in "$src"/*.png; do

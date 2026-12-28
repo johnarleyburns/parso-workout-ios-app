@@ -10,7 +10,7 @@ privacy, and data ownership.
 
 Core promise:
 
-> An open-source, privacy-first strength coach that explains every workout with cited
+> An open-source, privacy-first workout coach that explains every workout with cited
 > sport science.
 
 Differentiators:
@@ -58,19 +58,19 @@ Avoid:
 App name:
 
 ```text
-Cladiron
+Cladiron: Workout Coach
 ```
 
 Subtitle:
 
 ```text
-Private Strength Coach
+Science-Based Gym, Run & Yoga
 ```
 
 Promotional text (≤170 chars, editable without re-review):
 
 ```text
-Cladiron reads your lifts, builds cited plans, and shows what it notices — free. Optional support helps fund continued development.
+Know what to train today, and see the study behind it. Strength, running, triathlon and yoga in one app: no subscription, no account, no ads.
 ```
 
 Keywords (≤100 chars, comma-separated, NO spaces; do not repeat "strength"/"coach"
@@ -150,10 +150,13 @@ Copyright:
 ## App Description
 
 ```text
-Cladiron is a private, science-based strength coach for iPhone. Log your lifts, track your progress, and understand your training — with every coaching call backed by published sport science.
+Know what to train today, and why. Cladiron is a workout coach for strength, running, cycling, swimming and yoga, on iPhone and Apple Watch. Every recommendation shows the published research behind it.
+
+THE COACH
+Cladiron reads your logs and turns them into a plan. It builds and reviews your program, prescribes exact sets and reps, autoregulates from logged performance and recovery, plans deloads, and cites the research behind every call.
 
 FREE, FOREVER
-The full tracker is free with no ads, no account, and no tracking:
+The full tracker is free with no ads, no account, and no tracking. Unlike subscription trackers, the complete tracker is open source and keeps your data on your device:
 - Fast per-set logging: weight, reps, RPE, notes, and last-time recall
 - PR detection and per-exercise trends
 - Estimated 1RM, weekly volume vs. evidence-based landmarks, consistency
@@ -168,20 +171,18 @@ The full tracker is free with no ads, no account, and no tracking:
 RUN, RIDE, SWIM
 - Pick a goal before you start (5K, 10K, half and more), then see your route, the distance left and about how long it takes. Halfway and the finish are spoken
 - GPS runs, rides and open-water swims from iPhone or Apple Watch: splits, laps, moving time, climb and pace charts
-- Triathlon mode on Apple Watch with timed transitions
+- Triathlon mode on iPhone and Apple Watch with timed transitions
 - Weekly distance goals, best 1K to half marathon, shoe and bike mileage
 - Race plans from 5K to marathon and triathlon, with cited research, added to your calendar only after you review them
 - Garmin users: workouts arrive through Apple Health; open FIT files for the map, or import your full Garmin history. Strava archives import too
 
-THE COACH
-Cladiron turns those observations into action. It builds and reviews your
-program, prescribes exact sets and reps, autoregulates from logged performance
-and recovery, plans deloads, and cites the research behind every call.
+YOGA
+- Guided routines with a picture and a timer for every pose
+- Build your own routines from the pose library
 
 PRIVACY BY DESIGN
 - No account, no ads, no telemetry, no developer-operated server; all training data stays on your device
-- Health, Bluetooth, and Location data stay on your device; local weather checks use Apple WeatherKit
-- Open-source and privacy-first, with no developer-operated server or tracking
+- Health, Bluetooth, and Location data stay on your device
 
 APPLE WATCH INCLUDED
 Train phone-free from your wrist: strength with partner rotation, HIIT and boxing rounds, and cardio (run, walk, cycle, swim with lap counting, rowing). Live heart rate streams from the wrist, workouts count toward your Activity rings, and completed sessions are relayed back to your iPhone automatically.
@@ -191,8 +192,8 @@ Cladiron's fitness tests and training recommendations are general educational co
 —
 Optional contribution:
 - Contribute to development — $29.99, one-time consumable
-The contribution is processed by Apple, unlocks nothing, and only adds a
-Supporter badge to Home after a successful purchase.
+The contribution is processed by Apple, unlocks nothing, and only adds a Supporter badge to Home after a successful purchase.
+Screenshots: https://johnarleyburns.github.io/parso-workout-ios-app/#screens · Website: https://johnarleyburns.github.io/parso-workout-ios-app/ · Source: https://github.com/johnarleyburns/parso-workout-ios-app
 Privacy Policy: https://johnarleyburns.github.io/parso-workout-ios-app/privacy.html
 Terms of Service: https://johnarleyburns.github.io/parso-workout-ios-app/terms.html
 ```

@@ -32,33 +32,32 @@ API_ROOT = "https://api.appstoreconnect.apple.com"
 BUNDLE_ID = ENV.fetch("APP_BUNDLE_ID", "guru.parso.ios-workout-app")
 
 SCREENSHOT_FILES = {
+  # Captioned by scripts/compose-store-pictures.py; the first three show in search.
   "APP_IPHONE_67" => %w[
-    iphone-dark-01-home.png
-    iphone-dark-04-strength.png
-    iphone-dark-02-progress.png
-    iphone-dark-05-programs.png
-    iphone-dark-07-settings.png
-    iphone-light-01-home.png
-    iphone-light-04-strength.png
-    iphone-light-02-progress.png
-    iphone-light-05-programs.png
-    iphone-light-07-settings.png
+    iphone-store-01-home.png
+    iphone-store-02-workout.png
+    iphone-store-03-science.png
+    iphone-store-04-run.png
+    iphone-store-05-muscles.png
+    iphone-store-06-race.png
+    iphone-store-07-yoga.png
+    iphone-store-08-privacy.png
   ],
   "APP_IPAD_PRO_3GEN_129" => %w[
-    ipad-dark-01-home.png
-    ipad-dark-06-equipment.png
-    ipad-dark-02-progress.png
-    ipad-dark-05-programs.png
-    ipad-dark-07-settings.png
-    ipad-light-01-home.png
-    ipad-light-06-equipment.png
-    ipad-light-02-progress.png
-    ipad-light-05-programs.png
-    ipad-light-07-settings.png
+    ipad-store-01-home.png
+    ipad-store-02-workout.png
+    ipad-store-03-science.png
+    ipad-store-04-run.png
+    ipad-store-05-muscles.png
+    ipad-store-06-race.png
+    ipad-store-07-yoga.png
+    ipad-store-08-privacy.png
   ],
-  # watchOS has no light appearance; publish the three real watch screens.
+  # watchOS has no light appearance; these are the bare Watch screens.
   "APP_WATCH_SERIES_10" => %w[
+    watch-dark-watch-strength.png
     watch-dark-01-cardio.png
+    watch-dark-watch-rest.png
   ]
 }.freeze
 

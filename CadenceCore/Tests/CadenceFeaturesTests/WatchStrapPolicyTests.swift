@@ -55,6 +55,15 @@ import CadenceCore
         #expect(row.contains("HStackLayout(alignment: .firstTextBaseline"))
     }
 
+    /// Owner, 2026-12-27 21:45: the date is the same size as the weather.
+    @Test func dateAndWeatherShareOneTextSize() throws {
+        let row = try text("Cadence/Cadence/Features/Home/HomeView+WeatherDate.swift")
+        for role in ["bodySemibold", "captionSemibold"] {
+            #expect(row.contains("row(.\(role)) { weather(full, display: display, role: .\(role)) }"))
+        }
+        #expect(row.contains("Text(verbatim: dateText)\n                .cadenceFont(role)"))
+    }
+
     private func text(_ path: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()

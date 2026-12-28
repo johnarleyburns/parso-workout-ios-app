@@ -59,7 +59,7 @@ struct RacePlanWeeksView: View {
 
     private func stateLabel(_ session: RacePlanSession) -> Text {
         switch states[session.id] {
-        case .done: return Text("Done")
+        case .done: return Text("racePlan.sessionsDone")
         case .missed: return Text("Not done")
         case .today: return Text("Today")
         default: return Text(verbatim: "")
@@ -81,7 +81,7 @@ struct RacePlanView: View {
                 Section {
                     LabeledContent("Race") { Text(verbatim: RacePlanPresentation.name(plan.goal)) }
                     LabeledContent("Date") { Text(plan.raceDate, format: .dateTime.weekday(.wide).month(.wide).day()) }
-                    LabeledContent("Done") { Text("\(states.values.filter { $0 == .done }.count) of \(plan.sessions.count)") }
+                    LabeledContent("racePlan.sessionsDone") { Text("\(states.values.filter { $0 == .done }.count) of \(plan.sessions.count)") }
                     CoachSourcesLink(citationIds: RacePlan.citationIDs(for: plan.goal), identifier: "racePlan.science")
                 } footer: {
                     Text("A session counts as done when a workout of that sport covers at least 70% of its distance, on the day or one day either side. Workouts from a Garmin or any other watch count. Move or skip sessions in Calendar.")

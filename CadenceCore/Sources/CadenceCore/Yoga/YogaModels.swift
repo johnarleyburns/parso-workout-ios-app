@@ -351,6 +351,12 @@ public enum YogaLocale {
             let two = parts.prefix(2).joined(separator: "-")
             if available.contains(two) { return two }
         }
+        if parts.first == "zh" {
+            // iOS often names Chinese by region alone ("zh_CN", "zh_TW").
+            let traditional = parts.contains { ["Hant", "TW", "HK", "MO"].contains($0) }
+            let script = traditional ? "zh-Hant" : "zh-Hans"
+            if available.contains(script) { return script }
+        }
         if let base = parts.first {
             let code = String(base)
             if available.contains(code) { return code }

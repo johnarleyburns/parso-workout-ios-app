@@ -56,8 +56,12 @@ struct CadenceApp: App {
         }
         container = resolvedContainer
         _storeRecoveryState = State(initialValue: outcome.state)
-        // Miles or kilometers, as the region uses, until the person chooses.
-        if DistanceFormat.seedUnitIfNeeded() { settings.distanceUnit = DistanceFormat.storedUnit() }
+        // Pounds and miles, or kilograms and kilometers, as the region uses.
+        if RegionalUnits.seedIfNeeded() {
+            let seeded = AppSettings()
+            settings.unit = seeded.unit
+            settings.distanceUnit = seeded.distanceUnit
+        }
     }
 
     /// Moves aside (never deletes) whichever on-disk store files exist — the

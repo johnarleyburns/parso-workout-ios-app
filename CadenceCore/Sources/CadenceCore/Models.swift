@@ -1621,6 +1621,9 @@ public extension CardioType {
 
 public enum CardioSource: String, CaseIterable, Codable, Sendable {
     case watch, iphone, strap, machine
+
+    /// "iPhone", not "Iphone".
+    public var displayName: String { self == .iphone ? "iPhone" : rawValue.capitalized }
 }
 
 // MARK: - Readiness check-in (recovery-aware redesign)

@@ -100,6 +100,22 @@ public enum DistanceFormat {
     }
 }
 
+/// Pounds and miles in the US, kilograms elsewhere, until the person chooses.
+public enum RegionalUnits {
+    /// Runs at launch. The distance unit is stored the first time the app opens, so
+    /// an app already in use keeps the weight unit it has been showing.
+    @discardableResult
+    public static func seedIfNeeded(_ defaults: UserDefaults = .standard, locale: Locale = .current) -> Bool {
+        let isNew = defaults.string(forKey: SettingsKey.distanceUnit) == nil
+        guard isNew else { return false }
+        if defaults.string(forKey: SettingsKey.unit) == nil {
+            let unit: MeasurementUnitPreference = locale.measurementSystem == .us ? .pounds : .kilograms
+            defaults.set(unit.rawValue, forKey: SettingsKey.unit)
+        }
+        return DistanceFormat.seedUnitIfNeeded(defaults, locale: locale)
+    }
+}
+
 extension String {
     /// "2.14 km" as written in the person's language: "2,14 km" in German.
     public var withLocalDecimals: String {

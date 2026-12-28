@@ -160,7 +160,7 @@ enum PhoneStoreSamples {
         }
         let start = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
         let run = CardioWorkout(type: .run, start: start, end: start.addingTimeInterval(time), distance: meters,
-                                activeEnergy: 640, avgHeartRate: 149, maxHeartRate: 164, originDevice: mark)
+                                activeEnergy: 640, avgHeartRate: 149, maxHeartRate: 164, source: .watch, originDevice: mark)
         run.trackArchive = ActivityTrackArchive(route: fixes, heartRate: heart).encoded()
         context.insert(run)
         try? context.save()

@@ -69,7 +69,10 @@ struct PhoneScreenshotCatalogHost: View {
     @MainActor
     private func runCatalogIfNeeded() async {
         ScreenshotSupport.seedIfRequested(container: context.container)
-        fixtures.seedCatalogFixturesIfRequested(in: context)
+        // Its titles are English; the store pictures are shown in every language.
+        if PhoneStorePicture.requested == nil {
+            fixtures.seedCatalogFixturesIfRequested(in: context)
+        }
         if let picture = PhoneStorePicture.requested {
             await PhoneStoreSamples.prepare(picture, context: context, settings: settings,
                                             active: active, fixtures: fixtures)

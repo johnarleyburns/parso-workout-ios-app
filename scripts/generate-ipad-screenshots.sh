@@ -244,7 +244,7 @@ capture_store_pictures() {
     "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
   sleep 45
   for name in home workout science run muscles race yoga privacy; do
-    capture "$appearance" "store-$name" 22 -CadenceStorePicture "$name"
+    capture "$appearance" "store-$name" 22 -CadenceStorePicture "$name" -CadenceScreenshotNoCoachMark
   done
 }
 

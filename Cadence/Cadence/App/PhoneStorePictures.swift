@@ -89,7 +89,7 @@ enum PhoneStoreSamples {
         switch picture {
         case .home:
             // Strength is due, so the coach recommends a strength workout.
-            settings.excludedCardioTypes = Set(CardioType.allCases)
+            settings.excludedCardioTypeRawValues = CardioType.allCases.map(\.rawValue)
         case .workout:
             if let session = liveSession(in: context) { _ = active.startStrength(session) }
         case .race:

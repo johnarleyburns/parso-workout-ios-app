@@ -209,6 +209,12 @@ final class PhoneScreenshotFixtures {
         _ = (model, contributions)
     }
 
+    /// The shared fixtures an App Store picture needs.
+    func prepareStorePicture(_ picture: PhoneStorePicture, context: ModelContext) async {
+        populateDynamicFixtures(in: context)
+        if picture == .yoga { await loadYogaIfNeeded(in: context) }
+    }
+
     func extraSettleMilliseconds(for screen: PhoneScreenshotScreen) -> Int {
         switch screen {
         case .adaptiveSessionRoot:

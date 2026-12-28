@@ -223,9 +223,38 @@ capture_interface() {
   xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 }
 
+# It is morning in the App Store pictures, whatever the runner's clock says.
+morning_time_zone() {
+  local hour offset
+  hour="$(date -u +%H)"
+  offset=$((9 - 10#$hour))
+  [ "$offset" -lt -12 ] && offset=$((offset + 24))
+  # POSIX zone names count the other way round: Etc/GMT-5 is five hours ahead.
+  if [ "$offset" -gt 0 ]; then echo "Etc/GMT-$offset"; else echo "Etc/GMT+$((-offset))"; fi
+}
+
+# The eight screens of the App Store listing (PhoneStorePictures.swift).
+capture_store_pictures() {
+  local appearance="$1" name
+  export SIMCTL_CHILD_TZ
+  SIMCTL_CHILD_TZ="$(morning_time_zone)"
+  xcrun simctl privacy "$udid" grant location "$bundle_id" >/dev/null 2>&1 || true
+  # The first launch in a language seeds the library; do not photograph it.
+  xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed -CadenceStorePicture home \
+    "${LAUNCH_LANGUAGE_ARGS[@]}" >/dev/null
+  sleep 45
+  for name in home workout science run muscles race yoga privacy; do
+    capture "$appearance" "store-$name" 22 -CadenceStorePicture "$name"
+  done
+}
+
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
+  if [ "${CADENCE_STORE_PICTURES:-0}" = "1" ]; then
+    capture_store_pictures "$appearance"
+    return 0
+  fi
   # First launch seeds; later launches reuse the same store.
   capture "$appearance" home 14
   capture "$appearance" progress 14 -CadenceScreenshotProgress -CadenceScreenshotNoCoachSays

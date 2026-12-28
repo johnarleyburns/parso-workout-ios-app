@@ -141,7 +141,18 @@ extension HomeView {
             preferenceEnabled: settings.useWeatherForCoach,
             authorized: HomeWeatherProvider.shared.isWeatherAuthorized(),
             unit: settings.unit)
-        return HomeConditionsRow(
+        #if DEBUG
+        if let sample = PhoneStorePicture.sampleWeather {
+            return conditionsRow(HomeWeatherEligibility.display(
+                snapshot: sample, cachedAt: Date(), now: Date(), preferenceEnabled: true,
+                authorized: true, unit: settings.unit))
+        }
+        #endif
+        return conditionsRow(display)
+    }
+
+    private func conditionsRow(_ display: HomeCoachWeatherDisplay?) -> some View {
+        HomeConditionsRow(
             dateText: weatherDateText,
             content: HomeConditionsPresenter.content(display: display, status: homeCoachWeatherStatus),
             onEnable: { path.append(HomeRoute.coachInsightsSettings) },

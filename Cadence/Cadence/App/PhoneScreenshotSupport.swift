@@ -16,7 +16,7 @@ enum PhoneScreenshotSupport {
     }
 
     static var isCatalogLaunch: Bool {
-        isCatalogAutoLaunch || interfaceScreen != nil
+        isCatalogAutoLaunch || interfaceScreen != nil || PhoneStorePicture.requested != nil
     }
 
     /// True for any seeded screenshot capture (marketing or full-interface) so

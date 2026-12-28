@@ -36,6 +36,34 @@ enum ScreenshotSupport {
         #endif
     }
 
+    #if DEBUG
+    /// App Store pictures show a normal week, not five workouts finished today.
+    @MainActor
+    static func moveSeedBack(in context: ModelContext) {
+        let marker = "screenshot.seed.movedBack"
+        guard !UserDefaults.standard.bool(forKey: marker) else { return }
+        let sessions = (try? context.fetch(FetchDescriptor<WorkoutSession>(
+            predicate: #Predicate { $0.originDevice == "screenshot" },
+            sortBy: [SortDescriptor(\WorkoutSession.date)]))) ?? []
+        let cardio = (try? context.fetch(FetchDescriptor<CardioWorkout>(
+            predicate: #Predicate { $0.originDevice == "screenshot" }))) ?? []
+        for (index, session) in sessions.enumerated() {
+            let shift = TimeInterval(sessions.count - index) * 2 * 86_400
+            session.date.addTimeInterval(-shift)
+            session.endedAt?.addTimeInterval(-shift)
+            session.updatedAt = session.date
+            for set in session.sets ?? [] { set.completedAt.addTimeInterval(-shift) }
+        }
+        for workout in cardio {
+            workout.start.addTimeInterval(-3 * 86_400)
+            workout.end?.addTimeInterval(-3 * 86_400)
+            workout.updatedAt = workout.start
+        }
+        try? context.save()
+        UserDefaults.standard.set(true, forKey: marker)
+    }
+    #endif
+
     /// The section an exercise-detail marketing capture should reveal.
     static var exerciseDetailSection: ExerciseDetailView.ScreenshotSection? {
         #if DEBUG

@@ -104,6 +104,18 @@ class Api
     request(req)
   end
 
+  # Like post/patch, but a refusal is returned as [http_status, body] so that every
+  # reason Apple gives can be shown.
+  def try(verb, path, body)
+    uri = api_uri(path)
+    req = (verb == :post ? Net::HTTP::Post : Net::HTTP::Patch).new(uri)
+    req["Authorization"] = "Bearer #{@token}"
+    req["Content-Type"] = "application/json"
+    req.body = JSON.generate(body)
+    response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+    [response.code.to_i, response.body.to_s.empty? ? {} : JSON.parse(response.body)]
+  end
+
   def delete(path)
     uri = api_uri(path)
     request(Net::HTTP::Delete.new(uri))
@@ -1162,6 +1174,135 @@ def update_iap_price(api, price, territory, confirm)
   puts "Updated contribution price to $#{target_price} (#{territory}, price point #{point_id})"
 end
 
+def territory_availabilities(api, app)
+  code, availability = api.optional_get("/apps/#{app.fetch('id')}/appAvailabilityV2")
+  abort "App availability is missing (HTTP #{code})" unless code == 200 && availability["data"]
+  api.get("/v2/appAvailabilities/#{availability.dig('data', 'id')}/territoryAvailabilities",
+          { "include" => "territory", "limit" => 200 }).fetch("data", [])
+end
+
+# Where the app is offered, and what App Store Connect says stands in the way there.
+def show_availability(api)
+  app = app_record(api)
+  areas = territory_availabilities(api, app)
+  on, off = areas.partition { |area| area.dig("attributes", "available") }
+  name = ->(area) { area.dig("relationships", "territory", "data", "id").to_s }
+  puts "Offered in #{on.length} territories; not offered in: #{off.map(&name).sort.join(', ')}"
+  areas.group_by { |area| area.dig("attributes", "contentStatuses") }.each do |statuses, group|
+    puts "Status #{Array(statuses).join(', ')}: #{group.length} (#{group.map(&name).sort.first(40).join(' ')})"
+  end
+  china = areas.find { |area| name.call(area) == "CHN" }
+  puts "China mainland: #{china && china['attributes'].inspect}"
+  version = editable_version(api, app, nil)
+  if version
+    _, detail = api.optional_get("/appStoreVersions/#{version.fetch('id')}/appStoreReviewDetail",
+                                 { "include" => "appStoreReviewAttachments" })
+    files = detail["included"] || []
+    puts "Review attachments: #{files.length} #{files.map { |f| f['attributes'].slice('fileSize', 'assetDeliveryState') }.inspect}"
+    contact = detail.dig("data", "attributes") || {}
+    complete = %w[contactFirstName contactLastName contactPhone contactEmail].none? { |key| contact[key].to_s.empty? }
+    puts "Review contact complete: #{complete}, demo account required: #{contact['demoAccountRequired']}"
+    puts "Release: #{version['attributes'].slice('releaseType', 'appStoreState', 'versionString').inspect}"
+  end
+  product = contribution_product(api, app)
+  code, sale = api.optional_get("/v2/inAppPurchases/#{product.fetch('id')}/inAppPurchaseAvailability")
+  if code == 200 && sale["data"]
+    ids = api.get("/inAppPurchaseAvailabilities/#{sale.dig('data', 'id')}/availableTerritories", { "limit" => 200 })
+             .fetch("data", []).map { |area| area["id"] }
+    puts "Contribution offered in #{ids.length} territories, China mainland: #{ids.include?('CHN')}"
+  end
+  code, body = api.optional_get("/v2/inAppPurchases/#{product.fetch('id')}/versions")
+  puts "Contribution versions: HTTP #{code} #{(body['data'] || body['errors'] || []).map { |v| v.slice('type', 'attributes', 'detail') }.inspect}"
+end
+
+# Offers the app and the contribution in mainland China, or takes both out.
+def set_china(api, offered)
+  app = app_record(api)
+  china = territory_availabilities(api, app).find { |area| area.dig("relationships", "territory", "data", "id") == "CHN" }
+  abort "China mainland is not in the availability list" unless china
+  if china.dig("attributes", "available") != offered
+    api.patch("/territoryAvailabilities/#{china.fetch('id')}", {
+      data: { type: "territoryAvailabilities", id: china.fetch("id"), attributes: { available: offered } }
+    })
+  end
+  product = contribution_product(api, app)
+  sale = api.get("/v2/inAppPurchases/#{product.fetch('id')}/inAppPurchaseAvailability").fetch("data")
+  ids = api.get("/inAppPurchaseAvailabilities/#{sale.fetch('id')}/availableTerritories", { "limit" => 200 })
+           .fetch("data", []).map { |area| area["id"] }
+  if ids.include?("CHN") != offered
+    api.post("/inAppPurchaseAvailabilities", {
+      data: {
+        type: "inAppPurchaseAvailabilities",
+        attributes: { availableInNewTerritories: sale.dig("attributes", "availableInNewTerritories") },
+        relationships: {
+          inAppPurchase: { data: { type: "inAppPurchases", id: product.fetch("id") } },
+          availableTerritories: { data: (offered ? ids + ["CHN"] : ids - ["CHN"]).map { |id| { type: "territories", id: id } } }
+        }
+      }
+    })
+  end
+  show_availability(api)
+end
+
+def print_refusal(what, code, body)
+  puts "REFUSED #{what} (HTTP #{code})"
+  (body["errors"] || []).each do |error|
+    puts "  - #{error['code']}: #{error['detail']}"
+    (error.dig("meta", "associatedErrors") || {}).each do |place, reasons|
+      reasons.each { |reason| puts "    #{place}: #{reason['code']}: #{reason['detail']}" }
+    end
+  end
+end
+
+# Puts the version and the contribution in one submission. CHECK stops there and removes
+# the draft items again, so Apple's own validation shows what is missing; SUBMIT sends it.
+def submit_for_review(api, confirm)
+  abort "confirm must be CHECK or SUBMIT" unless %w[CHECK SUBMIT].include?(confirm)
+  app = app_record(api)
+  version = editable_version(api, app, nil) or abort "No editable App Store version"
+  product = contribution_product(api, app)
+  purchase = api.get("/v2/inAppPurchases/#{product.fetch('id')}/versions").fetch("data", [])
+                .find { |item| item.dig("attributes", "state") == "PREPARE_FOR_SUBMISSION" }
+  abort "The contribution has no version to submit" unless purchase
+  drafts = api.get("/apps/#{app.fetch('id')}/reviewSubmissions",
+                   { "filter[platform]" => "IOS", "filter[state]" => "READY_FOR_REVIEW" }).fetch("data", [])
+  draft = drafts.first || api.post("/reviewSubmissions", {
+    data: {
+      type: "reviewSubmissions", attributes: { platform: "IOS" },
+      relationships: { app: { data: { type: "apps", id: app.fetch("id") } } }
+    }
+  }).fetch("data")
+  api.get("/reviewSubmissions/#{draft.fetch('id')}/items").fetch("data", [])
+     .each { |item| api.delete("/reviewSubmissionItems/#{item.fetch('id')}") }
+  added = [["appStoreVersion", version], ["inAppPurchaseVersion", purchase]].map do |relation, resource|
+    code, body = api.try(:post, "/reviewSubmissionItems", {
+      data: {
+        type: "reviewSubmissionItems",
+        relationships: {
+          reviewSubmission: { data: { type: "reviewSubmissions", id: draft.fetch("id") } },
+          relation => { data: { type: resource.fetch("type"), id: resource.fetch("id") } }
+        }
+      }
+    })
+    next print_refusal(relation, code, body) unless code == 201
+    puts "Accepted #{relation}: #{body.dig('data', 'attributes').inspect}"
+    body.dig("data", "id")
+  end
+  if confirm == "CHECK" || added.any?(&:nil?)
+    added.compact.each { |id| api.delete("/reviewSubmissionItems/#{id}") }
+    puts "Nothing was submitted"
+    exit(added.any?(&:nil?) ? 1 : 0)
+  end
+  code, body = api.try(:patch, "/reviewSubmissions/#{draft.fetch('id')}", {
+    data: { type: "reviewSubmissions", id: draft.fetch("id"), attributes: { submitted: true } }
+  })
+  unless code == 200
+    print_refusal("submission", code, body)
+    exit 1
+  end
+  puts "Submitted: #{body.dig('data', 'attributes').inspect}"
+end
+
 def sync_version(api, requested_build_number)
   app = app_record(api)
   response = api.get("/builds", {
@@ -1279,6 +1420,14 @@ when "submission-metadata"
 when "update-iap-price"
   abort "--price is required" unless options[:price]
   update_iap_price(api, options[:price], options[:territory], options[:confirm])
+when "availability"
+  show_availability(api)
+when "include-china"
+  set_china(api, true)
+when "exclude-china"
+  set_china(api, false)
+when "submit"
+  submit_for_review(api, options[:confirm])
 when "sync-version"
   sync_version(api, options[:build_number])
 when "remove"

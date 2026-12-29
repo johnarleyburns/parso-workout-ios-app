@@ -1162,6 +1162,47 @@ def update_iap_price(api, price, territory, confirm)
   puts "Updated contribution price to $#{target_price} (#{territory}, price point #{point_id})"
 end
 
+def territory_availabilities(api, app)
+  code, availability = api.optional_get("/apps/#{app.fetch('id')}/appAvailabilityV2")
+  abort "App availability is missing (HTTP #{code})" unless code == 200 && availability["data"]
+  api.get("/v2/appAvailabilities/#{availability.dig('data', 'id')}/territoryAvailabilities",
+          { "include" => "territory", "limit" => 200 }).fetch("data", [])
+end
+
+# Where the app is offered, and what App Store Connect says stands in the way there.
+def show_availability(api)
+  app = app_record(api)
+  areas = territory_availabilities(api, app)
+  on, off = areas.partition { |area| area.dig("attributes", "available") }
+  name = ->(area) { area.dig("relationships", "territory", "data", "id").to_s }
+  puts "Offered in #{on.length} territories; not offered in: #{off.map(&name).sort.join(', ')}"
+  areas.group_by { |area| area.dig("attributes", "contentStatuses") }.each do |statuses, group|
+    puts "Status #{Array(statuses).join(', ')}: #{group.length} (#{group.map(&name).sort.first(40).join(' ')})"
+  end
+  china = areas.find { |area| name.call(area) == "CHN" }
+  puts "China mainland: #{china && china['attributes'].inspect}"
+  version = editable_version(api, app, nil)
+  if version
+    _, detail = api.optional_get("/appStoreVersions/#{version.fetch('id')}/appStoreReviewDetail",
+                                 { "include" => "appStoreReviewAttachments" })
+    files = detail["included"] || []
+    puts "Review attachments: #{files.length} #{files.map { |f| f['attributes'].slice('fileSize', 'assetDeliveryState') }.inspect}"
+    contact = detail.dig("data", "attributes") || {}
+    complete = %w[contactFirstName contactLastName contactPhone contactEmail].none? { |key| contact[key].to_s.empty? }
+    puts "Review contact complete: #{complete}, demo account required: #{contact['demoAccountRequired']}"
+    puts "Release: #{version['attributes'].slice('releaseType', 'appStoreState', 'versionString').inspect}"
+  end
+  product = contribution_product(api, app)
+  code, sale = api.optional_get("/v2/inAppPurchases/#{product.fetch('id')}/inAppPurchaseAvailability")
+  if code == 200 && sale["data"]
+    ids = api.get("/inAppPurchaseAvailabilities/#{sale.dig('data', 'id')}/availableTerritories", { "limit" => 200 })
+             .fetch("data", []).map { |area| area["id"] }
+    puts "Contribution offered in #{ids.length} territories, China mainland: #{ids.include?('CHN')}"
+  end
+  code, body = api.optional_get("/v2/inAppPurchases/#{product.fetch('id')}/versions")
+  puts "Contribution versions: HTTP #{code} #{(body['data'] || body['errors'] || []).map { |v| v.slice('type', 'attributes', 'detail') }.inspect}"
+end
+
 def sync_version(api, requested_build_number)
   app = app_record(api)
   response = api.get("/builds", {
@@ -1279,6 +1320,8 @@ when "submission-metadata"
 when "update-iap-price"
   abort "--price is required" unless options[:price]
   update_iap_price(api, options[:price], options[:territory], options[:confirm])
+when "availability"
+  show_availability(api)
 when "sync-version"
   sync_version(api, options[:build_number])
 when "remove"

@@ -10,7 +10,7 @@ on:
         description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
+        options: [inspect, audit, availability, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -76,6 +76,10 @@ jobs:
       - name: Inspect listing
         if: inputs.action == 'inspect'
         run: ruby scripts/app_store_listing.rb inspect
+
+      - name: Show where the app is offered
+        if: inputs.action == 'availability'
+        run: ruby scripts/app_store_listing.rb availability
 
       - name: Check that every language is on the App Store
         if: github.event_name == 'schedule' || inputs.action == 'check-languages'

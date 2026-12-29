@@ -15526,7 +15526,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elige lo que está disponible cuando Cladiron sugiere entrenamientos, añade ejercicios y busca en Encontrar."
+            "value" : "Elige lo que está disponible cuando Cladiron sugiere entrenamientos, añade ejercicios y busca en Buscar."
           }
         },
         "fr" : {
@@ -15579,7 +15579,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El equipamiento marcado estará disponible cuando Cladiron sugiera entrenamientos, regenere este entrenamiento, añada ejercicios y busque en Encontrar. Desmarca lo que no tengas, por ejemplo un gimnasio de hotel con mancuernas y un banco."
+            "value" : "El equipamiento marcado estará disponible cuando Cladiron sugiera entrenamientos, regenere este entrenamiento, añada ejercicios y busque en Buscar. Desmarca lo que no tengas, por ejemplo un gimnasio de hotel con mancuernas y un banco."
           }
         },
         "fr" : {
@@ -113443,7 +113443,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "re"
+            "value" : "D"
           }
         },
         "fr" : {
@@ -114379,7 +114379,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "cardio fácil"
+            "value" : "Cardio fácil"
           }
         },
         "fr" : {
@@ -116095,7 +116095,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "encontrar"
+            "value" : "Buscar"
           }
         },
         "fr" : {
@@ -116563,7 +116563,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "distancia GPS"
+            "value" : "Distancia GPS"
           }
         },
         "fr" : {
@@ -118805,7 +118805,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "mantener borrador"
+            "value" : "Mantener borrador"
           }
         },
         "fr" : {
@@ -119013,7 +119013,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "piscina de entrenamiento"
+            "value" : "Piscina de entrenamiento"
           }
         },
         "fr" : {
@@ -120799,7 +120799,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "grupo muscular"
+            "value" : "Grupo muscular"
           }
         },
         "fr" : {
@@ -120955,7 +120955,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "grupo muscular"
+            "value" : "Grupo muscular"
           }
         },
         "fr" : {
@@ -123197,7 +123197,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "encendido"
+            "value" : "Sí"
           }
         },
         "fr" : {
@@ -124653,7 +124653,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "cardio personalizado"
+            "value" : "Cardio personalizado"
           }
         },
         "fr" : {
@@ -127831,7 +127831,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "volver al entrenamiento"
+            "value" : "Volver al entrenamiento"
           }
         },
         "fr" : {
@@ -131287,7 +131287,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "dejar de grabar"
+            "value" : "Dejar de grabar"
           }
         },
         "fr" : {
@@ -131495,7 +131495,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "entrenamientos de fuerza"
+            "value" : "Entrenamientos de fuerza"
           }
         },
         "fr" : {
@@ -131917,7 +131917,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ayuda para nadar"
+            "value" : "Ayuda para nadar"
           }
         },
         "fr" : {

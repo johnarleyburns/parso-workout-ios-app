@@ -16772,7 +16772,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "distancia GPS"
+            "value": "Distancia GPS"
           }
         },
         "fr": {
@@ -19174,7 +19174,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "piscina de entrenamiento"
+            "value": "Piscina de entrenamiento"
           }
         },
         "fr": {
@@ -33552,7 +33552,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "dejar de grabar"
+            "value": "Dejar de grabar"
           }
         },
         "fr": {
@@ -34309,7 +34309,7 @@
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ayuda para nadar"
+            "value": "Ayuda para nadar"
           }
         },
         "fr": {

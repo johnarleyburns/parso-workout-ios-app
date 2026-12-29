@@ -180,7 +180,10 @@ struct WatchCardioSessionView: View {
     private func update(_ metrics: CardioMetricsModel) {
         #if DEBUG
         let isCatalog = WatchScreenshotSupport.isCatalogAutoLaunch
-        if isCatalog || ProcessInfo.processInfo.arguments.contains("-CadenceWatchScreenshotCardio") {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-CadenceWatchScreenshotRoute") { page = .map }
+        if isCatalog || arguments.contains("-CadenceWatchScreenshotCardio")
+            || arguments.contains("-CadenceWatchScreenshotRoute") {
             metrics.elapsed = 754
             metrics.hrBPM = 142
             metrics.hrZone = 3

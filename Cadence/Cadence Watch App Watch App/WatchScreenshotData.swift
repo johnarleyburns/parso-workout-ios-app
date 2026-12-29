@@ -133,11 +133,30 @@ enum WatchScreenshotData {
     }
 
     /// A made-up lap for the map page.
-    static let route: [LocationFix] = (0..<120).map { step in
-        let angle = Double(step) / 150 * 2 * .pi
-        return LocationFix(t: Double(step) * 6, lat: 30.2672 + 0.0042 * sin(angle) + 0.0007 * sin(angle * 5),
-                           lon: -97.7431 + 0.0056 * cos(angle), elevation: 150, horizontalAccuracy: 5)
-    }
+    /// The first 1.3 miles of the Central Park loop in New York, from Columbus Circle.
+    static let route: [LocationFix] = {
+        let road: [(Double, Double)] = [
+            (40.76855, -73.98060), (40.76790, -73.97690), (40.76875, -73.97390), (40.77080, -73.97230),
+            (40.77330, -73.97060), (40.77560, -73.96870), (40.77790, -73.96660), (40.78020, -73.96480),
+        ]
+        func curve(_ a: Double, _ b: Double, _ c: Double, _ d: Double, _ t: Double) -> Double {
+            let square = (2 * a - 5 * b + 4 * c - d) * t * t
+            let cube = (3 * b - a - 3 * c + d) * t * t * t
+            return 0.5 * (2 * b + (c - a) * t + square + cube)
+        }
+        var fixes: [LocationFix] = []
+        for index in 0..<(road.count - 1) {
+            let before = road[max(0, index - 1)], from = road[index]
+            let to = road[index + 1], after = road[min(road.count - 1, index + 2)]
+            for step in 0..<15 {
+                let t = Double(step) / 15
+                fixes.append(LocationFix(t: Double(fixes.count) * 7, lat: curve(before.0, from.0, to.0, after.0, t),
+                                         lon: curve(before.1, from.1, to.1, after.1, t),
+                                         elevation: 24, horizontalAccuracy: 5))
+            }
+        }
+        return fixes
+    }()
 
     static var cardioSpec: WorkoutConfigurationSpec {
         WorkoutConfigurationSpec(kind: .run, location: .outdoor, heartRateEnabled: true,

@@ -152,13 +152,16 @@ public final class WorkoutLogImportSession {
         let ids = Set(result.sessionIDs), exerciseIDs = Set(result.newExerciseIDs)
         var removed = 0
         for session in try context.fetch(FetchDescriptor<WorkoutSession>()) where ids.contains(session.id) {
+            for set in session.sets ?? [] { context.delete(set) }
             context.delete(session)
             removed += 1
         }
         try context.save()
-        for exercise in try context.fetch(FetchDescriptor<Exercise>())
-        where exerciseIDs.contains(exercise.id) && (exercise.sets ?? []).isEmpty {
-            context.delete(exercise)
+        for exercise in try context.fetch(FetchDescriptor<Exercise>()) where exerciseIDs.contains(exercise.id) {
+            // Asked of the store: right after a delete, `exercise.sets` can still list the removed sets.
+            let id: UUID? = exercise.id
+            let used = try context.fetchCount(FetchDescriptor<SetEntry>(predicate: #Predicate { $0.exerciseID == id }))
+            if used == 0 { context.delete(exercise) }
         }
         return try removed + ActivityImportSession.undo(result.cardio, in: context)
     }

@@ -88,5 +88,19 @@ struct WorkoutLogImportTests {
         let exercises = try context.fetch(FetchDescriptor<Exercise>())
         #expect(!exercises.contains { $0.name.hasPrefix("Zorblatt") })
     }
+
+    @Test func undoKeepsAnAddedExerciseThatWasUsedSince() throws {
+        let context = ModelContext(try CadenceStore.makeModelContainer(inMemory: true))
+        let result = try importSample(context)
+        let added = try #require(try context.fetch(FetchDescriptor<Exercise>()).first { $0.name.hasPrefix("Zorblatt") })
+        let mine = WorkoutSession(title: "Mine", date: Date(timeIntervalSince1970: 0), endedAt: Date(timeIntervalSince1970: 60))
+        context.insert(mine)
+        context.insert(SetEntry(weight: 50, reps: 5, session: mine, exercise: added))
+        try context.save()
+        _ = try WorkoutLogImportSession.undo(result, in: context)
+        let exercises = try context.fetch(FetchDescriptor<Exercise>())
+        #expect(exercises.contains { $0.name.hasPrefix("Zorblatt") })
+        #expect(try context.fetchCount(FetchDescriptor<SetEntry>()) == 1)
+    }
 }
 #endif

@@ -10,7 +10,7 @@ on:
         description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, availability, exclude-china, submit, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
+        options: [inspect, audit, availability, include-china, exclude-china, submit, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -81,13 +81,14 @@ jobs:
         if: inputs.action == 'availability'
         run: ruby scripts/app_store_listing.rb availability
 
-      - name: Take the app and the contribution out of mainland China
-        if: inputs.action == 'exclude-china'
+      - name: Offer the app and the contribution in mainland China, or take them out
+        if: inputs.action == 'include-china' || inputs.action == 'exclude-china'
         env:
+          ACTION: ${{ inputs.action }}
           CONFIRM: ${{ inputs.confirm }}
         run: |
           test "$CONFIRM" = "UPDATE" || { echo "Type UPDATE in confirm to change availability" >&2; exit 2; }
-          ruby scripts/app_store_listing.rb exclude-china
+          ruby scripts/app_store_listing.rb "$ACTION"
 
       # confirm=CHECK validates a draft and removes it; confirm=SUBMIT sends it to App Review.
       - name: Submit the version and the contribution

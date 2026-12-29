@@ -1215,28 +1215,28 @@ def show_availability(api)
   puts "Contribution versions: HTTP #{code} #{(body['data'] || body['errors'] || []).map { |v| v.slice('type', 'attributes', 'detail') }.inspect}"
 end
 
-# Mainland China needs an ICP filing number, which Cladiron does not have.
-def exclude_china(api)
+# Offers the app and the contribution in mainland China, or takes both out.
+def set_china(api, offered)
   app = app_record(api)
   china = territory_availabilities(api, app).find { |area| area.dig("relationships", "territory", "data", "id") == "CHN" }
   abort "China mainland is not in the availability list" unless china
-  if china.dig("attributes", "available")
+  if china.dig("attributes", "available") != offered
     api.patch("/territoryAvailabilities/#{china.fetch('id')}", {
-      data: { type: "territoryAvailabilities", id: china.fetch("id"), attributes: { available: false } }
+      data: { type: "territoryAvailabilities", id: china.fetch("id"), attributes: { available: offered } }
     })
   end
   product = contribution_product(api, app)
   sale = api.get("/v2/inAppPurchases/#{product.fetch('id')}/inAppPurchaseAvailability").fetch("data")
   ids = api.get("/inAppPurchaseAvailabilities/#{sale.fetch('id')}/availableTerritories", { "limit" => 200 })
            .fetch("data", []).map { |area| area["id"] }
-  if ids.include?("CHN")
+  if ids.include?("CHN") != offered
     api.post("/inAppPurchaseAvailabilities", {
       data: {
         type: "inAppPurchaseAvailabilities",
         attributes: { availableInNewTerritories: sale.dig("attributes", "availableInNewTerritories") },
         relationships: {
           inAppPurchase: { data: { type: "inAppPurchases", id: product.fetch("id") } },
-          availableTerritories: { data: (ids - ["CHN"]).map { |id| { type: "territories", id: id } } }
+          availableTerritories: { data: (offered ? ids + ["CHN"] : ids - ["CHN"]).map { |id| { type: "territories", id: id } } }
         }
       }
     })
@@ -1422,8 +1422,10 @@ when "update-iap-price"
   update_iap_price(api, options[:price], options[:territory], options[:confirm])
 when "availability"
   show_availability(api)
+when "include-china"
+  set_china(api, true)
 when "exclude-china"
-  exclude_china(api)
+  set_china(api, false)
 when "submit"
   submit_for_review(api, options[:confirm])
 when "sync-version"

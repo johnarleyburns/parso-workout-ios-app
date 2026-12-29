@@ -44860,7 +44860,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Digite 0 se usar apenas seu peso corporal. Digite um valor positivo para peso adicional (ex.: colete com carga, cinto de mergulho).\n\nO app registra a carga adicional; seu peso corporal é só seu."
+            "value" : "Digite 0 se usar apenas seu peso corporal. Digite um valor positivo para peso adicional (ex.: colete com carga, cinto para paralelas).\n\nO app registra a carga adicional; seu peso corporal é só seu."
           }
         },
         "zh-Hans" : {

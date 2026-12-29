@@ -84,7 +84,7 @@
   "de": "Wechselnder Hammercurl",
   "es": "Curl martillo alterno",
   "fr": "Curl marteau alterné",
-  "nl": "Afwisselende hamercurl",
+  "nl": "Afwisselende hammer curl",
   "pt-BR": "Rosca martelo alternada",
   "zh-Hans": "交替锤式弯举",
   "zh-Hant": "交替錘式彎舉"
@@ -118,9 +118,9 @@
  },
  "Alternating Cable Lat Pulldown": {
   "de": "Wechselndes Latziehen am Kabelzug",
-  "es": "Jalón alterno en polea",
+  "es": "Jalón al pecho alterno en polea",
   "fr": "Tirage vertical alterné à la poulie",
-  "nl": "Afwisselende pulldown aan de kabel",
+  "nl": "Afwisselende lat pulldown aan de kabel",
   "pt-BR": "Puxada alternada na polia",
   "zh-Hans": "交替绳索下拉",
   "zh-Hant": "交替繩索下拉"
@@ -129,10 +129,10 @@
   "de": "Wechselndes Schulterdrücken am Kabelzug",
   "es": "Press de hombros alterno en polea",
   "fr": "Développé épaules alterné à la poulie",
-  "nl": "Afwisselend schouderdrukken aan de kabel",
+  "nl": "Afwisselende shoulder press aan de kabel",
   "pt-BR": "Desenvolvimento alternado na polia",
   "zh-Hans": "绳索交替肩部推举",
-  "zh-Hant": "繩索交替肩部推舉"
+  "zh-Hant": "繩索交替肩推"
  },
  "Alternating Deltoid Raise": {
   "de": "Wechselndes Schulterheben mit Kurzhanteln",
@@ -174,7 +174,7 @@
   "de": "Wechselndes Brustdrücken am Kabelzug auf der Schrägbank",
   "es": "Press de pecho inclinado alterno en polea",
   "fr": "Développé incliné alterné à la poulie",
-  "nl": "Afwisselend schuin borstdrukken aan de kabel",
+  "nl": "Afwisselende incline chest press aan de kabel",
   "pt-BR": "Supino inclinado alternado na polia",
   "zh-Hans": "上斜绳索交替推胸",
   "zh-Hant": "上斜繩索交替推胸"
@@ -192,7 +192,7 @@
   "de": "Wechselndes Rudern mit Kettlebells",
   "es": "Remo alterno con pesas rusas",
   "fr": "Rowing alterné avec kettlebells",
-  "nl": "Afwisselend roeien met kettlebells",
+  "nl": "Afwisselende row met kettlebells",
   "pt-BR": "Remada alternada com kettlebells",
   "zh-Hans": "壶铃交替划船",
   "zh-Hant": "壺鈴交替划船"
@@ -210,7 +210,7 @@
   "de": "Wechselndes Rudern am Kabelzug von oben nach unten, sitzend",
   "es": "Remo alterno sentado en polea de arriba abajo",
   "fr": "Tirage alterné assis à la poulie, de haut en bas",
-  "nl": "Afwisselend kabelroeien van hoog naar laag, zittend",
+  "nl": "Afwisselende cable row van hoog naar laag, zittend",
   "pt-BR": "Remada alternada sentado na polia, de cima para baixo",
   "zh-Hans": "坐姿绳索交替由高至低划船",
   "zh-Hant": "坐姿繩索交替由高至低划船"
@@ -292,7 +292,7 @@
   "es": "Fondos asistidos",
   "fr": "Dips assistés",
   "nl": "Dips met ondersteuning",
-  "pt-BR": "Mergulho assistido",
+  "pt-BR": "Paralelas assistidas",
   "zh-Hans": "辅助臂屈伸",
   "zh-Hant": "輔助臂屈伸"
  },
@@ -543,7 +543,7 @@
   "de": "Schrägbankdrücken mit Langhantel, mittlerer Griff",
   "es": "Press inclinado con barra, agarre medio",
   "fr": "Développé incliné à la barre, prise moyenne",
-  "nl": "Schuin bankdrukken met halterstang, middelbrede greep",
+  "nl": "Incline bankdrukken met halterstang, middelbrede greep",
   "pt-BR": "Supino inclinado com barra, pegada média",
   "zh-Hans": "中握上斜杠铃卧推",
   "zh-Hant": "中握上斜槓鈴臥推"
@@ -588,7 +588,7 @@
   "de": "Wadenheben mit Langhantel, sitzend",
   "es": "Elevación de talones sentado con barra",
   "fr": "Extension des mollets assis à la barre",
-  "nl": "Kuitheffen met halterstang, zittend",
+  "nl": "Calf raise met halterstang, zittend",
   "pt-BR": "Panturrilha sentado com barra",
   "zh-Hans": "坐姿杠铃提踵",
   "zh-Hant": "坐姿槓鈴提踵"
@@ -597,10 +597,10 @@
   "de": "Schulterdrücken mit Langhantel",
   "es": "Press de hombros con barra",
   "fr": "Développé épaules à la barre",
-  "nl": "Schouderdrukken met halterstang",
+  "nl": "Shoulder press met halterstang",
   "pt-BR": "Desenvolvimento com barra",
   "zh-Hans": "杠铃肩部推举",
-  "zh-Hant": "槓鈴肩部推舉"
+  "zh-Hant": "槓鈴肩推"
  },
  "Barbell Shrug": {
   "de": "Schulterheben mit Langhantel",
@@ -715,7 +715,7 @@
   "es": "Fondos en banco",
   "fr": "Dips sur banc",
   "nl": "Bankdips",
-  "pt-BR": "Mergulho no banco",
+  "pt-BR": "Tríceps banco",
   "zh-Hans": "凳上臂屈伸",
   "zh-Hant": "凳上臂屈伸"
  },
@@ -768,7 +768,7 @@
   "de": "Vorgebeugtes Rudern mit Langhantel",
   "es": "Remo inclinado con barra",
   "fr": "Rowing buste penché à la barre",
-  "nl": "Voorovergebogen roeien met halterstang",
+  "nl": "Bent-over row met halterstang",
   "pt-BR": "Remada curvada com barra",
   "zh-Hans": "俯身杠铃划船",
   "zh-Hant": "俯身槓鈴划船"
@@ -795,7 +795,7 @@
   "de": "Vorgebeugtes einarmiges Rudern an der Langhantelstange",
   "es": "Remo inclinado a un brazo con barra anclada",
   "fr": "Rowing buste penché à un bras à la barre ancrée",
-  "nl": "Voorovergebogen roeien met één arm aan de lange stang",
+  "nl": "Bent-over row met één arm aan de lange stang",
   "pt-BR": "Remada curvada unilateral com barra ancorada",
   "zh-Hans": "俯身单臂长杆划船",
   "zh-Hant": "俯身單臂長杆划船"
@@ -804,7 +804,7 @@
   "de": "Vorgebeugtes beidarmiges Rudern an der Langhantelstange",
   "es": "Remo inclinado a dos brazos con barra anclada",
   "fr": "Rowing buste penché à deux bras à la barre ancrée",
-  "nl": "Voorovergebogen roeien met twee armen aan de lange stang",
+  "nl": "Bent-over row met twee armen aan de lange stang",
   "pt-BR": "Remada curvada com dois braços na barra ancorada",
   "zh-Hans": "俯身双臂长杆划船",
   "zh-Hant": "俯身雙臂長杆划船"
@@ -813,7 +813,7 @@
   "de": "Vorgebeugtes Rudern mit zwei Kurzhanteln",
   "es": "Remo inclinado con dos mancuernas",
   "fr": "Rowing buste penché avec deux haltères",
-  "nl": "Voorovergebogen roeien met twee dumbbells",
+  "nl": "Bent-over row met twee dumbbells",
   "pt-BR": "Remada curvada com dois halteres",
   "zh-Hans": "俯身双哑铃划船",
   "zh-Hant": "俯身雙啞鈴划船"
@@ -822,7 +822,7 @@
   "de": "Vorgebeugtes Rudern mit zwei Kurzhanteln im Neutralgriff",
   "es": "Remo inclinado con dos mancuernas, agarre neutro",
   "fr": "Rowing buste penché avec deux haltères, prise neutre",
-  "nl": "Voorovergebogen roeien met twee dumbbells, neutrale greep",
+  "nl": "Bent-over row met twee dumbbells, neutrale greep",
   "pt-BR": "Remada curvada com dois halteres, pegada neutra",
   "zh-Hans": "俯身对握双哑铃划船",
   "zh-Hant": "俯身對握雙啞鈴划船"
@@ -894,7 +894,7 @@
   "de": "Trizepsdrücken mit Körpergewicht",
   "es": "Press de tríceps con peso corporal",
   "fr": "Extension triceps au poids du corps",
-  "nl": "Tricepsdrukken met lichaamsgewicht",
+  "nl": "Triceps press met lichaamsgewicht",
   "pt-BR": "Tríceps com peso corporal",
   "zh-Hans": "自重臂屈伸",
   "zh-Hant": "自重臂屈伸"
@@ -909,7 +909,7 @@
   "zh-Hant": "前臂撐起"
  },
  "Bodyweight Flyes": {
-  "de": "Flys mit Körpergewicht",
+  "de": "Fliegende mit Körpergewicht",
   "es": "Aperturas con peso corporal",
   "fr": "Écartés au poids du corps",
   "nl": "Flys met lichaamsgewicht",
@@ -921,7 +921,7 @@
   "de": "Rudern mit Körpergewicht",
   "es": "Remo medio con peso corporal",
   "fr": "Rowing au poids du corps",
-  "nl": "Roeien met lichaamsgewicht",
+  "nl": "Row met lichaamsgewicht",
   "pt-BR": "Remada com peso corporal",
   "zh-Hans": "自重划船",
   "zh-Hant": "自重劃船"
@@ -948,7 +948,7 @@
   "de": "Kabel-Crunch auf dem Bosu mit Seitbeugen",
   "es": "Abdominal en polea sobre bosu con flexión lateral",
   "fr": "Crunch à la poulie sur Bosu avec flexions latérales",
-  "nl": "Kabelcrunch op bosu met zijwaarts buigen",
+  "nl": "Cable crunch op bosu met zijwaarts buigen",
   "pt-BR": "Abdominal na polia sobre bosu com flexão lateral",
   "zh-Hans": "波速球绳索卷腹加侧屈",
   "zh-Hant": "波速球繩索捲腹加側屈"
@@ -1057,7 +1057,7 @@
   "es": "Contractora de pecho",
   "fr": "Butterfly",
   "nl": "Butterfly",
-  "pt-BR": "Peck deck",
+  "pt-BR": "Voador (peck deck)",
   "zh-Hans": "蝴蝶机夹胸",
   "zh-Hant": "蝴蝶機夾胸"
  },
@@ -1074,7 +1074,7 @@
   "de": "Wadenheben am Kabelzug auf dem Block",
   "es": "Elevación de talones en polea sobre cajón",
   "fr": "Extension des mollets à la poulie sur marche",
-  "nl": "Kuitheffen aan de kabel op een blok",
+  "nl": "Calf raise aan de kabel op een blok",
   "pt-BR": "Elevação de panturrilha na polia com degrau",
   "zh-Hans": "绳索踏板提踵",
   "zh-Hant": "繩索踏板提踵"
@@ -1091,7 +1091,7 @@
  "Cable Crossover": {
   "de": "Cable Crossover",
   "es": "Cruce de poleas",
-  "fr": "Croisé à la poulie",
+  "fr": "Écarté à la poulie vis-à-vis",
   "nl": "Cable crossover",
   "pt-BR": "Crossover na polia",
   "zh-Hans": "绳索夹胸",
@@ -1110,7 +1110,7 @@
   "de": "Crunch am Kabelzug",
   "es": "Abdominal en polea",
   "fr": "Crunch à la poulie",
-  "nl": "Kabelcrunch",
+  "nl": "Cable crunch",
   "pt-BR": "Abdominal na polia",
   "zh-Hans": "绳索卷腹",
   "zh-Hant": "繩索捲腹"
@@ -1155,7 +1155,7 @@
   "de": "Hammercurls am Kabelzug mit Seil",
   "es": "Curl martillo en polea con cuerda",
   "fr": "Curl marteau à la poulie avec corde",
-  "nl": "Hamercurls aan de kabel met touw",
+  "nl": "Hammer curls aan de kabel met touw",
   "pt-BR": "Rosca martelo na polia com corda",
   "zh-Hans": "绳索把手锤式弯举",
   "zh-Hant": "繩索把手錘式彎舉"
@@ -1209,7 +1209,7 @@
   "de": "Latdrücken am Kabelzug auf der Schrägbank",
   "es": "Jalón con brazos rectos en banco inclinado",
   "fr": "Tirage bras tendus sur banc incliné à la poulie",
-  "nl": "Kabelpushdown op de schuine bank",
+  "nl": "Cable pushdown op de schuine bank",
   "pt-BR": "Pulldown inclinado na polia",
   "zh-Hans": "斜凳绳索直臂下压",
   "zh-Hant": "斜凳繩索直臂下壓"
@@ -1218,7 +1218,7 @@
   "de": "Trizepsstrecken am Kabelzug auf der Schrägbank",
   "es": "Extensión de tríceps inclinada en polea",
   "fr": "Extension triceps inclinée à la poulie",
-  "nl": "Tricepsstrekken aan de kabel op de schuine bank",
+  "nl": "Triceps extension aan de kabel op de schuine bank",
   "pt-BR": "Extensão de tríceps inclinada na polia",
   "zh-Hans": "上斜绳索臂屈伸",
   "zh-Hant": "上斜繩索臂屈伸"
@@ -1272,7 +1272,7 @@
   "de": "Trizepsstrecken am Kabelzug im Liegen",
   "es": "Extensión de tríceps tumbado en polea",
   "fr": "Extension triceps allongé à la poulie",
-  "nl": "Tricepsstrekken aan de kabel, liggend",
+  "nl": "Triceps extension aan de kabel, liggend",
   "pt-BR": "Tríceps testa na polia",
   "zh-Hans": "仰卧绳索臂屈伸",
   "zh-Hant": "仰臥繩索臂屈伸"
@@ -1281,7 +1281,7 @@
   "de": "Einarmiges Trizepsstrecken am Kabelzug",
   "es": "Extensión de tríceps a un brazo en polea",
   "fr": "Extension triceps à un bras à la poulie",
-  "nl": "Tricepsstrekken met één arm aan de kabel",
+  "nl": "Triceps extension met één arm aan de kabel",
   "pt-BR": "Extensão de tríceps unilateral na polia",
   "zh-Hans": "单臂绳索臂屈伸",
   "zh-Hant": "單臂繩索臂屈伸"
@@ -1326,7 +1326,7 @@
   "de": "Trizepsstrecken über Kopf am Kabelzug mit Seil",
   "es": "Extensión de tríceps por encima de la cabeza en polea con cuerda",
   "fr": "Extension triceps au-dessus de la tête à la poulie, corde",
-  "nl": "Tricepsstrekken boven het hoofd aan de kabel met touw",
+  "nl": "Triceps extension boven het hoofd aan de kabel met touw",
   "pt-BR": "Tríceps francês na polia com corda",
   "zh-Hans": "绳索过顶臂屈伸",
   "zh-Hant": "繩索過頂臂屈伸"
@@ -1353,7 +1353,7 @@
   "de": "Crunch am Kabelzug im Sitzen",
   "es": "Abdominal en polea sentado",
   "fr": "Crunch à la poulie, assis",
-  "nl": "Kabelcrunch, zittend",
+  "nl": "Cable crunch, zittend",
   "pt-BR": "Abdominal na polia sentado",
   "zh-Hans": "坐姿绳索卷腹",
   "zh-Hant": "坐姿繩索捲腹"
@@ -1371,10 +1371,10 @@
   "de": "Schulterdrücken am Kabelzug",
   "es": "Press de hombros en polea",
   "fr": "Développé épaules à la poulie",
-  "nl": "Schouderdrukken aan de kabel",
+  "nl": "Shoulder press aan de kabel",
   "pt-BR": "Desenvolvimento na polia",
   "zh-Hans": "绳索肩部推举",
-  "zh-Hant": "繩索肩部推舉"
+  "zh-Hant": "繩索肩推"
  },
  "Cable Shrugs": {
   "de": "Schulterheben am Kabelzug",
@@ -1443,16 +1443,16 @@
   "de": "Wadendrücken an der Beinpresse",
   "es": "Elevación de talones en prensa de piernas",
   "fr": "Mollets à la presse à cuisses",
-  "nl": "Kuiten drukken op de legpress",
+  "nl": "Kuiten drukken op de leg press",
   "pt-BR": "Panturrilha no leg press",
   "zh-Hans": "腿举机提踵",
-  "zh-Hant": "腿舉機提踵"
+  "zh-Hant": "腿推機提踵"
  },
  "Calf Raise On A Dumbbell": {
   "de": "Wadenheben auf einer Kurzhantel",
   "es": "Elevación de talones sobre mancuerna",
   "fr": "Extension des mollets sur haltère",
-  "nl": "Kuitheffen op een dumbbell",
+  "nl": "Calf raise op een dumbbell",
   "pt-BR": "Elevação de panturrilha sobre halter",
   "zh-Hans": "踩哑铃提踵",
   "zh-Hant": "踩啞鈴提踵"
@@ -1461,7 +1461,7 @@
   "de": "Wadenheben mit Bändern",
   "es": "Elevación de talones con bandas",
   "fr": "Extension des mollets avec élastiques",
-  "nl": "Kuitheffen met banden",
+  "nl": "Calf raise met banden",
   "pt-BR": "Panturrilha com elásticos",
   "zh-Hans": "弹力带提踵",
   "zh-Hant": "彈力帶提踵"
@@ -1551,7 +1551,7 @@
   "de": "Trizepsstrecken mit Kettengriffen",
   "es": "Extensión de tríceps con asas y cadenas",
   "fr": "Extension triceps avec poignées et chaînes",
-  "nl": "Tricepsstrekken met kettinghandvatten",
+  "nl": "Triceps extension met kettinghandvatten",
   "pt-BR": "Extensão de tríceps com alças e correntes",
   "zh-Hans": "铁链把手臂屈伸",
   "zh-Hant": "鐵鏈把手臂屈伸"
@@ -1812,7 +1812,7 @@
   "de": "Enges Latziehen zur Brust",
   "es": "Jalón al pecho con agarre cerrado",
   "fr": "Tirage poitrine prise serrée",
-  "nl": "Smalle pulldown naar de borst",
+  "nl": "Smalle lat pulldown naar de borst",
   "pt-BR": "Puxada frontal com pegada fechada",
   "zh-Hans": "窄握胸前下拉",
   "zh-Hant": "窄握胸前下拉"
@@ -1857,7 +1857,7 @@
   "de": "Konzentrationscurls",
   "es": "Curl de concentración",
   "fr": "Curl concentré",
-  "nl": "Concentratiecurls",
+  "nl": "Concentration curls",
   "pt-BR": "Rosca concentrada",
   "zh-Hans": "集中弯举",
   "zh-Hant": "集中彎舉"
@@ -1866,7 +1866,7 @@
   "de": "Hammercurl über Kreuz",
   "es": "Curl martillo cruzado",
   "fr": "Curl marteau croisé",
-  "nl": "Gekruiste hamercurl",
+  "nl": "Gekruiste hammer curl",
   "pt-BR": "Rosca martelo cruzada",
   "zh-Hans": "交叉锤式弯举",
   "zh-Hant": "交叉錘式彎舉"
@@ -1874,7 +1874,7 @@
  "Cross Over - With Bands": {
   "de": "Crossover mit Bändern",
   "es": "Cruce con bandas",
-  "fr": "Croisé avec élastiques",
+  "fr": "Écarté debout avec élastiques",
   "nl": "Crossover met banden",
   "pt-BR": "Crossover com elásticos",
   "zh-Hans": "弹力带夹胸",
@@ -1983,7 +1983,7 @@
   "de": "Negativbankdrücken mit Langhantel",
   "es": "Press declinado con barra",
   "fr": "Développé décliné à la barre",
-  "nl": "Aflopend bankdrukken met halterstang",
+  "nl": "Decline bankdrukken met halterstang",
   "pt-BR": "Supino declinado com barra",
   "zh-Hans": "下斜杠铃卧推",
   "zh-Hant": "下斜槓鈴臥推"
@@ -1992,7 +1992,7 @@
   "de": "Enges Negativbankdrücken mit Skullcrusher",
   "es": "Press declinado cerrado a rompecráneos",
   "fr": "Développé décliné serré et barre au front",
-  "nl": "Smal aflopend bankdrukken naar skull crusher",
+  "nl": "Smal decline bankdrukken naar skull crusher",
   "pt-BR": "Supino declinado fechado com tríceps testa",
   "zh-Hans": "下斜窄握卧推接臂屈伸",
   "zh-Hant": "下斜窄握臥推接臂屈伸"
@@ -2010,34 +2010,34 @@
   "de": "Negativbankdrücken mit Kurzhanteln",
   "es": "Press declinado con mancuernas",
   "fr": "Développé décliné aux haltères",
-  "nl": "Aflopend bankdrukken met dumbbells",
+  "nl": "Decline bankdrukken met dumbbells",
   "pt-BR": "Supino declinado com halteres",
   "zh-Hans": "下斜哑铃卧推",
   "zh-Hant": "下斜啞鈴臥推"
  },
  "Decline Dumbbell Flyes": {
-  "de": "Kurzhantel-Flys auf der Negativbank",
+  "de": "Fliegende mit Kurzhanteln auf der Negativbank",
   "es": "Aperturas declinadas con mancuernas",
   "fr": "Écartés déclinés aux haltères",
-  "nl": "Dumbbellflys op de aflopende bank",
+  "nl": "Dumbbell flys op de aflopende bank",
   "pt-BR": "Crucifixo declinado com halteres",
   "zh-Hans": "下斜哑铃飞鸟",
   "zh-Hant": "下斜啞鈴飛鳥"
  },
  "Decline Dumbbell Triceps Extension": {
-  "de": "Trizepsstrecken mit Kurzhanteln auf der Negativbank",
-  "es": "Extensión de tríceps declinada con mancuernas",
+  "de": "Stirndrücken mit Kurzhanteln auf der Negativbank",
+  "es": "Press francés declinado con mancuernas",
   "fr": "Extension triceps déclinée aux haltères",
-  "nl": "Tricepsstrekken met dumbbells op de aflopende bank",
+  "nl": "Triceps extension met dumbbells op de aflopende bank",
   "pt-BR": "Tríceps testa declinado com halteres",
   "zh-Hans": "下斜哑铃臂屈伸",
   "zh-Hant": "下斜啞鈴臂屈伸"
  },
  "Decline EZ Bar Triceps Extension": {
-  "de": "Trizepsstrecken mit SZ-Stange auf der Negativbank",
-  "es": "Extensión de tríceps declinada con barra Z",
+  "de": "Stirndrücken mit SZ-Stange auf der Negativbank",
+  "es": "Press francés declinado con barra Z",
   "fr": "Extension triceps déclinée à la barre EZ",
-  "nl": "Tricepsstrekken met EZ-stang op de aflopende bank",
+  "nl": "Triceps extension met EZ-stang op de aflopende bank",
   "pt-BR": "Tríceps testa declinado com barra W",
   "zh-Hans": "下斜曲杆臂屈伸",
   "zh-Hant": "下斜曲杆臂屈伸"
@@ -2073,7 +2073,7 @@
   "de": "Negativbankdrücken an der Multipresse",
   "es": "Press de banca declinado en multipower",
   "fr": "Développé couché décliné à la Smith machine",
-  "nl": "Aflopend bankdrukken aan de Smith-machine",
+  "nl": "Decline bankdrukken aan de Smith-machine",
   "pt-BR": "Supino reto declinado no Smith",
   "zh-Hans": "史密斯机下斜卧推",
   "zh-Hant": "史密斯機下斜臥推"
@@ -2101,7 +2101,7 @@
   "es": "Máquina de fondos",
   "fr": "Machine à dips",
   "nl": "Dipapparaat",
-  "pt-BR": "Máquina de mergulho",
+  "pt-BR": "Paralelas na máquina",
   "zh-Hans": "臂屈伸机",
   "zh-Hant": "臂屈伸機"
  },
@@ -2110,18 +2110,18 @@
   "es": "Fondos para pecho",
   "fr": "Dips, version pectoraux",
   "nl": "Dips, borstvariant",
-  "pt-BR": "Mergulho para peito",
+  "pt-BR": "Paralelas para peito",
   "zh-Hans": "胸部双杠臂屈伸",
-  "zh-Hant": "胸部雙槓臂屈伸"
+  "zh-Hant": "胸部雙槓撐體"
  },
  "Dips - Triceps Version": {
   "de": "Dips, Trizepsvariante",
   "es": "Fondos para tríceps",
   "fr": "Dips, version triceps",
   "nl": "Dips, tricepsvariant",
-  "pt-BR": "Mergulho para tríceps",
+  "pt-BR": "Paralelas para tríceps",
   "zh-Hans": "三头双杠臂屈伸",
-  "zh-Hant": "三頭雙槓臂屈伸"
+  "zh-Hant": "三頭雙槓撐體"
  },
  "Donkey Calf Raises": {
   "de": "Eselwadenheben",
@@ -2268,10 +2268,10 @@
   "zh-Hant": "啞鈴地板臥推"
  },
  "Dumbbell Flyes": {
-  "de": "Kurzhantel-Flys",
+  "de": "Fliegende mit Kurzhanteln",
   "es": "Aperturas con mancuernas",
   "fr": "Écartés aux haltères",
-  "nl": "Dumbbellflys",
+  "nl": "Dumbbell flys",
   "pt-BR": "Crucifixo com halteres",
   "zh-Hans": "哑铃飞鸟",
   "zh-Hant": "啞鈴飛鳥"
@@ -2280,7 +2280,7 @@
   "de": "Rudern mit Kurzhanteln auf der Schrägbank",
   "es": "Remo en banco inclinado con mancuernas",
   "fr": "Rowing sur banc incliné aux haltères",
-  "nl": "Roeien met dumbbells op de schuine bank",
+  "nl": "Row met dumbbells op de schuine bank",
   "pt-BR": "Remada no banco inclinado com halteres",
   "zh-Hans": "上斜哑铃划船",
   "zh-Hant": "上斜啞鈴划船"
@@ -2343,16 +2343,16 @@
   "de": "Einarmiges Schulterdrücken mit Kurzhantel",
   "es": "Press de hombros a un brazo con mancuerna",
   "fr": "Développé épaules à un bras avec haltère",
-  "nl": "Schouderdrukken met één dumbbell",
+  "nl": "Shoulder press met één dumbbell",
   "pt-BR": "Desenvolvimento unilateral com halter",
   "zh-Hans": "单臂哑铃肩部推举",
-  "zh-Hant": "單臂啞鈴肩部推舉"
+  "zh-Hant": "單臂啞鈴肩推"
  },
  "Dumbbell One-Arm Triceps Extension": {
   "de": "Einarmiges Trizepsstrecken mit Kurzhantel",
   "es": "Extensión de tríceps a un brazo con mancuerna",
   "fr": "Extension triceps à un bras avec haltère",
-  "nl": "Tricepsstrekken met één dumbbell",
+  "nl": "Triceps extension met één dumbbell",
   "pt-BR": "Extensão de tríceps unilateral com halter",
   "zh-Hans": "单臂哑铃臂屈伸",
   "zh-Hant": "單臂啞鈴臂屈伸"
@@ -2415,7 +2415,7 @@
   "de": "Einbeiniges Wadenheben mit Kurzhantel, sitzend",
   "es": "Elevación de talón sentado a una pierna con mancuerna",
   "fr": "Extension du mollet assis sur une jambe avec haltère",
-  "nl": "Kuitheffen met één been en dumbbell, zittend",
+  "nl": "Calf raise met één been en dumbbell, zittend",
   "pt-BR": "Panturrilha sentado unilateral com halter",
   "zh-Hans": "坐姿单腿哑铃提踵",
   "zh-Hant": "坐姿單腿啞鈴提踵"
@@ -2424,10 +2424,10 @@
   "de": "Schulterdrücken mit Kurzhanteln",
   "es": "Press de hombros con mancuernas",
   "fr": "Développé épaules aux haltères",
-  "nl": "Schouderdrukken met dumbbells",
+  "nl": "Shoulder press met dumbbells",
   "pt-BR": "Desenvolvimento com halteres",
   "zh-Hans": "哑铃肩部推举",
-  "zh-Hant": "啞鈴肩部推舉"
+  "zh-Hant": "啞鈴肩推"
  },
  "Dumbbell Shrug": {
   "de": "Schulterheben mit Kurzhanteln",
@@ -2478,7 +2478,7 @@
   "de": "Trizepsstrecken mit Kurzhanteln, Obergriff",
   "es": "Extensión de tríceps con mancuernas, agarre prono",
   "fr": "Extension triceps aux haltères, prise pronation",
-  "nl": "Tricepsstrekken met dumbbells, bovengreep",
+  "nl": "Triceps extension met dumbbells, bovengreep",
   "pt-BR": "Extensão de tríceps com halteres, pegada pronada",
   "zh-Hans": "正握哑铃臂屈伸",
   "zh-Hant": "正握啞鈴臂屈伸"
@@ -2559,7 +2559,7 @@
   "de": "Erhöhtes Rudern am Kabelzug",
   "es": "Remo elevado en polea",
   "fr": "Tirage surélevé à la poulie",
-  "nl": "Verhoogd kabelroeien",
+  "nl": "Verhoogde cable row",
   "pt-BR": "Remada elevada na polia",
   "zh-Hans": "垫高绳索划船",
   "zh-Hant": "墊高繩索划船"
@@ -2629,12 +2629,12 @@
  },
  "Face Pull": {
   "de": "Face Pull",
-  "es": "Tirón a la cara",
+  "es": "Face pull",
   "fr": "Face pull",
   "nl": "Face pull",
   "pt-BR": "Face pull",
   "zh-Hans": "面拉",
-  "zh-Hant": "面拉"
+  "zh-Hant": "臉拉"
  },
  "Farmer's Walk": {
   "de": "Farmer’s Walk",
@@ -2664,10 +2664,10 @@
   "zh-Hant": "手指彎舉"
  },
  "Flat Bench Cable Flyes": {
-  "de": "Kabel-Flys auf der Flachbank",
+  "de": "Fliegende am Kabelzug auf der Flachbank",
   "es": "Aperturas en polea en banco plano",
   "fr": "Écartés couchés à la poulie",
-  "nl": "Kabelflys op de vlakke bank",
+  "nl": "Cable flys op de vlakke bank",
   "pt-BR": "Crucifixo reto na polia",
   "zh-Hans": "平板绳索飞鸟",
   "zh-Hant": "平板繩索飛鳥"
@@ -2917,7 +2917,7 @@
  },
  "Full Range-Of-Motion Lat Pulldown": {
   "de": "Latziehen mit vollem Bewegungsumfang",
-  "es": "Jalón con recorrido completo",
+  "es": "Jalón al pecho con recorrido completo",
   "fr": "Tirage vertical, amplitude complète",
   "nl": "Lat pulldown met volledig bereik",
   "pt-BR": "Puxada com amplitude completa",
@@ -3027,7 +3027,7 @@
   "de": "Hammercurls",
   "es": "Curl martillo",
   "fr": "Curl marteau",
-  "nl": "Hamercurls",
+  "nl": "Hammer curls",
   "pt-BR": "Rosca martelo",
   "zh-Hans": "锤式弯举",
   "zh-Hant": "錘式彎舉"
@@ -3036,7 +3036,7 @@
   "de": "Schrägbankdrücken mit Kurzhanteln im Hammergriff",
   "es": "Press inclinado con mancuernas, agarre martillo",
   "fr": "Développé incliné aux haltères, prise marteau",
-  "nl": "Schuin bankdrukken met dumbbells, hamergreep",
+  "nl": "Incline bankdrukken met dumbbells, hamergreep",
   "pt-BR": "Supino inclinado com halteres, pegada martelo",
   "zh-Hans": "锤式握上斜哑铃卧推",
   "zh-Hant": "錘式握上斜啞鈴臥推"
@@ -3117,7 +3117,7 @@
   "de": "Beinheben im Hang",
   "es": "Elevación de piernas colgado",
   "fr": "Relevé de jambes suspendu",
-  "nl": "Hangend benen heffen",
+  "nl": "Hanging leg raise",
   "pt-BR": "Elevação de pernas na barra",
   "zh-Hans": "悬垂举腿",
   "zh-Hant": "懸垂舉腿"
@@ -3270,7 +3270,7 @@
   "de": "Trizepsstrecken mit Langhantel auf der Schrägbank",
   "es": "Extensión de tríceps inclinada con barra",
   "fr": "Extension triceps inclinée à la barre",
-  "nl": "Tricepsstrekken met halterstang op de schuine bank",
+  "nl": "Triceps extension met halterstang op de schuine bank",
   "pt-BR": "Tríceps testa inclinado com barra",
   "zh-Hans": "上斜杠铃臂屈伸",
   "zh-Hant": "上斜槓鈴臂屈伸"
@@ -3279,7 +3279,7 @@
   "de": "Rudern bäuchlings auf der Schrägbank",
   "es": "Remo tumbado en banco inclinado",
   "fr": "Rowing allongé sur banc incliné",
-  "nl": "Roeien liggend op de schuine bank",
+  "nl": "Row liggend op de schuine bank",
   "pt-BR": "Remada apoiada no banco inclinado",
   "zh-Hans": "俯卧斜凳划船",
   "zh-Hant": "俯臥斜凳划船"
@@ -3288,7 +3288,7 @@
   "de": "Brustdrücken am Kabelzug auf der Schrägbank",
   "es": "Press de pecho inclinado en polea",
   "fr": "Développé incliné à la poulie",
-  "nl": "Schuin borstdrukken aan de kabel",
+  "nl": "Incline chest press aan de kabel",
   "pt-BR": "Supino inclinado na polia",
   "zh-Hans": "上斜绳索推胸",
   "zh-Hant": "上斜繩索推胸"
@@ -3297,7 +3297,7 @@
   "de": "Kabel-Fly auf der Schrägbank",
   "es": "Apertura inclinada en polea",
   "fr": "Écarté incliné à la poulie",
-  "nl": "Kabelfly op de schuine bank",
+  "nl": "Cable fly op de schuine bank",
   "pt-BR": "Crucifixo inclinado na polia",
   "zh-Hans": "上斜绳索飞鸟",
   "zh-Hant": "上斜繩索飛鳥"
@@ -3306,7 +3306,7 @@
   "de": "Schrägbankdrücken mit Kurzhanteln im Neutralgriff",
   "es": "Press inclinado con mancuernas y agarre neutro",
   "fr": "Développé incliné aux haltères, prise neutre",
-  "nl": "Schuin bankdrukken met dumbbells, neutrale greep",
+  "nl": "Incline bankdrukken met dumbbells, neutrale greep",
   "pt-BR": "Supino inclinado com halteres, pegada neutra",
   "zh-Hans": "哑铃上斜对握推举",
   "zh-Hant": "啞鈴上斜對握推舉"
@@ -3321,19 +3321,19 @@
   "zh-Hant": "上斜啞鈴彎舉"
  },
  "Incline Dumbbell Flyes": {
-  "de": "Kurzhantel-Flys auf der Schrägbank",
+  "de": "Fliegende mit Kurzhanteln auf der Schrägbank",
   "es": "Aperturas inclinadas con mancuernas",
   "fr": "Écartés inclinés aux haltères",
-  "nl": "Dumbbellflys op de schuine bank",
+  "nl": "Dumbbell flys op de schuine bank",
   "pt-BR": "Crucifixo inclinado com halteres",
   "zh-Hans": "上斜哑铃飞鸟",
   "zh-Hant": "上斜啞鈴飛鳥"
  },
  "Incline Dumbbell Flyes - With A Twist": {
-  "de": "Kurzhantel-Flys auf der Schrägbank mit Drehung",
+  "de": "Fliegende mit Kurzhanteln auf der Schrägbank mit Drehung",
   "es": "Aperturas inclinadas con mancuernas y giro",
   "fr": "Écartés inclinés aux haltères avec rotation",
-  "nl": "Dumbbellflys op de schuine bank met draai",
+  "nl": "Dumbbell flys op de schuine bank met draai",
   "pt-BR": "Crucifixo inclinado com halteres e rotação",
   "zh-Hans": "上斜哑铃旋转飞鸟",
   "zh-Hant": "上斜啞鈴旋轉飛鳥"
@@ -3342,16 +3342,16 @@
   "de": "Schrägbankdrücken mit Kurzhanteln",
   "es": "Press inclinado con mancuernas",
   "fr": "Développé incliné aux haltères",
-  "nl": "Schuin bankdrukken met dumbbells",
+  "nl": "Incline bankdrukken met dumbbells",
   "pt-BR": "Supino inclinado com halteres",
-  "zh-Hans": "上斜哑铃推举",
-  "zh-Hant": "上斜啞鈴推舉"
+  "zh-Hans": "上斜哑铃卧推",
+  "zh-Hant": "上斜啞鈴臥推"
  },
  "Incline Hammer Curls": {
   "de": "Hammercurls auf der Schrägbank",
   "es": "Curl martillo inclinado",
   "fr": "Curl marteau incliné",
-  "nl": "Hamercurls op de schuine bank",
+  "nl": "Hammer curls op de schuine bank",
   "pt-BR": "Rosca martelo inclinada",
   "zh-Hans": "上斜锤式弯举",
   "zh-Hant": "上斜錘式彎舉"
@@ -3792,7 +3792,7 @@
   "de": "Kabel-Crunch kniend mit wechselnder Drehung",
   "es": "Abdominal en polea de rodillas con giros alternos",
   "fr": "Crunch à la poulie à genoux avec rotations alternées",
-  "nl": "Kabelcrunch knielend met afwisselende draai",
+  "nl": "Cable crunch knielend met afwisselende draai",
   "pt-BR": "Abdominal na polia ajoelhado com giros alternados",
   "zh-Hans": "跪姿绳索交替转体卷腹",
   "zh-Hant": "跪姿繩索交替轉體捲腹"
@@ -3801,16 +3801,16 @@
   "de": "Schulterdrücken am Kabelzug, kniend",
   "es": "Press de hombros en polea de rodillas",
   "fr": "Développé épaules à la poulie, à genoux",
-  "nl": "Schouderdrukken aan de kabel, knielend",
+  "nl": "Shoulder press aan de kabel, knielend",
   "pt-BR": "Desenvolvimento na polia ajoelhado",
   "zh-Hans": "跪姿绳索肩部推举",
-  "zh-Hant": "跪姿繩索肩部推舉"
+  "zh-Hant": "跪姿繩索肩推"
  },
  "Kneeling Cable Triceps Extension": {
   "de": "Trizepsstrecken am Kabelzug, kniend",
   "es": "Extensión de tríceps en polea de rodillas",
   "fr": "Extension triceps à la poulie, à genoux",
-  "nl": "Tricepsstrekken aan de kabel, knielend",
+  "nl": "Triceps extension aan de kabel, knielend",
   "pt-BR": "Extensão de tríceps na polia ajoelhado",
   "zh-Hans": "跪姿绳索臂屈伸",
   "zh-Hant": "跪姿繩索臂屈伸"
@@ -3828,7 +3828,7 @@
   "de": "Rudern am hohen Kabelzug, kniend",
   "es": "Remo de rodillas en polea alta",
   "fr": "Rowing à genoux à la poulie haute",
-  "nl": "Roeien aan de hoge kabel, knielend",
+  "nl": "Row aan de hoge kabel, knielend",
   "pt-BR": "Remada na polia alta ajoelhado",
   "zh-Hans": "跪姿高位绳索划船",
   "zh-Hant": "跪姿高位繩索划船"
@@ -3855,7 +3855,7 @@
   "de": "Einarmiges Rudern am hohen Kabelzug, kniend",
   "es": "Remo de rodillas a un brazo en polea alta",
   "fr": "Rowing à genoux à un bras à la poulie haute",
-  "nl": "Roeien met één arm aan de hoge kabel, knielend",
+  "nl": "Row met één arm aan de hoge kabel, knielend",
   "pt-BR": "Remada unilateral na polia alta ajoelhado",
   "zh-Hans": "跪姿单臂高位绳索划船",
   "zh-Hant": "跪姿單臂高位繩索划船"
@@ -3954,10 +3954,10 @@
   "de": "Beinpresse",
   "es": "Prensa de piernas",
   "fr": "Presse à cuisses",
-  "nl": "Legpress",
+  "nl": "Leg press",
   "pt-BR": "Leg press",
   "zh-Hans": "腿举",
-  "zh-Hant": "腿舉"
+  "zh-Hant": "腿推"
  },
  "Leg Pull-In": {
   "de": "Beineinziehen",
@@ -4008,7 +4008,7 @@
   "de": "Negativ-Brustpresse mit Hebel",
   "es": "Press declinado en máquina de palanca",
   "fr": "Développé décliné à la machine à levier",
-  "nl": "Aflopende chest press aan de hefboommachine",
+  "nl": "Decline chest press aan de hefboommachine",
   "pt-BR": "Supino declinado na máquina de alavanca",
   "zh-Hans": "杠杆器械下斜推胸",
   "zh-Hant": "槓桿器械下斜推胸"
@@ -4026,7 +4026,7 @@
   "de": "Schräg-Brustpresse mit Hebel",
   "es": "Press inclinado en máquina de palanca",
   "fr": "Développé incliné à la machine à levier",
-  "nl": "Schuine chest press aan de hefboommachine",
+  "nl": "Incline chest press aan de hefboommachine",
   "pt-BR": "Supino inclinado na máquina de alavanca",
   "zh-Hans": "杠杆器械上斜推胸",
   "zh-Hant": "槓桿器械上斜推胸"
@@ -4047,7 +4047,7 @@
   "nl": "Shoulder press aan de hefboommachine",
   "pt-BR": "Desenvolvimento na máquina de alavanca",
   "zh-Hans": "杠杆器械肩部推举",
-  "zh-Hant": "槓桿器械肩部推舉"
+  "zh-Hant": "槓桿器械肩推"
  },
  "Leverage Shrug": {
   "de": "Schulterheben an der Hebelmaschine",
@@ -4115,7 +4115,7 @@
  "Low Cable Crossover": {
   "de": "Cable Crossover von unten",
   "es": "Cruce de poleas bajas",
-  "fr": "Croisé à la poulie basse",
+  "fr": "Écarté à la poulie basse vis-à-vis",
   "nl": "Cable crossover van onderaf",
   "pt-BR": "Crossover na polia baixa",
   "zh-Hans": "低位绳索夹胸",
@@ -4125,7 +4125,7 @@
   "de": "Trizepsstrecken am tiefen Kabelzug",
   "es": "Extensión de tríceps en polea baja",
   "fr": "Extension triceps à la poulie basse",
-  "nl": "Tricepsstrekken aan de lage kabel",
+  "nl": "Triceps extension aan de lage kabel",
   "pt-BR": "Extensão de tríceps na polia baixa",
   "zh-Hans": "低位绳索臂屈伸",
   "zh-Hant": "低位繩索臂屈伸"
@@ -4134,7 +4134,7 @@
   "de": "Rudern zum Hals am tiefen Kabelzug",
   "es": "Remo al cuello en polea baja",
   "fr": "Tirage vers le cou à la poulie basse",
-  "nl": "Roeien naar de nek aan de lage kabel",
+  "nl": "Row naar de nek aan de lage kabel",
   "pt-BR": "Remada ao pescoço na polia baixa",
   "zh-Hans": "低位绳索划船至颈部",
   "zh-Hant": "低位繩索划船至頸部"
@@ -4197,7 +4197,7 @@
   "de": "Rudern im Liegen mit gebogener Stange",
   "es": "Remo tumbado con barra curva",
   "fr": "Rowing allongé à la barre cambrée",
-  "nl": "Roeien met gebogen stang, liggend",
+  "nl": "Row met gebogen stang, liggend",
   "pt-BR": "Remada deitado com barra curva",
   "zh-Hans": "俯卧弧形杠划船",
   "zh-Hant": "俯臥弧形槓划船"
@@ -4215,7 +4215,7 @@
   "de": "Enges Trizepsstrecken mit Langhantel hinter dem Kopf, liegend",
   "es": "Extensión de tríceps tumbado tras la cabeza con barra, agarre cerrado",
   "fr": "Extension triceps allongé derrière la tête à la barre, prise serrée",
-  "nl": "Smal tricepsstrekken achter het hoofd met halterstang, liggend",
+  "nl": "Smalle triceps extension achter het hoofd met halterstang, liggend",
   "pt-BR": "Tríceps testa atrás da cabeça com barra, pegada fechada",
   "zh-Hans": "仰卧窄握杠铃头后臂屈伸",
   "zh-Hant": "仰臥窄握槓鈴頭後臂屈伸"
@@ -4224,7 +4224,7 @@
   "de": "Enges Trizepsdrücken zum Kinn mit Langhantel, liegend",
   "es": "Press de tríceps tumbado al mentón con barra, agarre cerrado",
   "fr": "Extension triceps allongé vers le menton à la barre, prise serrée",
-  "nl": "Liggend tricepsdrukken naar de kin met halterstang, smal",
+  "nl": "Liggende triceps press naar de kin met halterstang, smal",
   "pt-BR": "Tríceps deitado até o queixo com barra, pegada fechada",
   "zh-Hans": "仰卧窄握杠铃至下颌臂屈伸",
   "zh-Hant": "仰臥窄握槓鈴至下頜臂屈伸"
@@ -4239,10 +4239,10 @@
   "zh-Hant": "仰臥跨腿伸展"
  },
  "Lying Dumbbell Tricep Extension": {
-  "de": "Trizepsstrecken im Liegen mit Kurzhanteln",
-  "es": "Extensión de tríceps tumbado con mancuernas",
+  "de": "Stirndrücken mit Kurzhanteln",
+  "es": "Press francés con mancuernas",
   "fr": "Extension triceps allongé aux haltères",
-  "nl": "Tricepsstrekken met dumbbells, liggend",
+  "nl": "Triceps extension met dumbbells, liggend",
   "pt-BR": "Tríceps testa com halteres",
   "zh-Hans": "仰卧哑铃臂屈伸",
   "zh-Hant": "仰臥啞鈴臂屈伸"
@@ -4356,13 +4356,13 @@
   "zh-Hant": "俯臥T槓划船"
  },
  "Lying Triceps Press": {
-  "de": "Trizepsdrücken im Liegen",
-  "es": "Press de tríceps tumbado",
-  "fr": "Extension triceps allongé",
-  "nl": "Tricepsdrukken, liggend",
+  "de": "Stirndrücken (French Press)",
+  "es": "Press francés",
+  "fr": "Barre au front",
+  "nl": "Skull crusher",
   "pt-BR": "Tríceps testa deitado",
-  "zh-Hans": "仰卧三头推举",
-  "zh-Hant": "仰臥三頭推舉"
+  "zh-Hans": "仰卧杠铃臂屈伸",
+  "zh-Hant": "仰臥三頭肌屈伸"
  },
  "Machine Back Extension": {
   "de": "Rückenstrecken an der Maschine",
@@ -4395,7 +4395,7 @@
   "de": "Brustgestütztes Rudern an der Maschine",
   "es": "Remo con pecho apoyado en máquina",
   "fr": "Rowing poitrine appuyée à la machine",
-  "nl": "Roeien met borststeun aan het apparaat",
+  "nl": "Row met borststeun aan het apparaat",
   "pt-BR": "Remada com peito apoiado na máquina",
   "zh-Hans": "器械胸托划船",
   "zh-Hant": "器械胸託划船"
@@ -4404,7 +4404,7 @@
   "de": "Divergierendes Rudern an der Maschine",
   "es": "Remo divergente en máquina",
   "fr": "Rowing divergent à la machine",
-  "nl": "Divergerend roeien aan het apparaat",
+  "nl": "Divergerende row aan het apparaat",
   "pt-BR": "Remada divergente na máquina",
   "zh-Hans": "器械分动式划船",
   "zh-Hant": "器械分動式划船"
@@ -4440,7 +4440,7 @@
   "de": "Horizontales Wadenheben an der Maschine",
   "es": "Elevación de talones horizontal en máquina",
   "fr": "Extension des mollets horizontale à la machine",
-  "nl": "Horizontaal kuitheffen aan het apparaat",
+  "nl": "Horizontale calf raise aan het apparaat",
   "pt-BR": "Panturrilha horizontal na máquina",
   "zh-Hans": "器械水平提踵",
   "zh-Hant": "器械水平提踵"
@@ -4503,7 +4503,7 @@
   "de": "Rudern an der Maschine, sitzend",
   "es": "Remo sentado en máquina",
   "fr": "Rowing assis à la machine",
-  "nl": "Roeien aan het apparaat, zittend",
+  "nl": "Row aan het apparaat, zittend",
   "pt-BR": "Remada sentado na máquina",
   "zh-Hans": "器械坐姿划船",
   "zh-Hant": "器械坐姿划船"
@@ -4512,10 +4512,10 @@
   "de": "Schulterdrücken an der Maschine",
   "es": "Press de hombros en máquina",
   "fr": "Développé épaules à la machine",
-  "nl": "Schouderdrukken aan het apparaat",
+  "nl": "Shoulder press aan het apparaat",
   "pt-BR": "Desenvolvimento na máquina",
   "zh-Hans": "器械肩部推举",
-  "zh-Hant": "器械肩部推舉"
+  "zh-Hant": "器械肩推"
  },
  "Machine Squat Press": {
   "de": "Kniebeugenpresse an der Maschine",
@@ -4566,7 +4566,7 @@
   "de": "Trizepsstrecken an der Maschine",
   "es": "Extensión de tríceps en máquina",
   "fr": "Extension triceps à la machine",
-  "nl": "Tricepsstrekken aan het apparaat",
+  "nl": "Triceps extension aan het apparaat",
   "pt-BR": "Extensão de tríceps na máquina",
   "zh-Hans": "器械臂屈伸",
   "zh-Hant": "器械臂屈伸"
@@ -4683,10 +4683,10 @@
   "de": "Beinpresse mit engem Stand",
   "es": "Prensa de piernas con postura estrecha",
   "fr": "Presse à cuisses pieds serrés",
-  "nl": "Legpress met smalle stand",
+  "nl": "Leg press met smalle stand",
   "pt-BR": "Leg press com pés juntos",
   "zh-Hans": "窄站距腿举",
-  "zh-Hant": "窄站距腿舉"
+  "zh-Hant": "窄站距腿推"
  },
  "Narrow Stance Squats": {
   "de": "Enge Kniebeugen",
@@ -4816,9 +4816,9 @@
  },
  "One Arm Lat Pulldown": {
   "de": "Einarmiges Latziehen",
-  "es": "Jalón a un brazo",
+  "es": "Jalón al pecho a un brazo",
   "fr": "Tirage vertical à un bras",
-  "nl": "Pulldown met één arm",
+  "nl": "Lat pulldown met één arm",
   "pt-BR": "Puxada unilateral",
   "zh-Hans": "单臂高位下拉",
   "zh-Hant": "單臂高位下拉"
@@ -4827,7 +4827,7 @@
   "de": "Einarmiges Trizepsstrecken mit Kurzhantel, Obergriff",
   "es": "Extensión de tríceps a un brazo con mancuerna, agarre prono",
   "fr": "Extension triceps à un bras avec haltère, prise pronation",
-  "nl": "Tricepsstrekken met één dumbbell, bovengreep",
+  "nl": "Triceps extension met één dumbbell, bovengreep",
   "pt-BR": "Extensão de tríceps unilateral com halter, pegada pronada",
   "zh-Hans": "单臂正握哑铃臂屈伸",
   "zh-Hant": "單臂正握啞鈴臂屈伸"
@@ -4836,7 +4836,7 @@
   "de": "Einarmiges Trizepsstrecken mit Kurzhantel, Untergriff",
   "es": "Extensión de tríceps a un brazo con mancuerna, agarre supino",
   "fr": "Extension triceps à un bras avec haltère, prise supination",
-  "nl": "Tricepsstrekken met één dumbbell, ondergreep",
+  "nl": "Triceps extension met één dumbbell, ondergreep",
   "pt-BR": "Extensão de tríceps unilateral com halter, pegada supinada",
   "zh-Hans": "单臂反握哑铃臂屈伸",
   "zh-Hant": "單臂反握啞鈴臂屈伸"
@@ -4881,7 +4881,7 @@
   "de": "Vorgebeugtes einarmiges Rudern am Kabelzug",
   "es": "Remo inclinado a un brazo en polea",
   "fr": "Rowing buste penché à un bras à la poulie",
-  "nl": "Voorovergebogen kabelroeien met één arm",
+  "nl": "Bent-over cable row met één arm",
   "pt-BR": "Remada curvada unilateral na polia",
   "zh-Hans": "俯身单臂绳索划船",
   "zh-Hant": "俯身單臂繩索划船"
@@ -4890,8 +4890,8 @@
   "de": "Einarmiges Rudern mit Kurzhantel",
   "es": "Remo a un brazo con mancuerna",
   "fr": "Rowing à un bras avec haltère",
-  "nl": "Roeien met één dumbbell",
-  "pt-BR": "Remada unilateral com halter",
+  "nl": "Row met één dumbbell",
+  "pt-BR": "Remada serrote com halter",
   "zh-Hans": "单臂哑铃划船",
   "zh-Hant": "單臂啞鈴划船"
  },
@@ -4899,7 +4899,7 @@
   "de": "Einarmiger Kurzhantel-Fly auf der Flachbank",
   "es": "Apertura a un brazo con mancuerna en banco plano",
   "fr": "Écarté couché à un bras avec haltère",
-  "nl": "Dumbbellfly met één arm op de vlakke bank",
+  "nl": "Dumbbell fly met één arm op de vlakke bank",
   "pt-BR": "Crucifixo reto unilateral com halter",
   "zh-Hans": "平板单臂哑铃飞鸟",
   "zh-Hant": "平板單臂啞鈴飛鳥"
@@ -4989,7 +4989,7 @@
   "de": "Einarmiges Rudern mit Kettlebell",
   "es": "Remo a un brazo con pesa rusa",
   "fr": "Rowing à un bras avec kettlebell",
-  "nl": "Roeien met één kettlebell",
+  "nl": "Row met één kettlebell",
   "pt-BR": "Remada unilateral com kettlebell",
   "zh-Hans": "单臂壶铃划船",
   "zh-Hant": "單臂壺鈴划船"
@@ -5034,7 +5034,7 @@
   "de": "Einarmiges Rudern an der Langhantelstange",
   "es": "Remo a un brazo con barra anclada",
   "fr": "Rowing à un bras à la barre ancrée",
-  "nl": "Roeien met één arm aan de lange stang",
+  "nl": "Row met één arm aan de lange stang",
   "pt-BR": "Remada unilateral com barra ancorada",
   "zh-Hans": "单臂长杆划船",
   "zh-Hant": "單臂長杆划船"
@@ -5088,7 +5088,7 @@
   "de": "Einbeiniger Kickback am Kabelzug",
   "es": "Patada de glúteo a una pierna en polea",
   "fr": "Kickback à la poulie sur une jambe",
-  "nl": "Kabelkickback met één been",
+  "nl": "Cable kickback met één been",
   "pt-BR": "Coice na polia unilateral",
   "zh-Hans": "单腿绳索后踢",
   "zh-Hant": "單腿繩索後踢"
@@ -5226,7 +5226,7 @@
   "nl": "Dips aan de dipstang",
   "pt-BR": "Mergulho nas paralelas",
   "zh-Hans": "双杠臂屈伸",
-  "zh-Hant": "雙槓臂屈伸"
+  "zh-Hant": "雙槓撐體"
  },
  "Pelvic Tilt Into Bridge": {
   "de": "Beckenkippen in die Brücke",
@@ -5298,7 +5298,7 @@
   "nl": "Plank",
   "pt-BR": "Prancha",
   "zh-Hans": "平板支撑",
-  "zh-Hant": "平板支撐"
+  "zh-Hant": "棒式"
  },
  "Plate Pinch": {
   "de": "Scheiben-Klemmgriff",
@@ -5439,7 +5439,7 @@
   "de": "Hammercurl mit Kurzhantel auf der Scottbank",
   "es": "Curl martillo en banco Scott",
   "fr": "Curl marteau au pupitre",
-  "nl": "Hamercurl op de scottbank",
+  "nl": "Hammer curl op de scottbank",
   "pt-BR": "Rosca martelo no banco Scott",
   "zh-Hans": "牧师凳锤式弯举",
   "zh-Hant": "牧師凳錘式彎舉"
@@ -5511,7 +5511,7 @@
   "de": "Liegestütz mit Seitstütz",
   "es": "Flexión con plancha lateral",
   "fr": "Pompe puis gainage latéral",
-  "nl": "Push-up naar zijwaartse plank",
+  "nl": "Push-up naar side plank",
   "pt-BR": "Flexão com prancha lateral",
   "zh-Hans": "俯卧撑转侧桥",
   "zh-Hant": "伏地挺身轉側橋"
@@ -5752,7 +5752,7 @@
  },
  "Reverse Flyes": {
   "de": "Reverse Flys",
-  "es": "Aperturas inversas",
+  "es": "Pájaros",
   "fr": "Oiseau",
   "nl": "Reverse flys",
   "pt-BR": "Crucifixo inverso",
@@ -5761,7 +5761,7 @@
  },
  "Reverse Flyes With External Rotation": {
   "de": "Reverse Flys mit Außenrotation",
-  "es": "Aperturas inversas con rotación externa",
+  "es": "Pájaros con rotación externa",
   "fr": "Oiseau avec rotation externe",
   "nl": "Reverse flys met exorotatie",
   "pt-BR": "Crucifixo inverso com rotação externa",
@@ -5772,7 +5772,7 @@
   "de": "Vorgebeugtes Rudern im Untergriff",
   "es": "Remo inclinado con agarre supino",
   "fr": "Rowing buste penché, prise supination",
-  "nl": "Voorovergebogen roeien met ondergreep",
+  "nl": "Bent-over row met ondergreep",
   "pt-BR": "Remada curvada com pegada supinada",
   "zh-Hans": "反握俯身划船",
   "zh-Hant": "反握俯身划船"
@@ -5797,7 +5797,7 @@
  },
  "Reverse Machine Flyes": {
   "de": "Reverse Butterfly an der Maschine",
-  "es": "Aperturas inversas en máquina",
+  "es": "Pájaros en máquina",
   "fr": "Oiseau à la machine",
   "nl": "Reverse fly aan het apparaat",
   "pt-BR": "Crucifixo inverso na máquina",
@@ -5871,7 +5871,7 @@
   "de": "Wippendes Wadenheben im Stehen",
   "es": "Elevación de talones de pie con balanceo",
   "fr": "Extension des mollets debout avec bascule",
-  "nl": "Wiegend kuitheffen, staand",
+  "nl": "Wiegende calf raise, staand",
   "pt-BR": "Panturrilha em pé com balanço",
   "zh-Hans": "站姿摇摆提踵",
   "zh-Hant": "站姿搖擺提踵"
@@ -5889,7 +5889,7 @@
   "de": "Rumänisches Kreuzheben",
   "es": "Peso muerto rumano",
   "fr": "Soulevé de terre roumain",
-  "nl": "Roemeense deadlift",
+  "nl": "Romanian deadlift",
   "pt-BR": "Levantamento terra romeno",
   "zh-Hans": "罗马尼亚硬拉",
   "zh-Hant": "羅馬尼亞硬舉"
@@ -5898,7 +5898,7 @@
   "de": "Rumänisches Defizit-Kreuzheben",
   "es": "Peso muerto rumano con déficit",
   "fr": "Soulevé de terre roumain en déficit",
-  "nl": "Roemeense deadlift met deficit",
+  "nl": "Romanian deadlift met deficit",
   "pt-BR": "Levantamento terra romeno com déficit",
   "zh-Hans": "垫高罗马尼亚硬拉",
   "zh-Hant": "墊高羅馬尼亞硬舉"
@@ -5934,7 +5934,7 @@
   "de": "Latdrücken mit gestreckten Armen und Seil",
   "es": "Jalón con brazos rectos y cuerda",
   "fr": "Tirage bras tendus à la corde",
-  "nl": "Pulldown met gestrekte armen en touw",
+  "nl": "Straight-arm pulldown met touw",
   "pt-BR": "Pulldown com braços estendidos e corda",
   "zh-Hans": "绳索把手直臂下拉",
   "zh-Hant": "繩索把手直臂下拉"
@@ -6030,7 +6030,7 @@
   "zh-Hant": "坐姿彈力帶腿彎舉"
  },
  "Seated Barbell Military Press": {
-  "de": "Militärdrücken mit Langhantel, sitzend",
+  "de": "Military Press mit Langhantel, sitzend",
   "es": "Press militar sentado con barra",
   "fr": "Développé militaire assis à la barre",
   "nl": "Military press met halterstang, zittend",
@@ -6051,7 +6051,7 @@
   "de": "Vorgebeugtes einarmiges Trizepsstrecken mit Kurzhantel, sitzend",
   "es": "Extensión de tríceps inclinado sentado a un brazo con mancuerna",
   "fr": "Extension triceps buste penché assis à un bras avec haltère",
-  "nl": "Voorovergebogen tricepsstrekken met één dumbbell, zittend",
+  "nl": "Voorovergebogen triceps extension met één dumbbell, zittend",
   "pt-BR": "Tríceps curvado sentado unilateral com halter",
   "zh-Hans": "坐姿俯身单臂哑铃臂屈伸",
   "zh-Hant": "坐姿俯身單臂啞鈴臂屈伸"
@@ -6069,7 +6069,7 @@
   "de": "Vorgebeugtes Trizepsstrecken mit Kurzhanteln, sitzend",
   "es": "Extensión de tríceps inclinado sentado con mancuernas",
   "fr": "Extension triceps buste penché assis aux haltères",
-  "nl": "Voorovergebogen tricepsstrekken met dumbbells, zittend",
+  "nl": "Voorovergebogen triceps extension met dumbbells, zittend",
   "pt-BR": "Tríceps curvado sentado com halteres",
   "zh-Hans": "坐姿俯身双臂哑铃臂屈伸",
   "zh-Hant": "坐姿俯身雙臂啞鈴臂屈伸"
@@ -6087,7 +6087,7 @@
   "de": "Rudern am Kabelzug, sitzend",
   "es": "Remo sentado en polea",
   "fr": "Tirage horizontal à la poulie",
-  "nl": "Kabelroeien, zittend",
+  "nl": "Seated cable row",
   "pt-BR": "Remada baixa na polia",
   "zh-Hans": "坐姿绳索划船",
   "zh-Hant": "坐姿繩索划船"
@@ -6096,16 +6096,16 @@
   "de": "Schulterdrücken am Kabelzug, sitzend",
   "es": "Press de hombros en polea sentado",
   "fr": "Développé épaules à la poulie, assis",
-  "nl": "Schouderdrukken aan de kabel, zittend",
+  "nl": "Shoulder press aan de kabel, zittend",
   "pt-BR": "Desenvolvimento na polia sentado",
   "zh-Hans": "坐姿绳索肩部推举",
-  "zh-Hant": "坐姿繩索肩部推舉"
+  "zh-Hant": "坐姿繩索肩推"
  },
  "Seated Calf Raise": {
   "de": "Wadenheben im Sitzen",
   "es": "Elevación de talones sentado",
   "fr": "Extension des mollets assis",
-  "nl": "Kuitheffen, zittend",
+  "nl": "Seated calf raise",
   "pt-BR": "Panturrilha sentado",
   "zh-Hans": "坐姿提踵",
   "zh-Hant": "坐姿提踵"
@@ -6123,7 +6123,7 @@
   "de": "Enger Konzentrationscurl mit Langhantel, sitzend",
   "es": "Curl de concentración sentado con barra, agarre cerrado",
   "fr": "Curl concentré assis à la barre, prise serrée",
-  "nl": "Smalle concentratiecurl met halterstang, zittend",
+  "nl": "Smalle concentration curl met halterstang, zittend",
   "pt-BR": "Rosca concentrada sentado com barra, pegada fechada",
   "zh-Hans": "坐姿窄握杠铃集中弯举",
   "zh-Hant": "坐姿窄握槓鈴集中彎舉"
@@ -6294,7 +6294,7 @@
   "de": "Einarmiges Rudern am Kabelzug, sitzend",
   "es": "Remo sentado a un brazo en polea",
   "fr": "Tirage horizontal à un bras à la poulie",
-  "nl": "Kabelroeien met één arm, zittend",
+  "nl": "Cable row met één arm, zittend",
   "pt-BR": "Remada baixa unilateral na polia",
   "zh-Hans": "坐姿单臂绳索划船",
   "zh-Hant": "坐姿單臂繩索划船"
@@ -6348,7 +6348,7 @@
   "de": "Trizepsdrücken im Sitzen",
   "es": "Press de tríceps sentado",
   "fr": "Extension triceps assis",
-  "nl": "Tricepsdrukken, zittend",
+  "nl": "Triceps press, zittend",
   "pt-BR": "Tríceps francês sentado",
   "zh-Hans": "坐姿三头推举",
   "zh-Hant": "坐姿三頭推舉"
@@ -6393,10 +6393,10 @@
   "de": "Schulterdrücken mit Bändern",
   "es": "Press de hombros con bandas",
   "fr": "Développé épaules avec élastiques",
-  "nl": "Schouderdrukken met banden",
+  "nl": "Shoulder press met banden",
   "pt-BR": "Desenvolvimento com elásticos",
   "zh-Hans": "弹力带肩部推举",
-  "zh-Hant": "彈力帶肩部推舉"
+  "zh-Hant": "彈力帶肩推"
  },
  "Shoulder Raise": {
   "de": "Schultern anheben",
@@ -6420,7 +6420,7 @@
   "de": "Seitstütz",
   "es": "Plancha lateral",
   "fr": "Gainage latéral",
-  "nl": "Zijwaartse plank",
+  "nl": "Side plank",
   "pt-BR": "Prancha lateral",
   "zh-Hans": "侧桥",
   "zh-Hant": "側橋"
@@ -6492,7 +6492,7 @@
   "de": "Seitstütz mit Kabelrudern",
   "es": "Plancha lateral con remo en polea",
   "fr": "Gainage latéral avec tirage à la poulie",
-  "nl": "Zijwaartse plank met kabelroeien",
+  "nl": "Side plank met cable row",
   "pt-BR": "Prancha lateral com remada na polia",
   "zh-Hans": "侧桥绳索划船",
   "zh-Hant": "側橋繩索划船"
@@ -6590,7 +6590,7 @@
  "Single-Arm Cable Crossover": {
   "de": "Einarmiger Cable Crossover",
   "es": "Cruce de polea a un brazo",
-  "fr": "Croisé à la poulie à un bras",
+  "fr": "Écarté à la poulie à un bras",
   "nl": "Cable crossover met één arm",
   "pt-BR": "Crossover unilateral na polia",
   "zh-Hans": "单臂绳索夹胸",
@@ -6663,7 +6663,7 @@
   "de": "Einarmiges rumänisches Kreuzheben am Kabelzug, einbeinig",
   "es": "Peso muerto rumano en polea a una pierna y un brazo",
   "fr": "Soulevé de terre roumain à la poulie, une jambe et un bras",
-  "nl": "Roemeense deadlift aan de kabel, één been en één arm",
+  "nl": "Romanian deadlift aan de kabel, één been en één arm",
   "pt-BR": "Levantamento terra romeno na polia, uma perna e um braço",
   "zh-Hans": "单腿单臂绳索罗马尼亚硬拉",
   "zh-Hant": "單腿單臂繩索羅馬尼亞硬舉"
@@ -6735,7 +6735,7 @@
   "de": "Trizepsstrecken über Kopf am Schlitten",
   "es": "Extensión de tríceps por encima de la cabeza con trineo",
   "fr": "Extension triceps au-dessus de la tête au traîneau",
-  "nl": "Tricepsstrekken boven het hoofd met slee",
+  "nl": "Triceps extension boven het hoofd met slee",
   "pt-BR": "Tríceps francês com trenó",
   "zh-Hans": "雪橇过顶臂屈伸",
   "zh-Hant": "雪橇過頂臂屈伸"
@@ -6762,7 +6762,7 @@
   "de": "Rudern mit Schlitten",
   "es": "Remo con trineo",
   "fr": "Rowing au traîneau",
-  "nl": "Roeien met slee",
+  "nl": "Row met slee",
   "pt-BR": "Remada com trenó",
   "zh-Hans": "雪橇划船",
   "zh-Hant": "雪橇划船"
@@ -6807,7 +6807,7 @@
   "de": "Vorgebeugtes Rudern an der Multipresse",
   "es": "Remo inclinado en multipower",
   "fr": "Rowing buste penché à la Smith machine",
-  "nl": "Voorovergebogen roeien aan de Smith-machine",
+  "nl": "Bent-over row aan de Smith-machine",
   "pt-BR": "Remada curvada no Smith",
   "zh-Hans": "史密斯机俯身划船",
   "zh-Hant": "史密斯機俯身划船"
@@ -6816,7 +6816,7 @@
   "de": "Wadenheben an der Multipresse",
   "es": "Elevación de talones en multipower",
   "fr": "Extension des mollets à la Smith machine",
-  "nl": "Kuitheffen aan de Smith-machine",
+  "nl": "Calf raise aan de Smith-machine",
   "pt-BR": "Panturrilha no Smith",
   "zh-Hans": "史密斯机提踵",
   "zh-Hant": "史密斯機提踵"
@@ -6834,7 +6834,7 @@
   "de": "Negativdrücken an der Multipresse",
   "es": "Press declinado en multipower",
   "fr": "Développé décliné à la Smith machine",
-  "nl": "Aflopend drukken aan de Smith-machine",
+  "nl": "Decline press aan de Smith-machine",
   "pt-BR": "Supino declinado no Smith",
   "zh-Hans": "史密斯机下斜推举",
   "zh-Hant": "史密斯機下斜推舉"
@@ -6861,7 +6861,7 @@
   "de": "Schrägbankdrücken an der Multipresse",
   "es": "Press inclinado en multipower",
   "fr": "Développé incliné à la Smith machine",
-  "nl": "Schuin bankdrukken aan de Smith-machine",
+  "nl": "Incline bankdrukken aan de Smith-machine",
   "pt-BR": "Supino inclinado no Smith",
   "zh-Hans": "史密斯机上斜卧推",
   "zh-Hant": "史密斯機上斜臥推"
@@ -6870,10 +6870,10 @@
   "de": "Beinpresse an der Multipresse",
   "es": "Prensa de piernas en multipower",
   "fr": "Presse à cuisses à la Smith machine",
-  "nl": "Legpress aan de Smith-machine",
+  "nl": "Leg press aan de Smith-machine",
   "pt-BR": "Leg press no Smith",
   "zh-Hans": "史密斯机腿举",
-  "zh-Hant": "史密斯機腿舉"
+  "zh-Hant": "史密斯機腿推"
  },
  "Smith Machine One-Arm Upright Row": {
   "de": "Einarmiges aufrechtes Rudern an der Multipresse",
@@ -6888,7 +6888,7 @@
   "de": "Schulterdrücken an der Multipresse",
   "es": "Press de hombros en multipower",
   "fr": "Développé épaules à la Smith machine",
-  "nl": "Schouderdrukken aan de Smith-machine",
+  "nl": "Shoulder press aan de Smith-machine",
   "pt-BR": "Desenvolvimento no Smith",
   "zh-Hans": "史密斯机过顶推举",
   "zh-Hant": "史密斯機過頂推舉"
@@ -7005,7 +7005,7 @@
   "de": "Schnelles Trizepsstrecken über Kopf mit Band",
   "es": "Extensión rápida de tríceps por encima de la cabeza con banda",
   "fr": "Extension triceps rapide au-dessus de la tête avec élastique",
-  "nl": "Snel tricepsstrekken boven het hoofd met band",
+  "nl": "Snelle triceps extension boven het hoofd met band",
   "pt-BR": "Tríceps francês rápido com elástico",
   "zh-Hans": "弹力带快速过顶臂屈伸",
   "zh-Hant": "彈力帶快速過頂臂屈伸"
@@ -7185,7 +7185,7 @@
   "de": "Wadenheben mit Langhantel, stehend",
   "es": "Elevación de talones de pie con barra",
   "fr": "Extension des mollets debout à la barre",
-  "nl": "Kuitheffen met halterstang, staand",
+  "nl": "Calf raise met halterstang, staand",
   "pt-BR": "Panturrilha em pé com barra",
   "zh-Hans": "站姿杠铃提踵",
   "zh-Hant": "站姿槓鈴提踵"
@@ -7203,7 +7203,7 @@
   "de": "Vorgebeugtes einarmiges Trizepsstrecken mit Kurzhantel, stehend",
   "es": "Extensión de tríceps inclinado de pie a un brazo con mancuerna",
   "fr": "Extension triceps buste penché debout à un bras avec haltère",
-  "nl": "Voorovergebogen tricepsstrekken met één dumbbell, staand",
+  "nl": "Voorovergebogen triceps extension met één dumbbell, staand",
   "pt-BR": "Tríceps curvado em pé unilateral com halter",
   "zh-Hans": "站姿俯身单臂哑铃臂屈伸",
   "zh-Hant": "站姿俯身單臂啞鈴臂屈伸"
@@ -7212,7 +7212,7 @@
   "de": "Vorgebeugtes Trizepsstrecken mit Kurzhanteln, stehend",
   "es": "Extensión de tríceps inclinado de pie con mancuernas",
   "fr": "Extension triceps buste penché debout aux haltères",
-  "nl": "Voorovergebogen tricepsstrekken met dumbbells, staand",
+  "nl": "Voorovergebogen triceps extension met dumbbells, staand",
   "pt-BR": "Tríceps curvado em pé com halteres",
   "zh-Hans": "站姿俯身双臂哑铃臂屈伸",
   "zh-Hant": "站姿俯身雙臂啞鈴臂屈伸"
@@ -7284,7 +7284,7 @@
   "de": "Wadenheben im Stehen",
   "es": "Elevación de talones de pie",
   "fr": "Extension des mollets debout",
-  "nl": "Kuitheffen, staand",
+  "nl": "Standing calf raise",
   "pt-BR": "Panturrilha em pé",
   "zh-Hans": "站姿提踵",
   "zh-Hant": "站姿提踵"
@@ -7293,7 +7293,7 @@
   "de": "Konzentrationscurl im Stehen",
   "es": "Curl de concentración de pie",
   "fr": "Curl concentré debout",
-  "nl": "Concentratiecurl, staand",
+  "nl": "Concentration curl, staand",
   "pt-BR": "Rosca concentrada em pé",
   "zh-Hans": "站姿集中弯举",
   "zh-Hant": "站姿集中彎舉"
@@ -7311,7 +7311,7 @@
   "de": "Wadenheben mit Kurzhanteln, stehend",
   "es": "Elevación de talones de pie con mancuernas",
   "fr": "Extension des mollets debout aux haltères",
-  "nl": "Kuitheffen met dumbbells, staand",
+  "nl": "Calf raise met dumbbells, staand",
   "pt-BR": "Panturrilha em pé com halteres",
   "zh-Hans": "站姿哑铃提踵",
   "zh-Hant": "站姿啞鈴提踵"
@@ -7347,7 +7347,7 @@
   "de": "Trizepsstrecken mit Kurzhantel, stehend",
   "es": "Extensión de tríceps de pie con mancuerna",
   "fr": "Extension triceps debout avec haltère",
-  "nl": "Tricepsstrekken met dumbbell, staand",
+  "nl": "Triceps extension met dumbbell, staand",
   "pt-BR": "Tríceps francês em pé com halter",
   "zh-Hans": "站姿哑铃臂屈伸",
   "zh-Hant": "站姿啞鈴臂屈伸"
@@ -7473,13 +7473,13 @@
   "de": "Einarmiges Trizepsstrecken am tiefen Kabelzug, stehend",
   "es": "Extensión de tríceps a un brazo en polea baja de pie",
   "fr": "Extension triceps à un bras à la poulie basse, debout",
-  "nl": "Tricepsstrekken met één arm aan de lage kabel, staand",
+  "nl": "Triceps extension met één arm aan de lage kabel, staand",
   "pt-BR": "Extensão de tríceps unilateral na polia baixa em pé",
   "zh-Hans": "站姿低位单臂绳索臂屈伸",
   "zh-Hant": "站姿低位單臂繩索臂屈伸"
  },
  "Standing Military Press": {
-  "de": "Militärdrücken im Stehen",
+  "de": "Military Press im Stehen",
   "es": "Press militar de pie",
   "fr": "Développé militaire debout",
   "nl": "Military press, staand",
@@ -7509,7 +7509,7 @@
   "de": "Einarmiges Rudern am Kabelzug, stehend",
   "es": "Remo de pie a un brazo en polea",
   "fr": "Rowing debout à un bras à la poulie",
-  "nl": "Kabelroeien met één arm, staand",
+  "nl": "Cable row met één arm, staand",
   "pt-BR": "Remada unilateral na polia em pé",
   "zh-Hans": "站姿单臂绳索划船",
   "zh-Hant": "站姿單臂繩索划船"
@@ -7527,7 +7527,7 @@
   "de": "Einarmiges Trizepsstrecken mit Kurzhantel, stehend",
   "es": "Extensión de tríceps de pie a un brazo con mancuerna",
   "fr": "Extension triceps debout à un bras avec haltère",
-  "nl": "Tricepsstrekken met één dumbbell, staand",
+  "nl": "Triceps extension met één dumbbell, staand",
   "pt-BR": "Tríceps francês unilateral em pé com halter",
   "zh-Hans": "站姿单臂哑铃臂屈伸",
   "zh-Hant": "站姿單臂啞鈴臂屈伸"
@@ -7536,7 +7536,7 @@
   "de": "Trizepsstrecken über Kopf mit Langhantel, stehend",
   "es": "Extensión de tríceps por encima de la cabeza con barra, de pie",
   "fr": "Extension triceps au-dessus de la tête à la barre, debout",
-  "nl": "Tricepsstrekken boven het hoofd met halterstang, staand",
+  "nl": "Triceps extension boven het hoofd met halterstang, staand",
   "pt-BR": "Tríceps francês em pé com barra",
   "zh-Hans": "站姿杠铃过顶臂屈伸",
   "zh-Hant": "站姿槓鈴過頂臂屈伸"
@@ -7617,7 +7617,7 @@
   "de": "Trizepsstrecken mit Handtuch, stehend",
   "es": "Extensión de tríceps de pie con toalla",
   "fr": "Extension triceps debout à la serviette",
-  "nl": "Tricepsstrekken met handdoek, staand",
+  "nl": "Triceps extension met handdoek, staand",
   "pt-BR": "Tríceps francês em pé com toalha",
   "zh-Hans": "站姿毛巾臂屈伸",
   "zh-Hant": "站姿毛巾臂屈伸"
@@ -7698,7 +7698,7 @@
   "de": "Rudern auf der Bank mit gerader Stange",
   "es": "Remo medio en banco con barra recta",
   "fr": "Rowing sur banc avec barre droite",
-  "nl": "Roeien op de bank met rechte stang",
+  "nl": "Row op de bank met rechte stang",
   "pt-BR": "Remada no banco com barra reta",
   "zh-Hans": "站凳直杆划船",
   "zh-Hant": "站凳直杆划船"
@@ -7725,7 +7725,7 @@
   "de": "Latdrücken mit gestreckten Armen",
   "es": "Jalón con brazos rectos",
   "fr": "Tirage bras tendus",
-  "nl": "Pulldown met gestrekte armen",
+  "nl": "Straight-arm pulldown",
   "pt-BR": "Pulldown com braços estendidos",
   "zh-Hans": "直臂下拉",
   "zh-Hant": "直臂下拉"
@@ -7851,7 +7851,7 @@
   "de": "Rudern im Schlingentrainer",
   "es": "Remo en suspensión",
   "fr": "Rowing en suspension",
-  "nl": "Roeien in de slings",
+  "nl": "Row in de slings",
   "pt-BR": "Remada em suspensão",
   "zh-Hans": "悬吊划船",
   "zh-Hant": "懸吊划船"
@@ -7986,7 +7986,7 @@
   "de": "Trizepsstrecken über Kopf mit Seil",
   "es": "Extensión de tríceps por encima de la cabeza con cuerda",
   "fr": "Extension triceps au-dessus de la tête à la corde",
-  "nl": "Tricepsstrekken boven het hoofd met touw",
+  "nl": "Triceps extension boven het hoofd met touw",
   "pt-BR": "Tríceps francês com corda",
   "zh-Hans": "绳索把手过顶臂屈伸",
   "zh-Hant": "繩索把手過頂臂屈伸"
@@ -8064,7 +8064,7 @@
   "zh-Hant": "雙臂壺鈴上挺"
  },
  "Two-Arm Kettlebell Military Press": {
-  "de": "Militärdrücken mit zwei Kettlebells",
+  "de": "Military Press mit zwei Kettlebells",
   "es": "Press militar con dos pesas rusas",
   "fr": "Développé militaire avec deux kettlebells",
   "nl": "Military press met twee kettlebells",
@@ -8076,16 +8076,16 @@
   "de": "Beidarmiges Rudern mit Kettlebells",
   "es": "Remo a dos brazos con pesas rusas",
   "fr": "Rowing à deux bras avec kettlebells",
-  "nl": "Roeien met twee kettlebells",
+  "nl": "Row met twee kettlebells",
   "pt-BR": "Remada com dois kettlebells",
   "zh-Hans": "双臂壶铃划船",
   "zh-Hant": "雙臂壺鈴划船"
  },
  "Underhand Cable Pulldowns": {
   "de": "Latziehen im Untergriff",
-  "es": "Jalón con agarre supino",
+  "es": "Jalón al pecho con agarre supino",
   "fr": "Tirage vertical prise supination",
-  "nl": "Pulldown met ondergreep",
+  "nl": "Lat pulldown met ondergreep",
   "pt-BR": "Puxada com pegada supinada",
   "zh-Hans": "反握下拉",
   "zh-Hant": "反握下拉"
@@ -8146,9 +8146,9 @@
  },
  "V-Bar Pulldown": {
   "de": "Latziehen mit V-Griff",
-  "es": "Jalón con agarre en V",
+  "es": "Jalón al pecho con agarre en V",
   "fr": "Tirage vertical, poignée en V",
-  "nl": "Pulldown met V-greep",
+  "nl": "Lat pulldown met V-greep",
   "pt-BR": "Puxada com triângulo",
   "zh-Hans": "V把下拉",
   "zh-Hant": "V把下拉"
@@ -8212,7 +8212,7 @@
   "es": "Fondos en banco con peso",
   "fr": "Dips sur banc lestés",
   "nl": "Bankdips met gewicht",
-  "pt-BR": "Mergulho no banco com peso",
+  "pt-BR": "Tríceps banco com peso",
   "zh-Hans": "负重凳上臂屈伸",
   "zh-Hant": "負重凳上臂屈伸"
  },
@@ -8301,7 +8301,7 @@
   "de": "Weites Negativbankdrücken mit Langhantel",
   "es": "Press declinado con barra, agarre ancho",
   "fr": "Développé décliné à la barre, prise large",
-  "nl": "Breed aflopend bankdrukken met halterstang",
+  "nl": "Breed decline bankdrukken met halterstang",
   "pt-BR": "Supino declinado com barra, pegada aberta",
   "zh-Hans": "宽握下斜杠铃卧推",
   "zh-Hant": "寬握下斜槓鈴臥推"
@@ -8317,9 +8317,9 @@
  },
  "Wide-Grip Lat Pulldown": {
   "de": "Weites Latziehen",
-  "es": "Jalón con agarre ancho",
+  "es": "Jalón al pecho con agarre ancho",
   "fr": "Tirage vertical prise large",
-  "nl": "Brede pulldown",
+  "nl": "Brede lat pulldown",
   "pt-BR": "Puxada com pegada aberta",
   "zh-Hans": "宽握高位下拉",
   "zh-Hant": "寬握高位下拉"
@@ -8328,7 +8328,7 @@
   "de": "Weites Latziehen in den Nacken",
   "es": "Jalón tras nuca con agarre ancho",
   "fr": "Tirage nuque prise large",
-  "nl": "Brede pulldown achter de nek",
+  "nl": "Brede lat pulldown achter de nek",
   "pt-BR": "Puxada por trás com pegada aberta",
   "zh-Hans": "宽握颈后下拉",
   "zh-Hant": "寬握頸後下拉"

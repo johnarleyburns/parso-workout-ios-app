@@ -159,6 +159,7 @@
   html[data-shots="light"] .shot-dark, html[data-shots="light"] .watch-dark { display: none; }
   .watch-rail { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 26px; }
   .watch-shot { margin: 0; width: min(170px, 30vw); text-align: center; }
+  @media (min-width: 900px) { .watch-rail { flex-wrap: nowrap; gap: 20px; } .watch-rail .watch-shot { flex: 1 1 0; width: auto; min-width: 0; } }
   .watch-shot img { display: block; width: 100%; border-radius: 26px; background: #000; box-shadow: 0 24px 48px rgba(14, 30, 18, 0.22); }
   .watch-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
 
@@ -409,7 +410,7 @@
         <div class="glow"></div>
         <div class="phone side left"><img src="../assets/zh-hant/dark/04-strength.webp" alt="" width="900" height="1947"></div>
         <div class="phone main"><img src="../assets/zh-hant/dark/01-home.webp" alt="" width="900" height="1947"></div>
-        <div class="phone side right"><img src="../assets/dark/03-run.webp" alt="" width="900" height="1947"></div>
+        <div class="phone side right"><img src="../assets/zh-hant/dark/03-run.webp" alt="" width="900" height="1947"></div>
       </div>
     </div>
   </section>
@@ -571,7 +572,7 @@
     <div class="shot-rail" aria-label="Cladiron App 截圖" tabindex="0">
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/01-home.webp" alt="Cladiron 首頁（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/01-home.webp" alt="Cladiron 首頁（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>今天</strong><span>你的計劃、教練上下文和今天要練什麼。</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/04-strength.webp" alt="Cladiron 力量訓練記錄（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/04-strength.webp" alt="Cladiron 力量訓練記錄（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>力量記錄</strong><span>動作照片、大號數字，點一下即可記錄。</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/03-run.webp" alt="帶路線地圖的 Cladiron 跑步記錄（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/03-run.webp" alt="帶路線地圖的 Cladiron 跑步記錄（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>帶路線地圖的跑步記錄</strong><span>GPS 路線、配速、分段、爬升和心率。</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/03-run.webp" alt="帶路線地圖的 Cladiron 跑步記錄（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/03-run.webp" alt="帶路線地圖的 Cladiron 跑步記錄（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>帶路線地圖的跑步記錄</strong><span>GPS 路線、配速、分段、爬升和心率。</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/02-progress.webp" alt="Cladiron 力量與訓練量進步（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/02-progress.webp" alt="Cladiron 力量與訓練量進步（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>進步</strong><span>力量、訓練量和堅持度隨時間的變化。</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/08-find.webp" alt="Cladiron 動作庫搜尋（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/08-find.webp" alt="Cladiron 動作庫搜尋（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>查詢任何動作</strong><span>搜尋完整動作庫，並應用器械限制。</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/zh-hant/dark/05-programs.webp" alt="Cladiron 已儲存的訓練與例行訓練（深色）" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/zh-hant/light/05-programs.webp" alt="Cladiron 已儲存的訓練與例行訓練（淺色）" width="900" height="1947" loading="lazy"></div><figcaption><strong>已儲存的訓練</strong><span>可重複使用的例行訓練，隨時開始。</span></figcaption></figure>
@@ -584,8 +585,8 @@
     <div class="section-head"><p class="kicker">在 iPad 上</p><h2>同樣的訓練記錄，更從容的空間。</h2><p class="section-sub">查看身體正面和背面、每塊肌肉本週的組數，以及哪塊肌肉落後了。</p></div>
     <div class="tablet-stage">
       <div class="tablet">
-        <img class="shot-dark" src="../assets/ipad/dark/01-muscles.webp" alt="iPad 上的 Cladiron 肌肉覆蓋（深色）" width="1200" height="1600" loading="lazy">
-        <img class="shot-light" src="../assets/ipad/light/01-muscles.webp" alt="iPad 上的 Cladiron 肌肉覆蓋（淺色）" width="1200" height="1600" loading="lazy">
+        <img class="shot-dark" src="../assets/zh-hant/ipad/dark/01-muscles.webp" alt="iPad 上的 Cladiron 肌肉覆蓋（深色）" width="1200" height="1600" loading="lazy">
+        <img class="shot-light" src="../assets/zh-hant/ipad/light/01-muscles.webp" alt="iPad 上的 Cladiron 肌肉覆蓋（淺色）" width="1200" height="1600" loading="lazy">
       </div>
     </div>
   </section>
@@ -619,7 +620,7 @@
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hant/watch/dark/watch-howto.webp" alt="Cladiron Watch 動作要領介面" loading="lazy"><img class="watch-light" src="../assets/zh-hant/watch/light/watch-howto.webp" alt="Cladiron Watch 動作要領介面" loading="lazy"><figcaption><strong>動作要領</strong><span>腕上查看圖片和分步說明。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hant/watch/dark/watch-intervals.webp" alt="Cladiron Watch HIIT 間歇介面" loading="lazy"><img class="watch-light" src="../assets/zh-hant/watch/light/watch-intervals.webp" alt="Cladiron Watch HIIT 間歇介面" loading="lazy"><figcaption><strong>HIIT 間歇</strong><span>工作、休息和回合倒計時，配合觸覺與語音提示。</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hant/watch/dark/watch-cardio.webp" alt="Cladiron Watch 有氧介面" loading="lazy"><img class="watch-light" src="../assets/zh-hant/watch/light/watch-cardio.webp" alt="Cladiron Watch 有氧介面" loading="lazy"><figcaption><strong>有氧</strong><span>即時心率、區間、圈數、距離和配速。</span></figcaption></figure>
-      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-route.webp" alt="Watch 上的 Cladiron 路線地圖" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-route.webp" alt="Watch 上的 Cladiron 路線地圖" loading="lazy"><figcaption><strong>路線地圖</strong><span>路線鋪滿整個錶面。點一下即可移動和縮放。</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/zh-hant/watch/dark/watch-route.webp" alt="Watch 上的 Cladiron 路線地圖" loading="lazy"><img class="watch-light" src="../assets/zh-hant/watch/light/watch-route.webp" alt="Watch 上的 Cladiron 路線地圖" loading="lazy"><figcaption><strong>路線地圖</strong><span>路線鋪滿整個錶面。點一下即可移動和縮放。</span></figcaption></figure>
     </div>
     <div class="watch-story">
       <div class="watch-copy">

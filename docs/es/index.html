@@ -159,6 +159,7 @@
   html[data-shots="light"] .shot-dark, html[data-shots="light"] .watch-dark { display: none; }
   .watch-rail { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 26px; }
   .watch-shot { margin: 0; width: min(170px, 30vw); text-align: center; }
+  @media (min-width: 900px) { .watch-rail { flex-wrap: nowrap; gap: 20px; } .watch-rail .watch-shot { flex: 1 1 0; width: auto; min-width: 0; } }
   .watch-shot img { display: block; width: 100%; border-radius: 26px; background: #000; box-shadow: 0 24px 48px rgba(14, 30, 18, 0.22); }
   .watch-shot figcaption { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
 
@@ -409,7 +410,7 @@
         <div class="glow"></div>
         <div class="phone side left"><img src="../assets/es/dark/04-strength.webp" alt="" width="900" height="1947"></div>
         <div class="phone main"><img src="../assets/es/dark/01-home.webp" alt="" width="900" height="1947"></div>
-        <div class="phone side right"><img src="../assets/dark/03-run.webp" alt="" width="900" height="1947"></div>
+        <div class="phone side right"><img src="../assets/es/dark/03-run.webp" alt="" width="900" height="1947"></div>
       </div>
     </div>
   </section>
@@ -571,7 +572,7 @@
     <div class="shot-rail" aria-label="Capturas de la app Cladiron" tabindex="0">
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/01-home.webp" alt="Inicio de Cladiron en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/01-home.webp" alt="Inicio de Cladiron en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Hoy</strong><span>Tu plan, el contexto del entrenador y qué entrenar.</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/04-strength.webp" alt="Registro de series de fuerza en Cladiron en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/04-strength.webp" alt="Registro de series de fuerza en Cladiron en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Registro de fuerza</strong><span>Fotos del ejercicio, números grandes y un toque para registrar.</span></figcaption></figure>
-      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/dark/03-run.webp" alt="Carrera en Cladiron con el mapa de la ruta en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/light/03-run.webp" alt="Carrera en Cladiron con el mapa de la ruta en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Carreras con mapa de la ruta</strong><span>Ruta GPS, ritmo, parciales, desnivel y frecuencia cardiaca.</span></figcaption></figure>
+      <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/03-run.webp" alt="Carrera en Cladiron con el mapa de la ruta en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/03-run.webp" alt="Carrera en Cladiron con el mapa de la ruta en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Carreras con mapa de la ruta</strong><span>Ruta GPS, ritmo, parciales, desnivel y frecuencia cardiaca.</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/02-progress.webp" alt="Progreso de fuerza y volumen en Cladiron en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/02-progress.webp" alt="Progreso de fuerza y volumen en Cladiron en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Progreso</strong><span>Fuerza, volumen y constancia a lo largo del tiempo.</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/08-find.webp" alt="Búsqueda en la biblioteca de ejercicios de Cladiron en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/08-find.webp" alt="Búsqueda en la biblioteca de ejercicios de Cladiron en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Encuentra cualquier movimiento</strong><span>Busca en toda la biblioteca con tus límites de equipo aplicados.</span></figcaption></figure>
       <figure class="shot"><div class="phone"><img class="shot-dark" src="../assets/es/dark/05-programs.webp" alt="Entrenamientos guardados y rutinas de Cladiron en modo oscuro" width="900" height="1947" loading="lazy"><img class="shot-light" src="../assets/es/light/05-programs.webp" alt="Entrenamientos guardados y rutinas de Cladiron en modo claro" width="900" height="1947" loading="lazy"></div><figcaption><strong>Entrenamientos guardados</strong><span>Tus rutinas reutilizables, listas para empezar.</span></figcaption></figure>
@@ -584,8 +585,8 @@
     <div class="section-head"><p class="kicker">En el iPad</p><h2>El mismo registro, con espacio para pensar.</h2><p class="section-sub">Mira el cuerpo por delante y por detrás, las series de cada músculo esta semana y cuál se está quedando atrás.</p></div>
     <div class="tablet-stage">
       <div class="tablet">
-        <img class="shot-dark" src="../assets/ipad/dark/01-muscles.webp" alt="Cobertura muscular de Cladiron en el iPad en modo oscuro" width="1200" height="1600" loading="lazy">
-        <img class="shot-light" src="../assets/ipad/light/01-muscles.webp" alt="Cobertura muscular de Cladiron en el iPad en modo claro" width="1200" height="1600" loading="lazy">
+        <img class="shot-dark" src="../assets/es/ipad/dark/01-muscles.webp" alt="Cobertura muscular de Cladiron en el iPad en modo oscuro" width="1200" height="1600" loading="lazy">
+        <img class="shot-light" src="../assets/es/ipad/light/01-muscles.webp" alt="Cobertura muscular de Cladiron en el iPad en modo claro" width="1200" height="1600" loading="lazy">
       </div>
     </div>
   </section>
@@ -619,7 +620,7 @@
       <figure class="watch-shot"><img class="watch-dark" src="../assets/es/watch/dark/watch-howto.webp" alt="Pantalla de instrucciones de ejercicio de Cladiron en el Watch" loading="lazy"><img class="watch-light" src="../assets/es/watch/light/watch-howto.webp" alt="Pantalla de instrucciones de ejercicio de Cladiron en el Watch" loading="lazy"><figcaption><strong>Instrucciones de ejercicios</strong><span>Fotos e instrucciones paso a paso, en la muñeca.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/es/watch/dark/watch-intervals.webp" alt="Pantalla de intervalos HIIT de Cladiron en el Watch" loading="lazy"><img class="watch-light" src="../assets/es/watch/light/watch-intervals.webp" alt="Pantalla de intervalos HIIT de Cladiron en el Watch" loading="lazy"><figcaption><strong>Intervalos HIIT</strong><span>Cuenta atrás de trabajo, descanso y rondas con avisos hápticos y de voz.</span></figcaption></figure>
       <figure class="watch-shot"><img class="watch-dark" src="../assets/es/watch/dark/watch-cardio.webp" alt="Pantalla de cardio de Cladiron en el Watch" loading="lazy"><img class="watch-light" src="../assets/es/watch/light/watch-cardio.webp" alt="Pantalla de cardio de Cladiron en el Watch" loading="lazy"><figcaption><strong>Cardio</strong><span>BPM en vivo, zona, vueltas, distancia y ritmo.</span></figcaption></figure>
-      <figure class="watch-shot"><img class="watch-dark" src="../assets/watch/dark/watch-route.webp" alt="Mapa de la ruta de Cladiron en el Watch" loading="lazy"><img class="watch-light" src="../assets/watch/light/watch-route.webp" alt="Mapa de la ruta de Cladiron en el Watch" loading="lazy"><figcaption><strong>Mapa de la ruta</strong><span>Tu ruta en toda la pantalla del Watch. Toca para moverla y ampliarla.</span></figcaption></figure>
+      <figure class="watch-shot"><img class="watch-dark" src="../assets/es/watch/dark/watch-route.webp" alt="Mapa de la ruta de Cladiron en el Watch" loading="lazy"><img class="watch-light" src="../assets/es/watch/light/watch-route.webp" alt="Mapa de la ruta de Cladiron en el Watch" loading="lazy"><figcaption><strong>Mapa de la ruta</strong><span>Tu ruta en toda la pantalla del Watch. Toca para moverla y ampliarla.</span></figcaption></figure>
     </div>
     <div class="watch-story">
       <div class="watch-copy">

@@ -268,7 +268,7 @@ struct WatchStrengthWaitingCard: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                WatchTitleSubtitleCard(title: String(localized: "Set"), subtitle: String(localized: "Next set"))
+                WatchTitleSubtitleCard(title: String(localized: "strengthSet.title", defaultValue: "Set"), subtitle: String(localized: "Next set"))
                     .accessibilityIdentifier("watchStrength.setEntry.waiting")
             }
             .padding(.horizontal, 6)

@@ -42,7 +42,7 @@ struct ActivityMetricsView: View {
         case .maximumHR: return Text("Max HR")
         case .cadence: return Text("Avg cadence")
         case .power: return Text("Avg power")
-        case .laps: return Text("Laps")
+        case .laps: return Text(String(localized: "activity.laps", defaultValue: "Laps"))
         }
     }
 }
@@ -98,7 +98,7 @@ struct ActivityLapsSection: View {
     let unit: DistanceUnitPreference
 
     var body: some View {
-        Section("Laps") {
+        Section(String(localized: "activity.laps", defaultValue: "Laps")) {
             ForEach(Array(laps.enumerated()), id: \.offset) { index, lap in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("Lap \(index + 1)").foregroundStyle(CadenceTheme.textSecondary)

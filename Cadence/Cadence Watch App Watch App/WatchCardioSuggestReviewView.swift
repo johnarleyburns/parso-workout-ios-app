@@ -103,7 +103,7 @@ struct WatchCardioSuggestReviewView: View {
                     }
                     if !suggestion.citationIDs.isEmpty {
                         WatchCoachLineView(line: WatchCoachLine(
-                            text: "Workout sources",
+                            text: String(localized: "Workout sources"),
                             citationIDs: suggestion.citationIDs))
                     }
                     Button("Done") { showingWhy = false }

@@ -66,6 +66,8 @@ let package = Package(
                 .copy("Resources/exercise-names.i18n.json"),
                 // DB++'s own translated names, one small file per language.
                 .copy("Resources/ExerciseNames"),
+                // Cladiron's own exercise instructions, one file per language.
+                .copy("Resources/ExerciseInstructions"),
                 // UI copy produced by Core (labels, summaries, errors), looked
                 // up with `bundle: .module`.
                 .process("Resources/Localizable.xcstrings"),

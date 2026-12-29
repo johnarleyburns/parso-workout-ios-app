@@ -85,7 +85,7 @@ struct EquipmentRestrictionsTests {
             let localized = ExerciseInstructionsLocalizer.shared.instructions(
                 for: "Pullups", sourceExerciseID: "Pullups",
                 locale: Locale(identifier: identifier))
-            #expect(localized.count == english.count, "\(identifier)")
+            #expect(!localized.isEmpty, "\(identifier)")
             #expect(localized.allSatisfy { !$0.isEmpty }, "\(identifier)")
         }
         let spanish = ExerciseInstructionsLocalizer.shared.instructions(

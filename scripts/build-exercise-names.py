@@ -7,13 +7,18 @@ Run this after updating the free-exercise-db-plusplus package:
 
     python3 scripts/build-exercise-names.py path/to/free-exercise-db-plusplus.json
 
-ExerciseNameTableTests fails when these files no longer match the package.
+The package's own names were put together word by word ("Hyperextensions mit no
+hyperextension Bank"). scripts/exercise-names.json holds the names Cladiron shows
+instead, by the exercise's source name; a new exercise needs its names there.
+
+ExerciseNameTableTests fails when these files no longer match.
 """
 import json
 import pathlib
 import sys
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "CadenceCore/Sources/CadenceCore/Resources/ExerciseNames"
+NAMES = json.loads((pathlib.Path(__file__).resolve().parent / "exercise-names.json").read_text(encoding="utf-8"))
 
 
 def key(name):
@@ -35,7 +40,7 @@ def main(source):
         for locale, translation in names.items():
             table = tables.setdefault(locale, {})
             for name in keys:
-                table.setdefault(key(name), translation["preferred"])
+                table.setdefault(key(name), NAMES.get(canonical, {}).get(locale, translation["preferred"]))
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.json"):
         old.unlink()

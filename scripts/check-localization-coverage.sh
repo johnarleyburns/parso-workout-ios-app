@@ -110,4 +110,5 @@ PY
 
 python3 "$ROOT/scripts/check-source-localization-coverage.py"
 python3 "$ROOT/scripts/check-literal-localization.py"
+python3 "$ROOT/scripts/check-app-text.py"
 exec python3 "$ROOT/scripts/check-language-coverage.py"

@@ -359,7 +359,7 @@ struct WatchStrengthPreview: View {
         exerciseNames = result.exerciseNames
         addedPrescriptions = result.addedPrescriptions
         swapTarget = nil
-        AccessibilityNotification.Announcement("Swapped to \(replacement)").post()
+        AccessibilityNotification.Announcement(String(localized: "Swapped to \(replacement)")).post()
         return .added(name: replacement)
     }
 

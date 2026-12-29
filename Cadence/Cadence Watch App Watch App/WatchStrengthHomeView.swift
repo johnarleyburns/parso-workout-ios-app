@@ -83,7 +83,7 @@ struct WatchStrengthHomeView: View {
         .task(id: model.lastAddedExerciseName) {
             guard let added = model.lastAddedExerciseName else { toastAddedName = nil; return }
             withAnimation { toastAddedName = added }
-            AccessibilityNotification.Announcement("Added \(added)").post()
+            AccessibilityNotification.Announcement(String(localized: "Added \(added)")).post()
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             model.lastAddedExerciseName = nil

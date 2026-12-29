@@ -1,6 +1,58 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@: the workout reached the %lld-exercise limit before this group was covered." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: Das Training hat die Grenze von %lld Übungen erreicht, bevor diese Gruppe abgedeckt war."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: the workout reached the %lld-exercise limit before this group was covered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: el entrenamiento llegó al límite de %lld ejercicios antes de cubrir este grupo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ : l’entraînement a atteint la limite de %lld exercices avant de couvrir ce groupe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: de training bereikte de limiet van %lld oefeningen voordat deze groep aan bod kwam."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: o treino atingiu o limite de %lld exercícios antes de cobrir este grupo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@：训练在覆盖该肌群之前已达到 %lld 个动作的上限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@：訓練在涵蓋該肌群之前已達到 %lld 個動作的上限。"
+          }
+        }
+      }
+    },
     "Dance" : {
       "localizations" : {
         "de" : {
@@ -336,7 +388,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rameur"
+            "value" : "Aviron"
           }
         },
         "nl" : {
@@ -440,7 +492,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Elliptique"
+            "value" : "Vélo elliptique"
           }
         },
         "nl" : {
@@ -498,7 +550,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Trappen"
+            "value" : "Traplopen"
           }
         },
         "pt-BR" : {
@@ -544,7 +596,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Intervalles"
+            "value" : "Fractionné"
           }
         },
         "nl" : {
@@ -14499,7 +14551,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fortgeschrittene Grundlagen"
+            "value" : "Mittelstufe"
           }
         },
         "en-GB" : {
@@ -29020,7 +29072,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Werk · Ronde %lld/%lld"
+            "value" : "Inspanning · Ronde %lld/%lld"
           }
         },
         "pt-BR" : {
@@ -31288,13 +31340,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "区间 %lld"
+            "value" : "%lld 区"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "區間 %lld"
+            "value" : "%lld 區"
           }
         }
       },
@@ -31654,43 +31706,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ hat diese Woche %lld Sets – mehr als 20%% über dem oberen Ende des forschungsgestützten Startbereichs. Sinkende Renditen sind wahrscheinlich."
+            "value" : "%@ hat diese Woche %lld Sätze – mehr als 20 %% über dem oberen Ende des wissenschaftlich gestützten Startbereichs. Der zusätzliche Nutzen nimmt wahrscheinlich ab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ tiene %lld series esta semana: más de 20%% por encima del extremo superior del rango inicial respaldado por investigaciones. Es probable que los rendimientos sean decrecientes."
+            "value" : "%@ tiene %lld series esta semana, más de un 20 %% por encima del máximo del rango inicial respaldado por la investigación. Es probable que cada serie extra aporte menos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ a %lld séries cette semaine – plus de 20%% au-dessus de l'extrémité supérieure de la fourchette de départ étayée par la recherche. Des rendements décroissants sont probables."
+            "value" : "%@ : %lld séries cette semaine – plus de 20 %% au-dessus du haut de la fourchette de départ fondée sur la recherche. Les séries en plus apportent sans doute de moins en moins."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ heeft deze week %lld sets — meer dan 20%% boven de bovenkant van het door onderzoek ondersteunde startbereik. Dalende rendementen zijn waarschijnlijk."
+            "value" : "%@ heeft deze week %lld sets – meer dan 20%% boven de bovenkant van het door onderzoek ondersteunde startbereik. Extra sets leveren waarschijnlijk steeds minder op."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ tem %lld séries esta semana - mais de 20%% acima do limite superior da faixa inicial apoiada por pesquisas. É provável que haja retornos decrescentes."
+            "value" : "%@ tem %lld séries nesta semana — mais de 20%% acima do topo da faixa inicial baseada em pesquisas. É provável que cada série extra renda menos."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 本周有 %lld 套 — 比研究支持的起始范围的高端高出 20 多 %%。回报可能会递减。"
+            "value" : "%1$@本周有 %2$lld 组——比研究支持的起始范围上限高出 20%% 以上。继续增加的收益可能递减。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 本週有 %lld 套 — 比研究支援的起始範圍的高階高出 20 多 %%。回報可能會遞減。"
+            "value" : "%1$@本週有 %2$lld 組——比研究支持的起始範圍上限高出 20%% 以上。繼續增加的效益可能遞減。"
           }
         }
       }
@@ -31712,43 +31764,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ liegt mehr als 20%% über dem oberen Startpunkt des Trainers (~%@ Sätze/Woche). Weitere Sets haben geringere Erträge und helfen nur, wenn Sie sich davon erholen. Erwägen Sie, die Woche zu halten oder eine kürzere Woche zu nehmen."
+            "value" : "%@ liegt mehr als 20 %% über dem oberen Startwert des Coaches (~%@ Sätze/Woche). Zusätzliche Sätze bringen immer weniger und helfen nur, wenn du dich davon erholst. Halte das Niveau oder plane eine leichtere Woche."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ está más de 20%% por encima del punto de partida más alto del entrenador (~%@ series/semana). Más series tienen rendimientos decrecientes y sólo ayudan si te recuperas de ellas; considere mantener o tomar una semana más ligera."
+            "value" : "%@ está más de un 20 %% por encima del punto de partida alto del Coach (~%@ series/semana). Más series aportan cada vez menos y solo ayudan si te recuperas; valora mantener el nivel o hacer una semana más ligera."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ est plus de 20%% au-dessus du point de départ haut de gamme de Coach (~%@ sets/semaine). Un plus grand nombre de séries ont des rendements décroissants et ne vous aident que si vous vous en récupérez ; envisagez de conserver ou de prendre une semaine plus légère."
+            "value" : "%@ dépasse de plus de 20 %% le haut du point de départ du Coach (~%@ séries/semaine). Les séries en plus apportent de moins en moins et n’aident que si vous récupérez ; envisagez de maintenir ce niveau ou de faire une semaine plus légère."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ ligt meer dan 20%% boven het hoogste startpunt van Coach (~%@ sets/week). Meer sets hebben een afnemend rendement en helpen alleen als je ervan herstelt; overweeg om een ​​lichtere week aan te houden of te nemen."
+            "value" : "%@ ligt meer dan 20%% boven de bovenkant van het startpunt van de coach (~%@ sets/week). Extra sets leveren steeds minder op en helpen alleen als je ervan herstelt; houd dit niveau aan of neem een lichtere week."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ está mais de 20%% acima do ponto inicial de alto nível do Coach (~%@ séries/semana). Mais séries têm retornos decrescentes e só ajudam se você se recuperar deles; considere segurar ou tirar uma semana mais leve."
+            "value" : "%@ está mais de 20%% acima do ponto de partida mais alto do Coach (~%@ séries/semana). Mais séries rendem cada vez menos e só ajudam se você se recuperar; considere manter o nível ou fazer uma semana mais leve."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 比 Coach 的高端起点高出 20%% 多（~%@ 组/周）。更多组数的效果会递减，并且只有在您从中恢复时才有帮助；考虑持有或放松一周。"
+            "value" : "%1$@比教练建议的起始上限（约每周 %2$@ 组）高出 20%% 以上。更多组数的收益递减，且只有恢复得过来才有帮助；可考虑维持现状或安排较轻松的一周。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 比 Coach 的高階起點高出 20%% 多（~%@ 組/周）。更多組數的效果會遞減，並且只有在您從中恢復時才有幫助；考慮持有或放鬆一週。"
+            "value" : "%1$@比教練建議的起始上限（約每週 %2$@ 組）高出 20%% 以上。更多組數的效益遞減，且只有恢復得過來才有幫助；可考慮維持現狀或安排較輕鬆的一週。"
           }
         }
       }
@@ -31770,43 +31822,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ ist das kürzeste dokumentierte HIIT-Protokoll in der Bibliothek, das etwa %lld Minuten Cardio pro Tag abdeckt (harte Intervalle zählen doppelt). Es dauert %lld Minuten mit moderatem Aufwärmen, Erholung und Abkühlen."
+            "value" : "%@ ist das kürzeste belegte HIIT-Protokoll der Bibliothek, das etwa %lld Minuten Cardio pro Tag abdeckt (harte Intervalle zählen doppelt). Es dauert %lld Minuten mit moderatem Aufwärmen, Erholung und Cool-down."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ es el protocolo HIIT documentado más corto en la biblioteca que cubre aproximadamente %lld minutos de cardio al día (los intervalos duros cuentan el doble). Funciona %lld minutos con un calentamiento, recuperación y enfriamiento moderados."
+            "value" : "%@ es el protocolo HIIT documentado más corto de la biblioteca que cubre unos %lld minutos de cardio al día (los intervalos duros cuentan el doble). Dura %lld minutos, con calentamiento, recuperación y vuelta a la calma moderados."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ est le protocole HIIT documenté le plus court de la bibliothèque qui couvre environ %lld minutes de cardio par jour (les intervalles difficiles comptent double). Il dure %lld minutes avec un échauffement, une récupération et une récupération modérés."
+            "value" : "%@ est le protocole HIIT documenté le plus court de la bibliothèque qui couvre environ %lld minutes de cardio par jour (les intervalles intenses comptent double). Il dure %lld minutes, avec échauffement, récupération et retour au calme modérés."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ is het kortste gedocumenteerde HIIT-protocol in de bibliotheek, dat ongeveer %lld minuten cardio per dag omvat (harde intervallen tellen dubbel). Het duurt %lld minuten met een gematigde warming-up, herstel en cool-down."
+            "value" : "%@ is het kortste gedocumenteerde HIIT-protocol in de bibliotheek dat ongeveer %lld minuten cardio per dag dekt (zware intervallen tellen dubbel). Het duurt %lld minuten, met een matige warming-up, herstel en cooling-down."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ é o protocolo HIIT documentado mais curto na biblioteca que cobre cerca de %lld minutos de cardio por dia (intervalos intensos contam em dobro). Ele dura %lld minutos com aquecimento, recuperação e desaquecimento moderados."
+            "value" : "%@ é o protocolo HIIT documentado mais curto da biblioteca que cobre cerca de %lld minutos de cardio por dia (intervalos intensos contam em dobro). Dura %lld minutos, com aquecimento, recuperação e desaquecimento moderados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 是资料库中记录最短的 HIIT 协议，涵盖每天约 %lld 分钟的有氧运动（硬间隔计数双倍）。它运行 %lld 分钟，有适度的热身、恢复和放松。"
+            "value" : "%@是动作库中能满足每天约 %lld 分钟有氧的最短 HIIT 方案（高强度间歇计双倍）。全程 %lld 分钟，包含中等强度的热身、恢复和放松。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 是資料庫中記錄最短的 HIIT 協議，涵蓋每天約 %lld 分鐘的有氧運動（硬間隔計數雙倍）。它執行 %lld 分鐘，有適度的熱身、恢復和放鬆。"
+            "value" : "%@是動作庫中能滿足每天約 %lld 分鐘有氧的最短 HIIT 方案（高強度間歇計雙倍）。全程 %lld 分鐘，包含中等強度的暖身、恢復和緩和。"
           }
         }
       }
@@ -32494,43 +32546,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: %@ Sätze diese Woche – mehr als 20%% über dem oberen Ende von %@ Sätzen."
+            "value" : "%@: %@ Sätze diese Woche – mehr als 20 %% über der Obergrenze von %@ Sätzen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: series de %@ esta semana: más de 20%% por encima del extremo superior de los series de %@."
+            "value" : "%@: %@ series esta semana, más de un 20 %% por encima del máximo de %@ series."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : %@ sets cette semaine – plus de 20%% au-dessus du haut de gamme des %@ sets."
+            "value" : "%@ : %@ séries cette semaine – plus de 20 %% au-dessus du maximum de %@ séries."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: %@ sets deze week — meer dan 20%% boven het hoogste niveau van %@ sets."
+            "value" : "%@: %@ sets deze week – meer dan 20%% boven de bovengrens van %@ sets."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: %@ sets esta semana - mais de 20%% acima do limite máximo de %@ sets."
+            "value" : "%@: %@ séries nesta semana — mais de 20%% acima do limite de %@ séries."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：本周%@集——比%@集的高端高出20多%%。"
+            "value" : "%1$@：本周 %2$@ 组——比上限 %3$@ 组高出 20%% 以上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：本週%@集——比%@集的高階高出20多%%。"
+            "value" : "%1$@：本週 %2$@ 組——比上限 %3$@ 組高出 20%% 以上。"
           }
         }
       }
@@ -32604,43 +32656,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: Keine geeignete Übung trainiert mit Ihrer aktuellen Ausrüstung, Ausschlüssen und Verletzungs- oder Erholungsgrenzen."
+            "value" : "%@: Mit deiner aktuellen Ausrüstung, deinen Ausschlüssen und Verletzungs- oder Erholungsgrenzen gibt es keine geeignete Übung."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: ningún ejercicio elegible lo entrena con su equipo actual, exclusiones y límites de lesión o recuperación."
+            "value" : "%@: ningún ejercicio válido lo trabaja con tu equipamiento, tus exclusiones y tus límites de lesión o recuperación actuales."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : aucun exercice éligible ne l'entraîne avec votre équipement actuel, vos exclusions et vos limites de blessures ou de récupération."
+            "value" : "%@ : aucun exercice adapté ne le travaille avec votre équipement, vos exclusions et vos limites de blessure ou de récupération actuels."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: geen enkele in aanmerking komende oefening traint het met uw huidige uitrusting, uitsluitingen en blessure- of herstellimieten."
+            "value" : "%@: geen geschikte oefening traint dit met je huidige apparatuur, uitsluitingen en blessure- of herstelgrenzen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: nenhum exercício elegível o treina com seu equipamento atual, exclusões e limites de lesões ou recuperação."
+            "value" : "%@: nenhum exercício válido o trabalha com seu equipamento, suas exclusões e seus limites de lesão ou recuperação atuais."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：没有符合条件的运动可以使用您当前的设备、排除情况以及受伤或恢复限制进行训练。"
+            "value" : "%@：在你目前的器械、排除项以及伤病或恢复限制下，没有合适的动作可训练该肌群。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：沒有符合條件的運動可以使用您當前的裝置、排除情況以及受傷或恢復限制進行訓練。"
+            "value" : "%@：在你目前的器材、排除項目以及傷病或恢復限制下，沒有合適的動作可訓練該肌群。"
           }
         }
       }
@@ -32662,43 +32714,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: Der %@-Stil erlaubt keine verbleibende geeignete Übung, die ihn trainiert."
+            "value" : "%@: Beim Stil „%@“ bleibt keine geeignete Übung dafür übrig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: el estilo %@ no permite ningún ejercicio elegible restante que lo entrene."
+            "value" : "%@: con el estilo %@ no queda ningún ejercicio válido que lo trabaje."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ : le style %@ ne permet aucun exercice éligible restant qui l'entraîne."
+            "value" : "%@ : avec le style %@, il ne reste aucun exercice adapté pour le travailler."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: de %@-stijl staat geen resterende in aanmerking komende oefening toe waarmee deze wordt getraind."
+            "value" : "%@: met de stijl %@ blijft er geen geschikte oefening voor over."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@: o estilo %@ não permite nenhum exercício elegível restante que o treine."
+            "value" : "%@: com o estilo %@, não resta nenhum exercício válido que o trabalhe."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：%@ 风格不允许剩余的合格动作来训练它。"
+            "value" : "%@：在%@风格下，已没有可训练该肌群的合适动作。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@：%@ 風格不允許剩餘的合格動作來訓練它。"
+            "value" : "%@：在%@風格下，已沒有可訓練該肌群的合適動作。"
           }
         }
       }
@@ -32720,7 +32772,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld / %lld setzt"
+            "value" : "%lld / %lld Sätze"
           }
         },
         "es" : {
@@ -32738,7 +32790,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld / %lld wordt ingesteld"
+            "value" : "%lld / %lld sets"
           }
         },
         "pt-BR" : {
@@ -33142,19 +33194,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Minuten verstrichen · %lld von %lld Sätzen abgeschlossen"
+            "value" : "%lld Min. verstrichen · %lld von %lld Sätzen abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min transcurrido · %lld de %lld series realizadas"
+            "value" : "%lld min transcurridos · %lld de %lld series hechas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld minutes écoulées · %lld sur %lld séries effectuées"
+            "value" : "%lld min écoulées · %lld séries terminées sur %lld"
           }
         },
         "nl" : {
@@ -33166,19 +33218,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min decorrido · %lld de %lld séries concluídas"
+            "value" : "%lld min decorridos · %lld de %lld séries concluídas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已用 %lld 分钟 · 已完成 %lld 组 %lld 组"
+            "value" : "已过 %lld 分钟 · 已完成 %lld/%lld 组"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已用 %lld 分鐘 · 已完成 %lld 組 %lld 組"
+            "value" : "已過 %lld 分鐘 · 已完成 %lld/%lld 組"
           }
         }
       }
@@ -33206,13 +33258,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min transcurrido · %lld series realizadas"
+            "value" : "%lld min transcurridos · %lld series hechas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld minutes écoulées · %lld séries effectuées"
+            "value" : "%lld min écoulées · %lld séries terminées"
           }
         },
         "nl" : {
@@ -33224,19 +33276,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld minutos decorridos · %lld séries concluídas"
+            "value" : "%lld min decorridos · %lld séries concluídas"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 已用分钟 · %lld 组已完成"
+            "value" : "已过 %lld 分钟 · 已完成 %lld 组"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 已用分鐘 · %lld 組已完成"
+            "value" : "已過 %lld 分鐘 · 已完成 %lld 組"
           }
         }
       }
@@ -33258,43 +33310,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Min. nicht zugeordnet – unter der Mindestzuordnungs-HR von %lld"
+            "value" : "%lld Min. nicht angerechnet – unter der Mindest-HF von %lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min sin atribuir: por debajo del HR mínimo de atribución de %lld"
+            "value" : "%lld min sin contabilizar: por debajo de la FC mínima de %lld"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min non attribué – HR d'attribution minimum inférieur à %lld"
+            "value" : "%lld min non comptabilisées – sous la FC minimale de %lld"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min niet-toegeschreven — onder de minimale attributie-HR van %lld"
+            "value" : "%lld min niet meegeteld – onder de minimale hartslag van %lld"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min não atribuído — abaixo do HR mínimo de atribuição de %lld"
+            "value" : "%lld min não contabilizados — abaixo da FC mínima de %lld"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 未归因的分钟数 — 低于 %lld 的最小归因 HR"
+            "value" : "%lld 分钟未计入——低于最低心率 %lld"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 未歸因的分鐘數 — 低於 %lld 的最小歸因 HR"
+            "value" : "%lld 分鐘未計入——低於最低心率 %lld"
           }
         }
       }
@@ -33310,7 +33362,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min nicht klassifiziert – Herzfrequenzmessungen fehlten."
+            "value" : "%lld Min. nicht eingeordnet – Herzfrequenzmessungen fehlten."
           }
         },
         "es" : {
@@ -33322,31 +33374,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min non classifié – les mesures de fréquence cardiaque étaient manquantes."
+            "value" : "%lld min non classées – mesures de fréquence cardiaque manquantes."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min niet geclassificeerd: hartslagmetingen ontbraken."
+            "value" : "%lld min niet ingedeeld – hartslagmetingen ontbraken."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld min não classificado – faltavam medições de frequência cardíaca."
+            "value" : "%lld min não classificados — faltaram medições de frequência cardíaca."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 分钟未分类 — 缺少心率测量值。"
+            "value" : "%lld 分钟未归类——缺少心率测量值。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 分鐘未分類 — 缺少心率測量值。"
+            "value" : "%lld 分鐘未歸類——缺少心率測量值。"
           }
         }
       }
@@ -33380,31 +33432,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld exercices supplémentaires, %lld au total : %@. Ouvre le plan complet à examiner."
+            "value" : "%lld exercices de plus, %lld au total : %@. Ouvre le plan complet pour le vérifier."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld meer oefeningen, %lld in totaal: %@. Opent het volledige plan om te beoordelen."
+            "value" : "Nog %lld oefeningen, %lld in totaal: %@. Opent het volledige plan om te bekijken."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld mais exercícios, %lld no total: %@. Abre o plano completo para revisão."
+            "value" : "Mais %lld exercícios, %lld no total: %@. Abre o plano completo para revisão."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld更多动作，%lld总共：%@。打开完整的计划进行审查。"
+            "value" : "还有 %lld 个动作，共 %lld 个：%@。打开完整计划以查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld更多動作，%lld總共：%@。開啟完整的計劃進行審查。"
+            "value" : "還有 %lld 個動作，共 %lld 個：%@。打開完整計畫以查看。"
           }
         }
       }
@@ -33808,13 +33860,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Trainingseinheiten abgeschlossen"
+            "value" : "%lld Trainings abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld entrenamientos completos"
+            "value" : "%lld entrenamientos completados"
           }
         },
         "fr" : {
@@ -33838,13 +33890,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld训练完成"
+            "value" : "已完成 %lld 次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld訓練完成"
+            "value" : "已完成 %lld 次訓練"
           }
         }
       }
@@ -33860,13 +33912,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Trainingseinheiten abgeschlossen"
+            "value" : "%lld Trainings abgeschlossen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld entrenamientos realizados"
+            "value" : "%lld entrenamientos hechos"
           }
         },
         "fr" : {
@@ -33890,13 +33942,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 训练完成"
+            "value" : "已完成 %lld 次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 訓練完成"
+            "value" : "已完成 %lld 次訓練"
           }
         }
       }
@@ -33912,7 +33964,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Trainingseinheiten geplant"
+            "value" : "%lld Trainings geplant"
           }
         },
         "es" : {
@@ -33942,13 +33994,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 计划训练"
+            "value" : "已计划 %lld 次训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 計劃訓練"
+            "value" : "已計畫 %lld 次訓練"
           }
         }
       }
@@ -33970,7 +34022,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld Trainingseinheiten geplant, %lld Trainingseinheiten abgeschlossen"
+            "value" : "%lld Trainings geplant, %lld Trainings abgeschlossen"
           }
         },
         "es" : {
@@ -33982,7 +34034,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld entraînements planifiés, %lld entraînements effectués"
+            "value" : "%lld entraînements prévus, %lld entraînements effectués"
           }
         },
         "nl" : {
@@ -34006,7 +34058,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已計劃 %lld 次訓練，已完成 %lld 次訓練"
+            "value" : "已計畫 %lld 次訓練，已完成 %lld 次訓練"
           }
         }
       }
@@ -34080,19 +34132,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld/%lld min"
+            "value" : "%lld/%lld Min."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld/%lld mín."
+            "value" : "%lld/%lld min"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld/%lld minutes"
+            "value" : "%lld/%lld min"
           }
         },
         "nl" : {
@@ -34190,43 +34242,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vor %lldm"
+            "value" : "Vor %lld Min."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldm hace"
+            "value" : "Hace %lld min"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "il y a %lldm"
+            "value" : "Il y a %lld min"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldm geleden"
+            "value" : "%lld min geleden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lldm atrás"
+            "value" : "Há %lld min"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld分钟前"
+            "value" : "%lld 分钟前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld分鐘前"
+            "value" : "%lld 分鐘前"
           }
         }
       }
@@ -34242,43 +34294,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vor %llds"
+            "value" : "Vor %lld Sek."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hace %llds"
+            "value" : "Hace %lld s"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "il y a %lldil y a"
+            "value" : "Il y a %lld s"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%llds geleden"
+            "value" : "%lld sec geleden"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%llds atrás"
+            "value" : "Há %lld s"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 年前"
+            "value" : "%lld 秒前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 年前"
+            "value" : "%lld 秒前"
           }
         }
       }
@@ -34346,43 +34398,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Über Liftvorschläge"
+            "value" : "Über Krafttrainingsvorschläge"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Acerca de las sugerencias de elevación"
+            "value" : "Acerca de las sugerencias de fuerza"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À propos des suggestions d'ascenseur"
+            "value" : "À propos des suggestions de force"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Over liftsuggesties"
+            "value" : "Over krachtsuggesties"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sobre sugestões de aumento"
+            "value" : "Sobre as sugestões de força"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "关于电梯建议"
+            "value" : "关于力量训练推荐"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "關於電梯建議"
+            "value" : "關於力量訓練推薦"
           }
         }
       }
@@ -34435,58 +34487,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "超過 12 組上限"
-          }
-        }
-      }
-    },
-    "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Nothing is trimmed; groups that no eligible movement can reach are listed with the reason." : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Adds each winning movement once it covers a group that has no planned work yet, using your most recent exercise's working-set count (3 with no history) and, with no history, flat reps by goal (strength 3, hypertrophy 8, endurance 20). Nothing is trimmed; groups that no eligible movement can reach are listed with the reason."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Fügt jede erfolgreiche Bewegung hinzu, sobald sie eine Gruppe abdeckt, für die noch keine geplante Arbeit vorgesehen ist. Dabei werden die Arbeitssatzanzahl Ihrer letzten Übung (3 ohne Historie) und, ohne Historie, flache Wiederholungen nach Ziel (Kraft 3, Hypertrophie 8, Ausdauer 20) verwendet. Nichts ist beschnitten; Gruppen, die keine förderfähige Bewegung erreichen kann, werden mit Angabe des Grundes aufgelistet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Agrega cada movimiento ganador una vez que cubre un grupo que aún no tiene trabajo planificado, utilizando el recuento de series de trabajo de su ejercicio más reciente (3 sin historial) y, sin historial, repeticiones planas por objetivo (fuerza 3, hipertrofia 8, resistencia 20). No se recorta nada; Los grupos a los que ningún movimiento elegible puede llegar se enumeran con el motivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ajoute chaque mouvement gagnant une fois qu'il couvre un groupe qui n'a pas encore de travail planifié, en utilisant le nombre de séries de travail de votre exercice le plus récent (3 sans historique) et, sans historique, les répétitions plates par objectif (force 3, hypertrophie 8, endurance 20). Rien n'est coupé ; les groupes qu’aucun mouvement éligible ne peut atteindre sont répertoriés avec la raison."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Voegt elke winnende beweging toe zodra deze een groep omvat die nog geen gepland werk heeft, met behulp van de werksettelling van je meest recente oefening (3 zonder geschiedenis) en, zonder geschiedenis, vlakke herhalingen per doel (sterkte 3, hypertrofie 8, uithoudingsvermogen 20). Er wordt niets bijgesneden; groepen die geen enkele in aanmerking komende beweging kan bereiken, worden vermeld met de reden."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Adiciona cada movimento vencedor uma vez que abrange um grupo que ainda não tem trabalho planejado, usando a contagem do série de trabalho do seu exercício mais recente (3 sem histórico) e, sem histórico, repetições fixas por objetivo (força 3, hipertrofia 8, resistência 20). Nada é cortado; os grupos que nenhum movimento elegível pode alcançar são listados com o motivo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "一旦覆盖了尚未计划的训练组，就添加每个获胜动作，使用您最近动作的训练组数（没有历史记录的 3 组），并且在没有历史记录的情况下，按目标进行固定重复次数（力量 3、肥大 8、耐力 20）。没有任何东西被修剪；列出了没有符合资格的运动无法到达的群体并附有原因。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "一旦覆蓋了尚未計劃的訓練組，就新增每個獲勝動作，使用您最近動作的訓練組數（沒有歷史記錄的 3 組），並且在沒有歷史記錄的情況下，按目標進行固定重複次數（力量 3、肥大 8、耐力 20）。沒有任何東西被修剪；列出了沒有符合資格的運動無法到達的群體並附有原因。"
           }
         }
       }
@@ -34716,7 +34716,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "También planeado hoy"
+            "value" : "También planificado para hoy"
           }
         },
         "fr" : {
@@ -34728,7 +34728,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Staat ook op de planning vandaag"
+            "value" : "Ook gepland voor vandaag"
           }
         },
         "pt-BR" : {
@@ -34740,13 +34740,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今天也计划了"
+            "value" : "今天还计划了"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "今天也計劃了"
+            "value" : "今天還計畫了"
           }
         }
       }
@@ -35444,43 +35444,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Berechnen Sie Ihren Auftrieb…"
+            "value" : "Dein Krafttraining wird berechnet …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Calculando tu elevación..."
+            "value" : "Calculando tu entrenamiento de fuerza…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Calculer votre ascenseur…"
+            "value" : "Calcul de votre séance de force…"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uw lift berekenen…"
+            "value" : "Je krachttraining berekenen…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Calculando seu elevador…"
+            "value" : "Calculando seu treino de força…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "计算你的升力……"
+            "value" : "正在计算你的力量训练…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "計算你的升力……"
+            "value" : "正在計算你的力量訓練…"
           }
         }
       }
@@ -35560,7 +35560,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Journées cardio cette semaine"
+            "value" : "Jours de cardio cette semaine"
           }
         },
         "nl" : {
@@ -35578,13 +35578,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本周有氧运动日"
+            "value" : "本周有氧天数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本週有氧運動日"
+            "value" : "本週有氧天數"
           }
         }
       }
@@ -35652,19 +35652,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Überprüfung mit der Apple Watch…"
+            "value" : "Abgleich mit der Apple Watch …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comprobando con Apple Watch…"
+            "value" : "Comprobando con el Apple Watch…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vérification avec Apple Watch…"
+            "value" : "Vérification avec l’Apple Watch…"
           }
         },
         "nl" : {
@@ -35682,13 +35682,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "使用 Apple Watch 检查…"
+            "value" : "正在与 Apple Watch 核对…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "使用 Apple Watch 檢查…"
+            "value" : "正在與 Apple Watch 核對…"
           }
         }
       }
@@ -36016,43 +36016,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vergleichen Sie, was Ihre Apple Watch mit diesem iPhone hat."
+            "value" : "Der Stand auf deiner Apple Watch wird mit diesem iPhone abgeglichen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comparando lo que tiene tu Apple Watch con este iPhone."
+            "value" : "Comparando los datos de tu Apple Watch con los de este iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comparaison de ce que votre Apple Watch a avec cet iPhone."
+            "value" : "Comparaison des données de votre Apple Watch avec celles de cet iPhone."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vergelijk wat uw Apple Watch heeft met deze iPhone."
+            "value" : "De gegevens op je Apple Watch worden vergeleken met deze iPhone."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Comparando o que o seu Apple Watch tem com este iPhone."
+            "value" : "Comparando os dados do seu Apple Watch com os deste iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "将 Apple Watch 与这款 iPhone 的功能进行比较。"
+            "value" : "正在比对 Apple Watch 与此 iPhone 上的数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "將 Apple Watch 與這款 iPhone 的功能進行比較。"
+            "value" : "正在比對 Apple Watch 與此 iPhone 上的資料。"
           }
         }
       }
@@ -36172,13 +36172,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mit der Apple Watch verbinden…"
+            "value" : "Verbindung mit der Apple Watch wird hergestellt …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Conectándose al Apple Watch…"
+            "value" : "Conectando con el Apple Watch…"
           }
         },
         "fr" : {
@@ -36484,7 +36484,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tragen Sie zur Entwicklung bei"
+            "value" : "Zur Entwicklung beitragen"
           }
         },
         "es" : {
@@ -36502,25 +36502,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Draag bij aan ontwikkeling"
+            "value" : "Bijdragen aan de ontwikkeling"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Contribua para o Desenvolvimento"
+            "value" : "Contribuir com o desenvolvimento"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "为发展做出贡献"
+            "value" : "支持开发"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "為發展做出貢獻"
+            "value" : "支持開發"
           }
         }
       }
@@ -36536,7 +36536,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tage mit protokolliertem Cardio. Zur Information: Der aerobe Fortschritt wird in Minuten gemessen."
+            "value" : "Tage mit protokolliertem Cardio. Nur zur Information – der Ausdauerfortschritt wird in Minuten gemessen."
           }
         },
         "es" : {
@@ -36548,31 +36548,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jours avec cardio enregistré. Informatif – les progrès aérobies sont mesurés en minutes."
+            "value" : "Jours avec du cardio enregistré. À titre indicatif – les progrès en aérobie se mesurent en minutes."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dagen met geregistreerde cardio. Informatief: de aerobe voortgang wordt gemeten in minuten."
+            "value" : "Dagen met gelogde cardio. Ter informatie: aerobe voortgang wordt in minuten gemeten."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dias com cardio registrado. Informativo – o progresso aeróbico é medido em minutos."
+            "value" : "Dias com cardio registrado. Informativo — o progresso aeróbico é medido em minutos."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "记录有氧运动的天数。信息性 — 有氧运动进展以分钟为单位进行衡量。"
+            "value" : "记录了有氧的天数。仅供参考——有氧进展以分钟衡量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "記錄有氧運動的天數。資訊性 — 有氧運動進展以分鐘為單位進行衡量。"
+            "value" : "記錄了有氧的天數。僅供參考——有氧進展以分鐘衡量。"
           }
         }
       }
@@ -36588,43 +36588,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tage mit protokollierter Kraftarbeit. Zur Information: Ihr Plan basiert auf dem wöchentlichen Volumen und nicht auf der Anzahl der Tage."
+            "value" : "Tage mit protokolliertem Krafttraining. Nur zur Information – dein Plan richtet sich nach dem Wochenvolumen, nicht nach der Anzahl der Tage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Días con trabajo de fuerza registrado. Informativo: su plan se rige por el volumen semanal, no por el recuento de días."
+            "value" : "Días con trabajo de fuerza registrado. Informativo: tu plan se rige por el volumen semanal, no por el número de días."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Jours avec travail de force enregistré. Informatif : votre plan est déterminé par le volume hebdomadaire et non par le nombre de jours."
+            "value" : "Jours avec de la force enregistrée. À titre indicatif – votre plan dépend du volume hebdomadaire, pas du nombre de jours."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dagen met geregistreerde krachttraining. Informatief: uw plan wordt bepaald door het wekelijkse volume, niet door het aantal dagen."
+            "value" : "Dagen met gelogde krachttraining. Ter informatie: je plan volgt het weekvolume, niet het aantal dagen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dias com trabalho de força registrado. Informativo – seu plano é orientado pelo volume semanal, não pela contagem de dias."
+            "value" : "Dias com treino de força registrado. Informativo — seu plano segue o volume semanal, não o número de dias."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "记录力量训练的天数。信息性 — 您的计划由每周的数量驱动，而不是由天数决定。"
+            "value" : "记录了力量训练的天数。仅供参考——你的计划依据每周训练量，而不是天数。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "記錄力量訓練的天數。資訊性 — 您的計劃由每週的數量驅動，而不是由天數決定。"
+            "value" : "記錄了力量訓練的天數。僅供參考——你的計畫依據每週訓練量，而不是天數。"
           }
         }
       }
@@ -36952,13 +36952,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nach %lld Minuten inaktiv beendet"
+            "value" : "Nach %lld Minuten Inaktivität beendet"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Finalizó después de %lld minutos inactivo"
+            "value" : "Terminado tras %lld minutos de inactividad"
           }
         },
         "fr" : {
@@ -36970,25 +36970,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beëindigd na %lld minuten inactief"
+            "value" : "Beëindigd na %lld minuten inactiviteit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Terminou após %lld minutos de inatividade"
+            "value" : "Encerrado após %lld minutos de inatividade"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不活动 %lld 分钟后结束"
+            "value" : "因 %lld 分钟无活动而结束"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "不活動 %lld 分鐘後結束"
+            "value" : "因 %lld 分鐘無活動而結束"
           }
         }
       }
@@ -37062,43 +37062,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Geschätztes Einwiederholungsmaximum"
+            "value" : "Geschätztes 1RM"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Una repetición máxima estimada"
+            "value" : "1RM estimado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Une répétition maximale estimée"
+            "value" : "1RM estimé"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Geschat één-herhalingsmaximum"
+            "value" : "Geschat 1RM"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uma repetição máxima estimada"
+            "value" : "1RM estimado"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "估算单次最大重量"
+            "value" : "估算 1RM"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "估算單次最大重量"
+            "value" : "估算 1RM"
           }
         }
       }
@@ -37151,58 +37151,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每個計畫都會補足相同的每週缺口——選擇你想用的訓練方式即可。開始前你可以檢視並編輯任何計畫。"
-          }
-        }
-      }
-    },
-    "Every style aims at the same %lld weekly sets for each muscle group you track. Each plan includes at least one movement for every group below its weekly dose, with no set cap; total sets are an editable estimate, and any group that cannot be covered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself." : {
-      "localizations" : {
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Every style aims at the same %lld weekly sets for each muscle group you track. Each plan includes at least one movement for every group below its weekly dose, with no set cap; total sets are an editable estimate, and any group that cannot be covered is listed with the reason. What changes between them is the movements. A style that cannot reach a muscle borrows a general strength movement rather than leaving the gap open, and the chooser says how many movements came from the style itself."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Jeder Stil zielt auf die gleichen %lld wöchentlichen Sätze für jede Muskelgruppe ab, die Sie verfolgen. Jeder Plan beinhaltet mindestens eine Bewegung für jede Gruppe unterhalb der wöchentlichen Dosis, ohne festgelegte Obergrenze; Bei den Gesamtsätzen handelt es sich um eine bearbeitbare Schätzung, und jede Gruppe, die nicht abgedeckt werden kann, wird mit dem Grund aufgeführt. Was sich zwischen ihnen ändert, sind die Bewegungen. Ein Stil, der einen Muskel nicht erreichen kann, übernimmt eine allgemeine Kraftübung, anstatt die Lücke offen zu lassen, und der Auswähler gibt an, wie viele Bewegungen von dem Stil selbst stammen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada estilo apunta a las mismas %lld series semanales para cada grupo de músculos que sigues. Cada plan incluye al menos un movimiento por cada grupo por debajo de su dosis semanal, sin límite establecido; Los series totales son una estimación editable y cualquier grupo que no se pueda cubrir se enumera con el motivo. Lo que cambia entre ellos son los movimientos. Un estilo que no puede alcanzar un músculo toma prestado un movimiento de fuerza general en lugar de dejar el espacio abierto, y el seleccionador dice cuántos movimientos provienen del estilo mismo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Chaque style vise les mêmes %lld séries hebdomadaires pour chaque groupe musculaire que vous suivez. Chaque plan comprend au moins un mouvement pour chaque groupe en dessous de sa dose hebdomadaire, sans plafond défini ; le total des séries est une estimation modifiable, et tout groupe qui ne peut pas être couvert est répertorié avec la raison. Ce qui change entre eux, ce sont les mouvements. Un style qui ne peut pas atteindre un muscle emprunte un mouvement de force générale plutôt que de laisser l'espace ouvert, et le choix indique combien de mouvements proviennent du style lui-même."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Elke stijl is gericht op dezelfde %lld wekelijkse sets voor elke spiergroep die je volgt. Elk plan omvat ten minste één beweging voor elke groep onder de wekelijkse dosis, zonder vaste limiet; Het totale aantal sets is een bewerkbare schatting, en elke groep die niet kan worden gedekt, wordt vermeld met de reden. Wat er tussen hen verandert, zijn de bewegingen. Een stijl die een spier niet kan bereiken, leent een algemene krachtbeweging in plaats van de opening open te laten, en de kiezer zegt hoeveel bewegingen uit de stijl zelf voortkomen."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada estilo visa as mesmas %lld séries semanais para cada grupo muscular que você monitora. Cada plano inclui pelo menos uma movimentação para cada grupo abaixo da dose semanal, sem limite definido; o total de séries é uma estimativa editável e qualquer grupo que não pode ser coberto é listado com o motivo. O que muda entre eles são os movimentos. Um estilo que não consegue atingir um músculo toma emprestado um movimento de força geral em vez de deixar a lacuna aberta, e quem escolhe diz quantos movimentos vieram do próprio estilo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每种风格的目标是为您跟踪的每个肌肉群进行相同的 %lld 每周组数。每个计划包括至少一项低于每周剂量的运动，没有设定上限；总集数是可编辑的估计值，任何无法覆盖的组都会列出原因。他们之间的变化是动作。无法到达肌肉的风格会借用一般的力量动作，而不是留下间隙，选择者会说有多少动作来自该风格本身。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每種風格的目標是為您跟蹤的每個肌肉群進行相同的 %lld 每週組數。每個計劃包括至少一項低於每週劑量的運動，沒有設定上限；總集數是可編輯的估計值，任何無法覆蓋的組都會列出原因。他們之間的變化是動作。無法到達肌肉的風格會借用一般的力量動作，而不是留下間隙，選擇者會說有多少動作來自該風格本身。"
           }
         }
       }
@@ -37478,43 +37426,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Herzfrequenz fehlte etwa %lld%% dieser Trainingseinheit. Diese Zeit ist nicht klassifiziert, nicht einfach."
+            "value" : "Bei etwa %lld%% dieses Trainings fehlte die Herzfrequenz. Diese Zeit ist nicht eingeordnet, nicht „leicht“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Faltó la frecuencia cardíaca durante aproximadamente %lld%% de este entrenamiento. Ese tiempo es desclasificado, no es fácil."
+            "value" : "Faltó la frecuencia cardiaca en un %lld%% del entrenamiento. Ese tiempo queda sin clasificar; no significa que fuera suave."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La fréquence cardiaque était manquante pendant environ %lld%% de cet entraînement. Cette période n’est pas classée, pas facile."
+            "value" : "La fréquence cardiaque manque pour environ %lld%% de cet entraînement. Ce temps est non classé, et non « facile »."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De hartslag ontbrak gedurende ongeveer %lld%% van deze training. Die tijd is niet geclassificeerd, niet gemakkelijk."
+            "value" : "Bij ongeveer %lld%% van deze training ontbrak de hartslag. Die tijd is niet ingedeeld; dat betekent niet dat ze licht was."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A frequência cardíaca estava ausente durante cerca de %lld%% deste treino. Esse tempo não é classificado, não é fácil."
+            "value" : "A frequência cardíaca faltou em cerca de %lld%% deste treino. Esse tempo fica sem classificação; não significa que foi leve."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本次训练的 %lld%% 期间缺少心率。那个时候是不保密的，不容易。"
+            "value" : "本次训练约有 %lld%% 的时间缺少心率。这段时间未归类，并不代表轻松。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本次訓練的 %lld%% 期間缺少心率。那個時候是不保密的，不容易。"
+            "value" : "本次訓練約有 %lld%% 的時間缺少心率。這段時間未歸類，並不代表輕鬆。"
           }
         }
       }
@@ -37548,7 +37496,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De hartslagdekking is voltooid voor deze training."
+            "value" : "De hartslag is voor deze hele training vastgelegd."
           }
         },
         "pt-BR" : {
@@ -37560,13 +37508,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本次训练的心率覆盖范围已完成。"
+            "value" : "本次训练的心率记录完整。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "本次訓練的心率覆蓋範圍已完成。"
+            "value" : "本次訓練的心率記錄完整。"
           }
         }
       }
@@ -37634,7 +37582,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importiert von %@"
+            "value" : "Importiert aus %@"
           }
         },
         "es" : {
@@ -37692,43 +37640,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importiert von %@ am %@"
+            "value" : "Importiert aus %@ auf %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importado de %@ el %@"
+            "value" : "Importado de %@ en %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importé de %@ le %@"
+            "value" : "Importé de %@ sur %@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Geïmporteerd van %@ op %@"
+            "value" : "Geïmporteerd uit %@ op %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importado de %@ em %@"
+            "value" : "Importado de %@ no %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "从 %@ 上的 %@ 导入"
+            "value" : "从 %@ 导入（%@）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "從 %@ 上的 %@ 匯入"
+            "value" : "從 %@ 匯入（%@）"
           }
         }
       }
@@ -37744,7 +37692,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Importiert von Apple Fitness+"
+            "value" : "Importiert aus Apple Fitness+"
           }
         },
         "es" : {
@@ -37774,13 +37722,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "从Apple Fitness+导入"
+            "value" : "从 Apple Fitness+ 导入"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "從Apple Fitness+匯入"
+            "value" : "從 Apple Fitness+ 匯入"
           }
         }
       }
@@ -37796,7 +37744,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Von HealthKit importiert"
+            "value" : "Aus HealthKit importiert"
           }
         },
         "es" : {
@@ -37952,31 +37900,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Installieren Sie Cladiron auf Ihrer Apple Watch, um die Einstellungen zu synchronisieren."
+            "value" : "Installiere Cladiron auf deiner Apple Watch, um die Einstellungen zu synchronisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Instale Cladiron en su Apple Watch para sincronizar la configuración."
+            "value" : "Instala Cladiron en tu Apple Watch para sincronizar los ajustes."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Installez Cladiron sur votre Apple Watch pour synchroniser les paramètres."
+            "value" : "Installez Cladiron sur votre Apple Watch pour synchroniser les réglages."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Installeer Cladiron op uw Apple Watch om de instellingen te synchroniseren."
+            "value" : "Installeer Cladiron op je Apple Watch om de instellingen te synchroniseren."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Instale o Cladiron no seu Apple Watch para sincronizar as configurações."
+            "value" : "Instale o Cladiron no seu Apple Watch para sincronizar os ajustes."
           }
         },
         "zh-Hans" : {
@@ -38062,43 +38010,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Es priorisiert den größten Bedarf zuerst und deckt jede Gruppe unterhalb ihrer wöchentlichen Dosis mindestens einmal ab, für %lld Arbeitssätze (eine bearbeitbare Schätzung, keine Obergrenze) für Ihr %@-Ziel."
+            "value" : "Es deckt zuerst den größten Bedarf und trainiert jede Gruppe unter ihrer Wochendosis mindestens einmal: %lld Arbeitssätze (eine anpassbare Schätzung, keine Obergrenze) für dein Ziel %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Prioriza primero la necesidad más grande y cubre cada grupo por debajo de su dosis semanal al menos una vez, para %lld series de trabajo (una estimación editable, no un límite) para su objetivo %@."
+            "value" : "Atiende primero la mayor necesidad y trabaja al menos una vez cada grupo por debajo de su dosis semanal: %lld series efectivas (una estimación editable, no un límite) para tu objetivo de %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Il donne la priorité au besoin le plus important en premier et couvre chaque groupe en dessous de sa dose hebdomadaire au moins une fois, pour %lld séries de travail (une estimation modifiable, pas un plafond) pour votre objectif %@."
+            "value" : "Il traite d’abord le plus grand besoin et couvre au moins une fois chaque groupe sous sa dose hebdomadaire : %lld séries de travail (une estimation modifiable, pas un plafond) pour votre objectif %@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Het geeft prioriteit aan de grootste behoefte en behandelt elke groep onder de wekelijkse dosis minstens één keer, voor %lld werksets (een bewerkbare schatting, geen limiet) voor uw %@ doel."
+            "value" : "Het begint bij de grootste behoefte en traint elke groep onder de weekdosis minstens één keer: %lld werksets (een aanpasbare schatting, geen maximum) voor je doel %@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ele prioriza primeiro a maior necessidade e cobre cada grupo abaixo de sua dose semanal pelo menos uma vez, para %lld séries de trabalho (uma estimativa editável, não um limite) para sua meta de %@."
+            "value" : "Prioriza a maior necessidade e cobre pelo menos uma vez cada grupo abaixo da dose semanal: %lld séries válidas (uma estimativa editável, não um limite) para sua meta de %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它首先优先考虑最大的需求，并至少覆盖一次低于每周剂量的每个组，为您的 %2$@ 目标提供 %1$lld 工作集（可编辑的估计，而不是上限）。"
+            "value" : "优先满足最大的需求，并让每个低于每周剂量的肌群至少练到一次：为你的%2$@目标安排 %1$lld 个正式组（可编辑的估算，并非上限）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "它首先優先考慮最大的需求，並至少覆蓋一次低於每週劑量的每個組，為您的 %2$@ 目標提供 %1$lld 工作集（可編輯的估計，而不是上限）。"
+            "value" : "優先滿足最大的需求，並讓每個低於每週劑量的肌群至少練到一次：為你的%2$@目標安排 %1$lld 個正式組（可編輯的估算，並非上限）。"
           }
         }
       }
@@ -38114,43 +38062,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rundenpool · %@ m pro Runde"
+            "value" : "Sportbecken · %@ m pro Bahn"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Piscina de entrenamiento · %@ m por vuelta"
+            "value" : "Piscina de entrenamiento · %@ m por largo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tour de piscine · %@ m par tour"
+            "value" : "Bassin de nage · %@ m par longueur"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Rondepool · %@ m per ronde"
+            "value" : "Banenbad · %@ m per baan"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Piscina de raia · %@ m por volta"
+            "value" : "Piscina de raias · %@ m por piscina"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "泳池·每圈 %@ 米"
+            "value" : "泳道泳池 · 每趟 %@ 米"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "泳池·每圈 %@ 米"
+            "value" : "泳道泳池 · 每趟 %@ 公尺"
           }
         }
       }
@@ -38166,43 +38114,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zuletzt bestätigt von Apple Watch %@."
+            "value" : "Zuletzt von der Apple Watch bestätigt: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Confirmado por última vez por Apple Watch %@."
+            "value" : "Última confirmación del Apple Watch: %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Confirmé pour la dernière fois par Apple Watch %@."
+            "value" : "Dernière confirmation par l’Apple Watch : %@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Laatst bevestigd door Apple Watch %@."
+            "value" : "Laatst bevestigd door Apple Watch: %@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Confirmado pela última vez pelo Apple Watch %@."
+            "value" : "Última confirmação do Apple Watch: %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "最后由 Apple Watch 确认 %@。"
+            "value" : "Apple Watch 最近一次确认：%@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "最後由 Apple Watch 確認 %@。"
+            "value" : "Apple Watch 最近一次確認：%@。"
           }
         }
       }
@@ -38404,7 +38352,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lift"
+            "value" : "Oefening"
           }
         },
         "pt-BR" : {
@@ -38438,43 +38386,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lifts"
+            "value" : "Übungen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamientos"
+            "value" : "Ejercicios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levés"
+            "value" : "Mouvements"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lifts"
+            "value" : "Oefeningen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Levantamentos"
+            "value" : "Exercícios"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "举重动作"
+            "value" : "动作"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "舉重動作"
+            "value" : "動作"
           }
         }
       }
@@ -38646,7 +38594,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Satz protokollieren"
+            "value" : "Satz erfassen"
           }
         },
         "es" : {
@@ -38664,7 +38612,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Set loggen"
+            "value" : "Set vastleggen"
           }
         },
         "pt-BR" : {
@@ -38676,13 +38624,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "记录一组"
+            "value" : "记录本组"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "記錄一組"
+            "value" : "記錄本組"
           }
         }
       }
@@ -39068,43 +39016,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Es war keine vollständige Krafthistorie verfügbar. Dieser Lift nutzt Ihre Onboarding-Präferenzen und den Übungskatalog; Zukünftige Übungen können spezifischer werden, nachdem Sie ein Training protokolliert haben."
+            "value" : "Es gibt noch keinen Kraftverlauf. Dieses Krafttraining nutzt deine Angaben aus der Einrichtung und den Übungskatalog; spätere werden genauer, sobald du ein Training protokolliert hast."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se disponía de un historial de resistencia completo. Este Lift utiliza sus preferencias de incorporación y el catálogo de ejercicios; Los levantamientos futuros pueden volverse más específicos después de registrar un entrenamiento."
+            "value" : "Aún no hay historial de fuerza. Este entrenamiento usa tus preferencias iniciales y el catálogo de ejercicios; los siguientes serán más específicos cuando registres un entrenamiento."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun historique complet de force n’était disponible. Ce Lift utilise vos préférences d'intégration et le catalogue d'exercices ; Les futurs ascenseurs peuvent devenir plus spécifiques après avoir enregistré une séance d'entraînement."
+            "value" : "Aucun historique de force n’est encore disponible. Cette séance utilise vos préférences de départ et le catalogue d’exercices ; les suivantes seront plus précises dès que vous aurez enregistré un entraînement."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Er was geen voltooide sterktegeschiedenis beschikbaar. Deze Lift maakt gebruik van uw onboarding-voorkeuren en de oefeningencatalogus; toekomstige liften kunnen specifieker worden nadat u een training heeft geregistreerd."
+            "value" : "Er is nog geen krachtgeschiedenis. Deze krachttraining gebruikt je voorkeuren van de start en de oefeningencatalogus; volgende worden specifieker zodra je een training hebt gelogd."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhum histórico de força completo estava disponível. Este Lift usa suas preferências de integração e o catálogo de exercícios; Os levantamentos futuros podem se tornar mais específicos depois que você registra um treino."
+            "value" : "Ainda não há histórico de força. Este treino usa suas preferências iniciais e o catálogo de exercícios; os próximos ficarão mais específicos depois que você registrar um treino."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "没有完整的力量历史记录。此升降机使用您的入职偏好和动作目录；在您记录训练后，未来的举重可能会变得更加具体。"
+            "value" : "目前没有已完成的力量训练历史。这次力量训练依据你初次设置时的偏好和动作目录；记录训练后，之后的安排会更有针对性。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "沒有完整的力量歷史記錄。此升降機使用您的入職偏好和動作目錄；在您記錄訓練後，未來的舉重可能會變得更加具體。"
+            "value" : "目前沒有已完成的力量訓練紀錄。這次力量訓練依據你初次設定時的偏好和動作目錄；記錄訓練後，之後的安排會更有針對性。"
           }
         }
       }
@@ -39328,43 +39276,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Es wurden keine Herzfrequenzmessungen erfasst. Intensität ist unbekannt, nicht niedrig."
+            "value" : "Es wurde keine Herzfrequenz erfasst. Die Intensität ist unbekannt, nicht niedrig."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se capturaron mediciones de frecuencia cardíaca. La intensidad es desconocida, no baja."
+            "value" : "No se registró la frecuencia cardiaca. La intensidad es desconocida, no baja."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucune mesure de fréquence cardiaque n’a été capturée. L'intensité est inconnue, pas faible."
+            "value" : "Aucune fréquence cardiaque n’a été enregistrée. L’intensité est inconnue, pas faible."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Er zijn geen hartslagmetingen uitgevoerd. De intensiteit is onbekend, niet laag."
+            "value" : "Er is geen hartslag vastgelegd. De intensiteit is onbekend, niet laag."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Nenhuma medida de frequência cardíaca foi capturada. A intensidade é desconhecida, não baixa."
+            "value" : "Nenhuma frequência cardíaca foi registrada. A intensidade é desconhecida, não baixa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "未捕获心率测量值。强度未知，但不低。"
+            "value" : "未记录到心率。强度是未知，而不是低。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "未捕獲心率測量值。強度未知，但不低。"
+            "value" : "未記錄到心率。強度是未知，而不是低。"
           }
         }
       }
@@ -39536,7 +39484,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Keine Sets"
+            "value" : "Keine Sätze"
           }
         },
         "es" : {
@@ -39548,7 +39496,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aucun série"
+            "value" : "Aucune série"
           }
         },
         "nl" : {
@@ -39566,13 +39514,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "无套装"
+            "value" : "没有组"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "無套裝"
+            "value" : "沒有組"
           }
         }
       }
@@ -39640,7 +39588,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Keine Trainingseinheiten geplant oder durchgeführt"
+            "value" : "Keine Trainings geplant oder erledigt"
           }
         },
         "es" : {
@@ -39670,13 +39618,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "没有计划或完成训练"
+            "value" : "没有已计划或已完成的训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "沒有計劃或完成訓練"
+            "value" : "沒有已計畫或已完成的訓練"
           }
         }
       }
@@ -40086,13 +40034,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "待办的"
+            "value" : "待处理"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "待辦的"
+            "value" : "待處理"
           }
         }
       }
@@ -40322,43 +40270,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ein Starter-Workout vorbereiten…"
+            "value" : "Einsteiger-Training wird vorbereitet …"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparando un entrenamiento inicial…"
+            "value" : "Preparando un entrenamiento para empezar…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Préparer un entraînement de démarrage…"
+            "value" : "Préparation d’un entraînement pour débuter…"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Een starttraining voorbereiden…"
+            "value" : "Starttraining voorbereiden…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Preparando um treino inicial…"
+            "value" : "Preparando um treino para começar…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "准备开始训练……"
+            "value" : "正在准备入门训练…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "準備開始訓練……"
+            "value" : "正在準備入門訓練…"
           }
         }
       }
@@ -40478,43 +40426,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erzeugt einen deterministischen Lift zum Überprüfen und Bearbeiten, nicht eine ärztliche Verschreibung oder Garantie eines individuellen Optimums."
+            "value" : "Erstellt nach festen Regeln ein Krafttraining, das du prüfen und bearbeiten kannst – keine ärztliche Verordnung und keine Garantie für das individuelle Optimum."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Produce un Lift determinista para revisar y editar, no una prescripción médica ni garantía de un óptimo individualizado."
+            "value" : "Genera, con reglas fijas, un entrenamiento de fuerza para revisar y editar; no es una prescripción médica ni garantiza un óptimo individual."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Produit un Lift déterministe à réviser et à modifier, et non une prescription médicale ou une garantie d'un optimal individualisé."
+            "value" : "Produit, selon des règles fixes, une séance de force à vérifier et à modifier ; ce n’est ni une prescription médicale ni la garantie d’un optimum individuel."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Produceert een deterministische lift om te beoordelen en te bewerken, geen medisch recept of garantie voor een geïndividualiseerd optimaal."
+            "value" : "Maakt volgens vaste regels een krachttraining die je kunt bekijken en bewerken; geen medisch voorschrift en geen garantie op een persoonlijk optimum."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Produz um levantamento determinístico para revisão e edição, não uma prescrição médica ou garantia de um ótimo individualizado."
+            "value" : "Gera, com regras fixas, um treino de força para revisar e editar; não é uma prescrição médica nem garantia de um ótimo individual."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "产生确定性的提升以供审查和编辑，而不是医疗处方或个性化最佳保证。"
+            "value" : "按固定规则生成一次可查看和编辑的力量训练，并非医疗处方，也不保证对个人最优。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "產生確定性的提升以供審查和編輯，而不是醫療處方或個性化最佳保證。"
+            "value" : "依固定規則產生一次可查看和編輯的力量訓練，並非醫療處方，也不保證對個人最佳。"
           }
         }
       }
@@ -40790,43 +40738,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Empfangen der verbleibenden Herzfrequenzmessungen. Die Intensität wird aktualisiert, wenn sie eintreffen."
+            "value" : "Die restlichen Herzfrequenzmessungen werden empfangen. Die Intensität wird aktualisiert, sobald sie da sind."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recibir las mediciones de frecuencia cardíaca restantes. La intensidad se actualizará cuando lleguen."
+            "value" : "Recibiendo las mediciones de frecuencia cardiaca restantes. La intensidad se actualizará cuando lleguen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Réception des mesures de fréquence cardiaque restantes. L'intensité sera mise à jour à leur arrivée."
+            "value" : "Réception des dernières mesures de fréquence cardiaque. L’intensité sera mise à jour à leur arrivée."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ontvangst van de resterende hartslagmetingen. De intensiteit wordt bijgewerkt wanneer ze arriveren."
+            "value" : "De resterende hartslagmetingen worden ontvangen. De intensiteit wordt bijgewerkt zodra ze er zijn."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Recebendo as medições de frequência cardíaca restantes. A intensidade será atualizada quando eles chegarem."
+            "value" : "Recebendo as medições restantes de frequência cardíaca. A intensidade será atualizada quando elas chegarem."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "接收剩余的心率测量值。当他们到达时，强度将会更新。"
+            "value" : "正在接收其余的心率测量值。收到后会更新强度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "接收剩餘的心率測量值。當他們到達時，強度將會更新。"
+            "value" : "正在接收其餘的心率測量值。收到後會更新強度。"
           }
         }
       }
@@ -40872,13 +40820,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "受到推崇的"
+            "value" : "推荐"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "受到推崇的"
+            "value" : "推薦"
           }
         }
       }
@@ -41894,43 +41842,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Einstellungen werden in die Warteschlange gestellt. Öffnen Sie Cladiron auf Ihrer Apple Watch, um den Vorgang abzuschließen. Sie bleiben in der Zwischenzeit auf diesem iPhone gespeichert."
+            "value" : "Die Einstellungen sind eingereiht. Öffne Cladiron auf deiner Apple Watch, um abzuschließen; bis dahin bleiben sie auf diesem iPhone gespeichert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Las configuraciones están en cola. Abre Cladiron en tu Apple Watch para terminar; Mientras tanto, permanecen guardados en este iPhone."
+            "value" : "Los ajustes están en cola. Abre Cladiron en tu Apple Watch para terminar; mientras tanto, siguen guardados en este iPhone."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les paramètres sont mis en file d'attente. Ouvrez Cladiron sur votre Apple Watch pour terminer ; ils restent enregistrés sur cet iPhone en attendant."
+            "value" : "Les réglages sont en file d’attente. Ouvrez Cladiron sur votre Apple Watch pour terminer ; ils restent enregistrés sur cet iPhone en attendant."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Instellingen staan in de wachtrij. Open Cladiron op uw Apple Watch om te voltooien; ze blijven ondertussen opgeslagen op deze iPhone."
+            "value" : "De instellingen staan in de wachtrij. Open Cladiron op je Apple Watch om af te ronden; intussen blijven ze op deze iPhone bewaard."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As configurações estão na fila. Abra o Cladiron no seu Apple Watch para finalizar; enquanto isso, eles permanecem salvos neste iPhone."
+            "value" : "Os ajustes estão na fila. Abra o Cladiron no Apple Watch para concluir; enquanto isso, eles continuam salvos neste iPhone."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "设置已排队。在 Apple Watch 上打开 Cladiron 即可完成；同时，它们仍保存在这部 iPhone 上。"
+            "value" : "设置已加入队列。在 Apple Watch 上打开 Cladiron 即可完成；在此期间设置会保存在此 iPhone 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "設定已排隊。在 Apple Watch 上開啟 Cladiron 即可完成；同時，它們仍儲存在這部 iPhone 上。"
+            "value" : "設定已加入佇列。在 Apple Watch 上打開 Cladiron 即可完成；在此期間設定會儲存在此 iPhone 上。"
           }
         }
       }
@@ -41946,43 +41894,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Einstellungen sind noch nicht fertig. Cladiron wird es in Kürze erneut versuchen."
+            "value" : "Die Einstellungen sind noch nicht bereit. Cladiron versucht es gleich erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La configuración aún no está lista. Cladiron lo volverá a intentar en breve."
+            "value" : "Los ajustes aún no están listos. Cladiron lo reintentará en breve."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Les paramètres ne sont pas encore prêts. Cladiron réessayera sous peu."
+            "value" : "Les réglages ne sont pas encore prêts. Cladiron réessaiera sous peu."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De instellingen zijn nog niet gereed. Cladiron zal het binnenkort opnieuw proberen."
+            "value" : "De instellingen zijn nog niet klaar. Cladiron probeert het zo opnieuw."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "As configurações ainda não estão prontas. Cladiron tentará novamente em breve."
+            "value" : "Os ajustes ainda não estão prontos. O Cladiron tentará de novo em breve."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "设置尚未准备好。 Cladiron 将很快重试。"
+            "value" : "设置尚未就绪。Cladiron 稍后会重试。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "設定尚未準備好。 Cladiron 將很快重試。"
+            "value" : "設定尚未就緒。Cladiron 稍後會重試。"
           }
         }
       }
@@ -42316,37 +42264,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entrenamiento de fuerza inicial"
+            "value" : "Entrenamiento de fuerza para empezar"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Entraînement de force de démarrage"
+            "value" : "Entraînement de force pour débuter"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Beginners krachttraining"
+            "value" : "Krachttraining om mee te beginnen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Treino de força inicial"
+            "value" : "Treino de força para começar"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "初学者力量训练"
+            "value" : "入门力量训练"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "初學者力量訓練"
+            "value" : "入門力量訓練"
           }
         }
       }
@@ -42518,7 +42466,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ich schlage vor…"
+            "value" : "Vorschlag wird erstellt …"
           }
         },
         "es" : {
@@ -42530,13 +42478,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suggérant…"
+            "value" : "Recherche d’une suggestion…"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Suggestie…"
+            "value" : "Suggestie zoeken…"
           }
         },
         "pt-BR" : {
@@ -42548,13 +42496,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "建议…"
+            "value" : "正在推荐…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "建議…"
+            "value" : "正在推薦…"
           }
         }
       }
@@ -42882,13 +42830,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vielen Dank für die Unterstützung von %@!"
+            "value" : "Danke, dass du %@ unterstützt!"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "¡Gracias por apoyar a %@!"
+            "value" : "¡Gracias por apoyar %@!"
           }
         },
         "fr" : {
@@ -42912,13 +42860,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "感谢您对%@的支持！"
+            "value" : "感谢你支持 %@！"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "感謝您對%@的支援！"
+            "value" : "感謝你支持 %@！"
           }
         }
       }
@@ -42934,7 +42882,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vielen Dank für die Unterstützung von %@"
+            "value" : "Danke, dass du %@ unterstützt"
           }
         },
         "es" : {
@@ -42964,13 +42912,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "感谢您的支持%@"
+            "value" : "感谢你支持 %@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "感謝您的支援%@"
+            "value" : "感謝你支持 %@"
           }
         }
       }
@@ -42986,43 +42934,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Cladiron-Version auf Ihrer Apple Watch unterscheidet sich von diesem iPhone. Aktualisieren Sie beide Apps. Ihre aktuellen Einstellungen bleiben unverändert."
+            "value" : "Auf deiner Apple Watch läuft eine andere Cladiron-Version als auf diesem iPhone. Aktualisiere beide Apps; deine aktuellen Einstellungen bleiben unverändert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La versión de Cladiron en su Apple Watch es diferente a la de este iPhone. Actualice ambas aplicaciones; su configuración actual no se modifica."
+            "value" : "La versión de Cladiron de tu Apple Watch es distinta de la de este iPhone. Actualiza ambas apps; tus ajustes actuales no cambian."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La version Cladiron sur votre Apple Watch diffère de cet iPhone. Mettez à jour les deux applications ; vos paramètres actuels restent inchangés."
+            "value" : "La version de Cladiron sur votre Apple Watch diffère de celle de cet iPhone. Mettez à jour les deux apps ; vos réglages actuels restent inchangés."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De Cladiron-versie op uw Apple Watch wijkt af van deze iPhone. Update beide apps; uw huidige instellingen blijven ongewijzigd."
+            "value" : "De Cladiron-versie op je Apple Watch verschilt van die op deze iPhone. Werk beide apps bij; je huidige instellingen blijven ongewijzigd."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A versão Cladiron no seu Apple Watch é diferente deste iPhone. Atualize ambos os aplicativos; suas configurações atuais permanecem inalteradas."
+            "value" : "A versão do Cladiron no seu Apple Watch é diferente da deste iPhone. Atualize os dois apps; seus ajustes atuais não mudam."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch 上的 Cladiron 版本与这款 iPhone 不同。更新两个应用程序；您当前的设置不变。"
+            "value" : "Apple Watch 上的 Cladiron 版本与此 iPhone 不同。请更新两个 App；你当前的设置不会改变。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Watch 上的 Cladiron 版本與這款 iPhone 不同。更新兩個應用程式；您當前的設定不變。"
+            "value" : "Apple Watch 上的 Cladiron 版本與此 iPhone 不同。請更新兩個 App；你目前的設定不會改變。"
           }
         }
       }
@@ -43038,43 +42986,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Das iPhone konnte das Update nicht in die Warteschlange stellen. Cladiron versucht es noch einmal oder tippt auf „Wiederholen“. Die Einstellungen funktionieren weiterhin offline."
+            "value" : "Das iPhone konnte die Aktualisierung nicht einreihen. Cladiron versucht es erneut, oder tippe auf „Erneut versuchen“. Die Einstellungen funktionieren weiterhin offline."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El iPhone no pudo poner en cola la actualización. Cladiron lo volverá a intentar o tocará Reintentar. La configuración aún funciona sin conexión."
+            "value" : "El iPhone no pudo poner en cola la actualización. Cladiron lo reintentará, o toca Reintentar. Los ajustes siguen funcionando sin conexión."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L'iPhone n'a pas pu mettre la mise à jour en file d'attente. Cladiron réessaiera ou appuyez sur Réessayer. Les paramètres fonctionnent toujours hors ligne."
+            "value" : "L’iPhone n’a pas pu mettre la mise à jour en file d’attente. Cladiron réessaiera, ou touchez Réessayer. Les réglages fonctionnent toujours hors ligne."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "De iPhone kon de update niet in de wachtrij plaatsen. Cladiron zal het opnieuw proberen, of tik op Opnieuw. Instellingen werken nog steeds offline."
+            "value" : "De iPhone kon de update niet in de wachtrij zetten. Cladiron probeert het opnieuw, of tik op Opnieuw. Instellingen werken ook offline."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O iPhone não conseguiu colocar a atualização na fila. Cladiron tentará novamente ou toque em Tentar novamente. As configurações ainda funcionam offline."
+            "value" : "O iPhone não conseguiu enfileirar a atualização. O Cladiron tentará de novo, ou toque em Tentar de novo. Os ajustes continuam funcionando offline."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iPhone 无法对更新进行排队。 Cladiron 将重试，或点击“重试”。设置仍然可以离线使用。"
+            "value" : "iPhone 无法将更新加入队列。Cladiron 会重试，你也可以轻点“重试”。设置在离线时仍然有效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "iPhone 無法對更新進行排隊。 Cladiron 將重試，或點選“重試”。設定仍然可以離線使用。"
+            "value" : "iPhone 無法將更新加入佇列。Cladiron 會重試，你也可以點一下「重試」。設定在離線時仍然有效。"
           }
         }
       }
@@ -43142,43 +43090,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Dieser Lift nutzt auch Ihre Onboarding-Präferenzen, also überprüfen Sie ihn, bevor Sie beginnen."
+            "value" : "Dieses Krafttraining nutzt auch deine Angaben aus der Einrichtung. Prüfe es vor dem Start."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este Lift también utiliza sus preferencias de incorporación, así que revíselo antes de comenzar."
+            "value" : "Este entrenamiento de fuerza también usa tus preferencias iniciales; revísalo antes de empezar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Cet Lift utilise également vos préférences d'intégration, alors vérifiez-les avant de commencer."
+            "value" : "Cette séance de force utilise aussi vos préférences de départ ; vérifiez-la avant de commencer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Deze lift maakt ook gebruik van uw onboarding-voorkeuren, dus controleer deze voordat u begint."
+            "value" : "Deze krachttraining gebruikt ook je voorkeuren van de start. Bekijk haar voordat je begint."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Este Lift também usa suas preferências de integração, portanto revise-o antes de começar."
+            "value" : "Este treino de força também usa suas preferências iniciais; revise-o antes de começar."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此电梯还使用您的入职偏好，因此在开始之前请先查看。"
+            "value" : "此力量训练还用到你初次设置时的偏好，开始前请先查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "此電梯還使用您的入職偏好，因此在開始之前請先檢視。"
+            "value" : "此力量訓練還用到你初次設定時的偏好，開始前請先查看。"
           }
         }
       }
@@ -43432,13 +43380,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "最新"
+            "value" : "已是最新"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "最新"
+            "value" : "已是最新"
           }
         }
       }
@@ -43466,7 +43414,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "À ce jour, %@"
+            "value" : "À jour, %@"
           }
         },
         "nl" : {
@@ -43484,13 +43432,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "截至目前，%@"
+            "value" : "已是最新，%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "截至目前，%@"
+            "value" : "已是最新，%@"
           }
         }
       }
@@ -43506,7 +43454,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ansicht"
+            "value" : "Ansehen"
           }
         },
         "es" : {
@@ -43518,31 +43466,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Voir"
+            "value" : "Afficher"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bekijk"
+            "value" : "Bekijken"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Visualizar"
+            "value" : "Ver"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "看法"
+            "value" : "查看"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "看法"
+            "value" : "檢視"
           }
         }
       }
@@ -43570,7 +43518,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "En attendant l'Apple Watch"
+            "value" : "En attente de l’Apple Watch"
           }
         },
         "nl" : {
@@ -43588,13 +43536,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "等待苹果手表"
+            "value" : "正在等待 Apple Watch"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "等待蘋果手錶"
+            "value" : "正在等待 Apple Watch"
           }
         }
       }
@@ -43610,7 +43558,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Warten Sie darauf, dass die Verbindung zu Ihrer Apple Watch hergestellt wird."
+            "value" : "Warten auf die Verbindung zu deiner Apple Watch."
           }
         },
         "es" : {
@@ -43628,7 +43576,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Wachten tot de verbinding met uw Apple Watch is gestart."
+            "value" : "Wachten tot de verbinding met je Apple Watch start."
           }
         },
         "pt-BR" : {
@@ -43640,13 +43588,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "等待与 Apple Watch 的连接开始。"
+            "value" : "正在等待与 Apple Watch 的连接开始。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "等待與 Apple Watch 的連線開始。"
+            "value" : "正在等待與 Apple Watch 的連線開始。"
           }
         }
       }
@@ -43668,37 +43616,37 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aplicación del reloj no instalada"
+            "value" : "App del Watch no instalada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "L'application de montre n'est pas installée"
+            "value" : "App Watch non installée"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kijk-app niet geïnstalleerd"
+            "value" : "Watch-app niet geïnstalleerd"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aplicativo de relógio não instalado"
+            "value" : "App do Watch não instalado"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手表应用程序未安装"
+            "value" : "手表 App 未安装"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手錶應用程式未安裝"
+            "value" : "手錶 App 未安裝"
           }
         }
       }
@@ -43714,43 +43662,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uhr bestätigt"
+            "value" : "Von der Watch bestätigt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ver confirmado"
+            "value" : "Confirmado por el Watch"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Montre confirmée"
+            "value" : "Confirmé par la Watch"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Horloge bevestigd"
+            "value" : "Bevestigd door Watch"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Assista confirmado"
+            "value" : "Confirmado pelo Watch"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "观看已确认"
+            "value" : "手表已确认"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "觀看已確認"
+            "value" : "手錶已確認"
           }
         }
       }
@@ -43766,31 +43714,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Uhr wurde nicht bestätigt"
+            "value" : "Watch hat noch nicht bestätigt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El reloj no ha sido confirmado"
+            "value" : "El Watch aún no ha confirmado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La montre n'a pas confirmé"
+            "value" : "La Watch n’a pas encore confirmé"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Horloge is niet bevestigd"
+            "value" : "Watch heeft nog niet bevestigd"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "O relógio não foi confirmado"
+            "value" : "O Watch ainda não confirmou"
           }
         },
         "zh-Hans" : {
@@ -43922,43 +43870,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Die Synchronisierung der Uhr erfordert Aufmerksamkeit"
+            "value" : "Die Watch-Synchronisierung erfordert Aufmerksamkeit"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La sincronización del reloj necesita atención"
+            "value" : "La sincronización con el Watch necesita atención"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "La synchronisation de la montre nécessite une attention particulière"
+            "value" : "La synchronisation de la Watch nécessite votre attention"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Kijksynchronisatie heeft aandacht nodig"
+            "value" : "Watch-synchronisatie vraagt aandacht"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A sincronização do relógio precisa de atenção"
+            "value" : "A sincronização com o Watch precisa de atenção"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手表同步需要注意"
+            "value" : "手表同步需要处理"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "手錶同步需要注意"
+            "value" : "手錶同步需要處理"
           }
         }
       }
@@ -44108,13 +44056,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每周有氧运动分钟数"
+            "value" : "每周有氧分钟数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每週有氧運動分鐘數"
+            "value" : "每週有氧分鐘數"
           }
         }
       }
@@ -44292,13 +44240,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sie sind etwa %lld Minuten vom Cardio-Ziel dieser Woche entfernt, für den Rest der Woche etwa %lld Minuten pro Tag."
+            "value" : "Dir fehlen etwa %lld Minuten bis zum Cardio-Ziel dieser Woche, das sind rund %lld Minuten pro Tag für den Rest der Woche."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Te faltan aproximadamente %lld minutos para alcanzar el objetivo cardiovascular de esta semana, aproximadamente %lld minutos por día durante el resto de la semana."
+            "value" : "Te faltan unos %lld minutos para el objetivo de cardio de esta semana, unos %lld minutos al día durante el resto de la semana."
           }
         },
         "fr" : {
@@ -44310,25 +44258,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je komt ongeveer %lld minuten te kort voor het cardiodoel van deze week, ongeveer %lld minuten per dag gedurende de rest van de week."
+            "value" : "Je komt ongeveer %lld minuten tekort voor het cardiodoel van deze week, zo’n %lld minuten per dag voor de rest van de week."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Faltam cerca de %lld minutos para atingir a meta de cardio desta semana, cerca de %lld minutos por dia durante o resto da semana."
+            "value" : "Faltam cerca de %lld minutos para a meta de cardio desta semana, uns %lld minutos por dia no resto da semana."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您距离本周的有氧运动目标大约还差 %lld 分钟，本周剩余时间每天大约 %lld 分钟。"
+            "value" : "距离本周有氧目标还差约 %lld 分钟，本周剩余时间每天约 %lld 分钟。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您距離本週的有氧運動目標大約還差 %lld 分鐘，本週剩餘時間每天大約 %lld 分鐘。"
+            "value" : "距離本週有氧目標還差約 %lld 分鐘，本週剩餘時間每天約 %lld 分鐘。"
           }
         }
       }
@@ -44344,13 +44292,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sie haben %lld aufeinanderfolgende harte Trainingstage protokolliert."
+            "value" : "Du hast %lld harte Trainingstage in Folge protokolliert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Has registrado %lld días consecutivos de duro entrenamiento."
+            "value" : "Has registrado %lld días seguidos de entrenamiento intenso."
           }
         },
         "fr" : {
@@ -44362,25 +44310,25 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je hebt %lld opeenvolgende dagen van zware training geregistreerd."
+            "value" : "Je hebt %lld zware trainingsdagen op rij gelogd."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você registrou %lld dias consecutivos de treinamento intenso."
+            "value" : "Você registrou %lld dias seguidos de treino intenso."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已连续记录 %lld 天的艰苦训练。"
+            "value" : "你已连续记录 %lld 天高强度训练。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已連續記錄 %lld 天的艱苦訓練。"
+            "value" : "你已連續記錄 %lld 天高強度訓練。"
           }
         }
       }
@@ -44408,7 +44356,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vous possédez le badge Supporter"
+            "value" : "Vous avez le badge Supporter"
           }
         },
         "nl" : {
@@ -44426,13 +44374,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您拥有支持者徽章"
+            "value" : "你拥有支持者徽章"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您擁有支持者徽章"
+            "value" : "你擁有支持者徽章"
           }
         }
       }
@@ -44500,43 +44448,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sie haben Ihre Kraft- und Cardio-Minutenziele erreicht."
+            "value" : "Du hast deine Ziele für Kraftsätze und Cardio-Minuten erreicht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Has alcanzado tus objetivos de fuerza y minutos de cardio."
+            "value" : "Has alcanzado tus objetivos de series de fuerza y minutos de cardio."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vous avez atteint vos objectifs de force et de minutes cardio."
+            "value" : "Vous avez atteint vos objectifs de séries de force et de minutes de cardio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je hebt je doelstellingen voor krachtset en cardiominuten bereikt."
+            "value" : "Je hebt je doelen voor krachtsets en cardiominuten gehaald."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você atingiu seu série de força e metas de minutos de cardio."
+            "value" : "Você atingiu suas metas de séries de força e minutos de cardio."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已达到力量设定和有氧运动分钟数目标。"
+            "value" : "你已达到力量组数和有氧分钟数目标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已達到力量設定和有氧運動分鐘數目標。"
+            "value" : "你已達到力量組數和有氧分鐘數目標。"
           }
         }
       }
@@ -44552,43 +44500,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Sie haben an %lld aufeinanderfolgenden Tagen anspruchsvolle Übungen aufgezeichnet. Wenn Sie mehr Erholung benötigen, reduzieren Sie den heutigen Aufwand oder wählen Sie eine einfache Option. Ihre geplanten Trainingstage gelten weiterhin."
+            "value" : "Du hast an %lld Tagen in Folge anstrengend trainiert. Wenn du mehr Erholung brauchst, trainiere heute weniger hart oder wähle etwas Leichtes; deine geplanten Trainingstage gelten weiterhin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Has registrado ejercicio exigente en %lld días consecutivos. Si necesita más recuperación, reduzca el esfuerzo de hoy o elija una opción fácil; tus días de entrenamiento planificados aún se aplican."
+            "value" : "Has registrado ejercicio exigente %lld días seguidos. Si necesitas más recuperación, baja el esfuerzo de hoy o elige una opción suave; tus días de entrenamiento planificados se mantienen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Vous avez enregistré des exercices exigeants pendant %lld jours consécutifs. Si vous avez besoin de plus de récupération, réduisez l’effort d’aujourd’hui ou choisissez une option simple ; vos jours de formation prévus s'appliquent toujours."
+            "value" : "Vous avez enregistré des efforts exigeants %lld jours de suite. Si vous avez besoin de récupérer, réduisez l’effort du jour ou choisissez une option facile ; vos jours d’entraînement prévus restent valables."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je hebt zware trainingen geregistreerd op %lld opeenvolgende dagen. Als je meer herstel nodig hebt, verminder dan de inspanningen van vandaag of kies voor een gemakkelijke optie; je geplande trainingsdagen gelden nog steeds."
+            "value" : "Je hebt %lld dagen op rij zwaar getraind. Heb je meer herstel nodig, doe het vandaag dan rustiger of kies iets lichts; je geplande trainingsdagen blijven gelden."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Você registrou exercícios intensos em %lld dias consecutivos. Se precisar de mais recuperação, reduza o esforço de hoje ou escolha uma opção mais fácil; seus dias de treinamento planejados ainda se aplicam."
+            "value" : "Você registrou exercícios intensos em %lld dias seguidos. Se precisar de mais recuperação, reduza o esforço de hoje ou escolha uma opção leve; seus dias de treino planejados continuam valendo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已连续 %lld 天记录高强度训练。如果您需要更多恢复，请减少今天的努力或选择一个简单的选项；您计划的培训日仍然适用。"
+            "value" : "你已连续 %lld 天记录高强度运动。如需更多恢复，可降低今天的强度或选择轻松的项目；原计划的训练日仍然有效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您已連續 %lld 天記錄高強度訓練。如果您需要更多恢復，請減少今天的努力或選擇一個簡單的選項；您計劃的培訓日仍然適用。"
+            "value" : "你已連續 %lld 天記錄高強度運動。如需更多恢復，可降低今天的強度或選擇輕鬆的項目；原計畫的訓練日仍然有效。"
           }
         }
       }
@@ -44604,43 +44552,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ihre Apple Watch hat diese Einstellungen bestätigt %@."
+            "value" : "Deine Apple Watch hat diese Einstellungen bestätigt: %@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu Apple Watch confirmó estas configuraciones %@."
+            "value" : "Tu Apple Watch confirmó estos ajustes: %@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Votre Apple Watch a confirmé ces paramètres %@."
+            "value" : "Votre Apple Watch a confirmé ces réglages : %@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Je Apple Watch heeft deze instellingen %@ bevestigd."
+            "value" : "Je Apple Watch heeft deze instellingen bevestigd: %@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu Apple Watch confirmou essas configurações %@."
+            "value" : "Seu Apple Watch confirmou estes ajustes: %@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 已确认这些设置 %@。"
+            "value" : "你的 Apple Watch 已确认这些设置：%@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 已確認這些設定 %@。"
+            "value" : "你的 Apple Watch 已確認這些設定：%@。"
           }
         }
       }
@@ -44708,43 +44656,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ihre Apple Watch hat die neuesten Einstellungen nicht bestätigt. Cladiron wird es automatisch erneut versuchen oder auf Jetzt synchronisieren tippen."
+            "value" : "Deine Apple Watch hat die neuesten Einstellungen noch nicht bestätigt. Cladiron versucht es automatisch erneut, oder tippe auf „Jetzt synchronisieren“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu Apple Watch no ha confirmado las últimas configuraciones. Cladiron lo volverá a intentar automáticamente o toque Sincronizar ahora."
+            "value" : "Tu Apple Watch no ha confirmado los últimos ajustes. Cladiron lo reintentará automáticamente, o toca Sincronizar ahora."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Votre Apple Watch n'a pas confirmé les derniers paramètres. Cladiron réessayera automatiquement ou appuyez sur Synchroniser maintenant."
+            "value" : "Votre Apple Watch n’a pas confirmé les derniers réglages. Cladiron réessaiera automatiquement, ou touchez Synchroniser maintenant."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uw Apple Watch heeft de nieuwste instellingen niet bevestigd. Cladiron zal het automatisch opnieuw proberen, of tik op Nu synchroniseren."
+            "value" : "Je Apple Watch heeft de nieuwste instellingen nog niet bevestigd. Cladiron probeert het automatisch opnieuw, of tik op Nu synchroniseren."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Seu Apple Watch não confirmou as configurações mais recentes. Cladiron tentará novamente automaticamente ou toque em Sincronizar agora."
+            "value" : "Seu Apple Watch ainda não confirmou os ajustes mais recentes. O Cladiron tentará de novo automaticamente, ou toque em Sincronizar agora."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 尚未确认最新设置。 Cladiron 将自动重试，或点击“立即同步”。"
+            "value" : "你的 Apple Watch 尚未确认最新设置。Cladiron 会自动重试，你也可以轻点“立即同步”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您的 Apple Watch 尚未確認最新設定。 Cladiron 將自動重試，或點選“立即同步”。"
+            "value" : "你的 Apple Watch 尚未確認最新設定。Cladiron 會自動重試，你也可以點一下「立即同步」。"
           }
         }
       }
@@ -44812,7 +44760,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ihre bisherigen Trainingsentscheidungen bevorzugen diese Option."
+            "value" : "Deine bisherige Trainingswahl spricht für diese Option."
           }
         },
         "es" : {
@@ -44830,7 +44778,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Uw eerdere trainingskeuzes geven de voorkeur aan deze optie."
+            "value" : "Je eerdere trainingskeuzes wijzen op deze optie."
           }
         },
         "pt-BR" : {
@@ -44842,13 +44790,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您之前的训练选择倾向于此选项。"
+            "value" : "根据你以往的训练选择，更适合此项。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "您之前的訓練選擇傾向於此選項。"
+            "value" : "根據你以往的訓練選擇，更適合此項。"
           }
         }
       }
@@ -44864,19 +44812,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "gerade jetzt"
+            "value" : "gerade eben"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "justo ahora"
+            "value" : "ahora mismo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "juste maintenant"
+            "value" : "à l’instant"
           }
         },
         "nl" : {
@@ -44894,13 +44842,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "现在"
+            "value" : "刚刚"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "現在"
+            "value" : "剛剛"
           }
         }
       }
@@ -44916,7 +44864,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "… +%lld mehr"
+            "value" : "… +%lld weitere"
           }
         },
         "es" : {
@@ -44928,13 +44876,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "… +%lld plus"
+            "value" : "… +%lld autres"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "… +%lld meer"
+            "value" : "… nog %lld"
           }
         },
         "pt-BR" : {
@@ -44946,13 +44894,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "… +%lld 更多"
+            "value" : "… 还有 %lld 项"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "… +%lld 更多"
+            "value" : "… 還有 %lld 項"
           }
         }
       }
@@ -44976,7 +44924,7 @@
         "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
         "fr" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
         "nl" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
-        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Yoga" } },
+        "pt-BR" : { "stringUnit" : { "state" : "needs_review", "value" : "Ioga" } },
         "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽" } },
         "zh-Hant" : { "stringUnit" : { "state" : "needs_review", "value" : "瑜伽" } }
       }

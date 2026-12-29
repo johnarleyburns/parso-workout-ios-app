@@ -151,7 +151,7 @@ extension HomeView {
                 unit: settings.unit,
                 warmupMinutes: settings.warmupMinutes,
                 cooldownMinutes: settings.cooldownMinutes,
-                failureMessage: "Exercise data could not be read. Try again to refresh the exercise catalog.")
+                failureMessage: String(localized: "Exercise data could not be read. Try again to refresh the exercise catalog."))
             presentSuggestedWorkout(fallback)
         }
     }

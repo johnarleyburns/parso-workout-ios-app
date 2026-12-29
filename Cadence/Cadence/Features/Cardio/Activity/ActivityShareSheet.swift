@@ -209,7 +209,7 @@ private struct ActivityCard: View {
         case .climb: return Text("Elevation")
         case .averageHR: return Text("Avg HR")
         case .maximumHR: return Text("Max HR")
-        case .laps: return Text("Laps")
+        case .laps: return Text(String(localized: "activity.laps", defaultValue: "Laps"))
         case .cadence: return Text("Avg cadence")
         case .power: return Text("Avg power")
         case .elapsedTime: return Text("Total time")

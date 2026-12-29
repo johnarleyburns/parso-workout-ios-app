@@ -51,7 +51,7 @@ enum StravaCSV {
     }
 
     /// Standard CSV: quoted fields may hold commas, line breaks and doubled quotes.
-    static func parse(_ text: String) -> [[String]] {
+    static func parse(_ text: String, separator: Unicode.Scalar = ",") -> [[String]] {
         var rows: [[String]] = [], row: [String] = [], field = ""
         var quoted = false
         var iterator = text.unicodeScalars.makeIterator()
@@ -67,7 +67,7 @@ enum StravaCSV {
                 }
             } else if c == "\"" {
                 quoted = true
-            } else if c == "," {
+            } else if c == separator {
                 row.append(field); field = ""
             } else if c == "\n" {
                 row.append(field); field = ""

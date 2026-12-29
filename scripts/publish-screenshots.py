@@ -39,6 +39,13 @@ WATCH_NAMES = {
     "rest": ("watch-rest", "watch-rest"),
     "howto": ("watch-howto", "watch-howto"),
     "intervals": ("watch-intervals", "watch-intervals"),
+    "route": ("watch-route", "watch-route"),
+}
+# Screens captured with `store_pictures`, which the website shows without the
+# App Store caption: weather, recent workouts, exercise photos and a real route.
+STORE_WEB_NAMES = {
+    "iphone": {"home": "01-home", "workout": "04-strength", "run": "03-run"},
+    "ipad": {"muscles": "01-muscles"},
 }
 WEB_SIZE = (900, 1947)
 WEB_IPAD_SIZE = (1200, 1600)
@@ -125,6 +132,21 @@ def publish_phone_like(input_root: Path, family: str, prefix: str,
                  / appearance / f"{published}.png")
 
 
+def publish_store_web(input_root: Path, family: str, language: str,
+                      appearances: tuple[str, ...]):
+    """The website's copy of the App Store screens, light and dark."""
+    root = asset_root(language) / "ipad" if family == "ipad" else asset_root(language)
+    size = WEB_IPAD_SIZE if family == "ipad" else WEB_SIZE
+    for appearance in appearances:
+        source_dir = artifact_dir(input_root, family, language) / appearance
+        for key, published in STORE_WEB_NAMES[family].items():
+            source = source_dir / f"{family}-store-{key}.png"
+            if source.is_file():
+                webp(source, root / appearance / f"{published}.webp", size)
+            else:
+                print(f"skip missing {source}")
+
+
 def publish_watch(input_root: Path, language: str,
                   appearances: tuple[str, ...] = ("light", "dark"),
                   keys: list[str] | None = None):
@@ -169,10 +191,17 @@ def main():
                         default="both")
     parser.add_argument("--keys",
                         help="comma-separated capture keys, e.g. home,workout or rest")
+    parser.add_argument("--store-web", action="store_true",
+                        help="publish store_pictures captures to the website (family iphone or ipad)")
     args = parser.parse_args()
     appearances = (("light", "dark") if args.appearance == "both"
                    else (args.appearance,))
     keys = [key.strip() for key in args.keys.split(",") if key.strip()] if args.keys else None
+    if args.store_web:
+        if args.family not in STORE_WEB_NAMES:
+            raise SystemExit("--store-web needs --family iphone or ipad")
+        publish_store_web(args.input, args.family, args.language, appearances)
+        return
 
     if args.family in ("all", "iphone"):
         publish_phone_like(args.input, "iphone", "iphone", "iphone",

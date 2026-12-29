@@ -297,6 +297,8 @@ capture_appearance() {
     prewarm_route -CadenceWatchScreenshotHowTo
     capture_last "$appearance" howto 10 -CadenceWatchScreenshotHowTo
     capture_best "$appearance" cardio "8 12 16" -CadenceWatchScreenshotCardio
+    # The map tiles need the network, so this one waits longer.
+    capture_last "$appearance" route 30 -CadenceWatchScreenshotRoute
     capture_best "$appearance" intervals "8 12 16" -CadenceWatchScreenshotIntervals
     prewarm_route -CadenceWatchScreenshotStrength
     # Strength starts a persisted workout that later launches recover. The

@@ -28,7 +28,8 @@ extension WatchRootView {
             watchManager.sessionStart = Date().addingTimeInterval(-120)
             activeIntervalSession = ActiveIntervalSession(
                 plan: .tabata(warmup: 0, work: 30, cooldown: 0), kind: "HIIT")
-        } else if arguments.contains("-CadenceWatchScreenshotCardio") {
+        } else if arguments.contains("-CadenceWatchScreenshotCardio")
+                    || arguments.contains("-CadenceWatchScreenshotRoute") {
             activeCardioKind = .run
             activeCardioSpec = WatchScreenshotData.cardioSpec
         }

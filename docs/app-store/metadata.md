@@ -257,7 +257,7 @@ Connect will not submit without at least one Apple Watch screenshot):
 ## Review Notes
 
 ```text
-Screen recording attached: physical iPhone, build 1381; build 1390 only corrects translations and wording. No account or login is needed. It shows app launch, a strength workout, an outdoor walk with GPS, yoga, calendar, progress, the optional $29.99 contribution (a test purchase) and About.
+Screen recording attached: physical iPhone, build 1381; build 1391 only corrects translations and wording. No account or login is needed. It shows app launch, a strength workout, an outdoor walk with GPS, yoga, calendar, progress, the optional $29.99 contribution (a test purchase) and About.
 
 Cladiron is an open-source, privacy-first workout coach for iPhone, iPad and Apple Watch. It has no accounts, no ads, no analytics, and no developer-operated server; training data stays on the device and a complete JSON export/import is available. The application is released under GPLv3-or-later with the Cladiron App Store Exception; brand assets remain protected under TRADEMARKS.md. Exercise data/images from free-exercise-db (CC0) and Wikimedia assets (CC BY-SA) are attributed in Settings → About.
 

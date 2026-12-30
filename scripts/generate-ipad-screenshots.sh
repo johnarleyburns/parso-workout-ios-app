@@ -236,8 +236,6 @@ morning_time_zone() {
 # The eight screens of the App Store listing (PhoneStorePictures.swift).
 capture_store_pictures() {
   local appearance="$1" name
-  export SIMCTL_CHILD_TZ
-  SIMCTL_CHILD_TZ="$(morning_time_zone)"
   xcrun simctl privacy "$udid" grant location "$bundle_id" >/dev/null 2>&1 || true
   # The first launch in a language seeds the library; do not photograph it.
   xcrun simctl launch "$udid" "$bundle_id" -CadenceScreenshotSeed -CadenceStorePicture home \
@@ -251,6 +249,9 @@ capture_store_pictures() {
 capture_appearance() {
   local appearance="$1"
   xcrun simctl ui "$udid" appearance "$appearance" 2>/dev/null || true
+  # Home greets by the time of day, and the status bar always says 9:41.
+  export SIMCTL_CHILD_TZ
+  SIMCTL_CHILD_TZ="$(morning_time_zone)"
   if [ "${CADENCE_STORE_PICTURES:-0}" = "1" ]; then
     capture_store_pictures "$appearance"
     return 0

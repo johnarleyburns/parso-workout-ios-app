@@ -223,8 +223,8 @@ struct StrengthHowToSheet: View {
                                  customPhotoCount: exercise.customPhotoData.count,
                                  slotPrefix: "strength.howto.photo")
                 HStack(spacing: 8) {
-                    Text("Start").cadenceFont(.caption).frame(maxWidth: .infinity)
-                    Text("Finish").cadenceFont(.caption).frame(maxWidth: .infinity)
+                    Text("Start position").cadenceFont(.caption).frame(maxWidth: .infinity)
+                    Text("Finish position").cadenceFont(.caption).frame(maxWidth: .infinity)
                 }
                 .foregroundStyle(CadenceTheme.textSecondary)
                 HStack(alignment: .center, spacing: 12) {

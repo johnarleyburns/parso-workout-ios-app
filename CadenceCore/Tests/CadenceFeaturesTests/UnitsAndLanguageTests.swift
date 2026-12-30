@@ -81,4 +81,28 @@ struct UnitsAndLanguageTests {
             #expect(done != "OK")
         }
     }
+
+    /// 2026-12-29: the captions under an exercise's two photos used the words of the
+    /// Start and Finish buttons, so German read "Starten" and "Beenden" there.
+    @Test func exercisePhotoCaptionsNameThePositions() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appending(path: "../../..").standardizedFileURL
+        for file in ["ExerciseDetailView", "StrengthPlateHowToSheets"] {
+            let source = try String(
+                contentsOf: root.appending(path: "Cadence/Cadence/Features/Train/\(file).swift"), encoding: .utf8)
+            #expect(source.contains(#"Text("Start position")"#), "\(file)")
+            #expect(source.contains(#"Text("Finish position")"#), "\(file)")
+            #expect(!source.contains(#"Text("Start")"#), "\(file)")
+            #expect(!source.contains(#"Text("Finish")"#), "\(file)")
+        }
+        let data = try Data(contentsOf: root.appending(path: "Cadence/Cadence/Localizable.xcstrings"))
+        let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+        for key in ["Start position", "Finish position"] {
+            let translations = try #require(strings[key]?["localizations"] as? [String: Any])
+            for language in ["de", "es", "fr", "nl", "pt-BR", "zh-Hans", "zh-Hant"] {
+                #expect(translations[language] != nil, "\(key) \(language)")
+            }
+        }
+    }
 }

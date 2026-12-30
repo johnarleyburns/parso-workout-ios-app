@@ -126,7 +126,7 @@ extension WatchWorkoutManager {
                                 errorHandler: Self.liveSendErrorHandler("status"))
             return
         }
-        guard let bpm = currentBPM, bpm > 0 else { return }
+        guard let bpm = lastObservedReading?.bpm ?? currentBPM, bpm > 0 else { return }
         var payload: [String: Any] = ["bpm": bpm, "active": true, "requestID": requestID, "v": 1]
         // Only a real measurement carries its own end time; a heartbeat resend
         // reuses it, so the phone deduplicates instead of inventing coverage.
@@ -221,6 +221,7 @@ extension WatchWorkoutManager {
     #endif
 
     fileprivate func pollHeartRate() {
+        refreshHeartRateAge()
         guard isActive || isMonitoring, let reading = latestBuilderHeartRate() else { return }
         applyPolledHeartRate(reading.bpm, sampleEnd: reading.sampleEnd)
     }
@@ -229,11 +230,11 @@ extension WatchWorkoutManager {
     /// caller sends.
     private func refreshHeartRateFromBuilder() {
         guard usesWristHeartRate, let reading = latestBuilderHeartRate() else { return }
+        noteHeartRate(reading.bpm, sampleEnd: reading.sampleEnd)
         // Runs with the screen off too, so sparse builder callbacks never lose a sample.
         recordHeartRateSample(reading.bpm, sampleEnd: reading.sampleEnd)
         guard relaySchedule.observeReading(endingAt: reading.sampleEnd, uptime: uptimeNow) else { return }
         if let end = reading.sampleEnd { lastObservedReading = (reading.bpm, end, true) }
-        currentBPM = reading.bpm
     }
 
     private func latestBuilderHeartRate() -> (bpm: Double, sampleEnd: Date?)? {

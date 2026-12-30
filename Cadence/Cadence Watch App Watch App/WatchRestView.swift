@@ -154,6 +154,7 @@ struct WatchRestView: View {
                             .foregroundStyle(WatchTone.primary)
                     }
                     .lineLimit(1)
+                    .grayWhenHeartRateIsOld()
                     .accessibilityLabel(Text("Heart rate \(WorkoutLayoutPolicy.pulseText(watchManager.currentBPM))"))
                 }
             }

@@ -1261,8 +1261,10 @@ def submit_for_review(api, confirm)
   app = app_record(api)
   version = editable_version(api, app, nil) or abort "No editable App Store version"
   product = contribution_product(api, app)
-  purchase = api.get("/v2/inAppPurchases/#{product.fetch('id')}/versions").fetch("data", [])
-                .find { |item| item.dig("attributes", "state") == "PREPARE_FOR_SUBMISSION" }
+  purchases = api.get("/v2/inAppPurchases/#{product.fetch('id')}/versions").fetch("data", [])
+  puts "Contribution versions: #{purchases.map { |item| item['attributes'] }.inspect}"
+  # A withdrawn submission leaves the contribution as developer rejected.
+  purchase = purchases.find { |item| %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED].include?(item.dig("attributes", "state")) }
   abort "The contribution has no version to submit" unless purchase
   drafts = api.get("/apps/#{app.fetch('id')}/reviewSubmissions",
                    { "filter[platform]" => "IOS", "filter[state]" => "READY_FOR_REVIEW" }).fetch("data", [])
@@ -1301,6 +1303,24 @@ def submit_for_review(api, confirm)
     exit 1
   end
   puts "Submitted: #{body.dig('data', 'attributes').inspect}"
+end
+
+# Takes a submission that Apple has not started on out of the queue again.
+def withdraw_submission(api)
+  app = app_record(api)
+  waiting = api.get("/apps/#{app.fetch('id')}/reviewSubmissions",
+                    { "filter[platform]" => "IOS", "filter[state]" => "WAITING_FOR_REVIEW" }).fetch("data", [])
+  abort "No submission is waiting for review" if waiting.empty?
+  waiting.each do |submission|
+    code, body = api.try(:patch, "/reviewSubmissions/#{submission.fetch('id')}", {
+      data: { type: "reviewSubmissions", id: submission.fetch("id"), attributes: { canceled: true } }
+    })
+    unless code == 200
+      print_refusal("withdrawal", code, body)
+      exit 1
+    end
+    puts "Withdrawn: #{body.dig('data', 'attributes').inspect}"
+  end
 end
 
 def sync_version(api, requested_build_number)
@@ -1428,6 +1448,8 @@ when "exclude-china"
   set_china(api, false)
 when "submit"
   submit_for_review(api, options[:confirm])
+when "withdraw"
+  withdraw_submission(api)
 when "sync-version"
   sync_version(api, options[:build_number])
 when "remove"

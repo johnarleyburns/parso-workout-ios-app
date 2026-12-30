@@ -13,6 +13,10 @@ final class WatchWorkoutManager: NSObject {
 
     // Updated by the heart-rate polling extension and the HealthKit/Bluetooth paths.
     var currentBPM: Double?
+    var isHeartRateOld = false
+    @ObservationIgnored var liveHR = LiveHeartRateFreshness()
+    @ObservationIgnored var heartRateAgeTimer: Timer?
+    @ObservationIgnored var lastStrapReadingAt: Date?
     var lastCardioInactivityReconcile = Date.distantPast
     var isActive: Bool = false
     var isMonitoring: Bool = false
@@ -195,7 +199,7 @@ final class WatchWorkoutManager: NSObject {
         hrCount = 0
         hrRecorder.reset()
         maxHeartRate = nil
-        currentBPM = nil
+        resetLiveHeartRate()
         savedSummary = nil
         sessionStart = nil
         elapsedTracker.reset()
@@ -296,7 +300,7 @@ final class WatchWorkoutManager: NSObject {
         phoneLaunchPendingSince = nil
         startGeneration &+= 1
         builder = nil; session = nil
-        ble?.disconnect(); ble = nil; currentBPM = nil
+        ble?.disconnect(); ble = nil; resetLiveHeartRate()
         isActive = false; isMonitoring = false; workoutType = nil; bleState = nil
         phoneRequestID = nil; publishComplicationState()
         endPhoneWorkoutJournal()
@@ -343,19 +347,6 @@ final class WatchWorkoutManager: NSObject {
     }
     var isPaused: Bool { pauseIntent.isPaused(sessionIsPaused: session?.state == .paused) }
 
-    /// A poll is a visible physiological reading, so it must be reflected in
-    /// the saved aggregate and sample history as well as the live display.
-    func applyPolledHeartRate(_ bpm: Double, sampleEnd: Date? = nil) {
-        guard isActive || isMonitoring, usesWristHeartRate, bpm > 0 else { return }
-        currentBPM = bpm
-        recordCardioHeartRate(bpm, sampleEnd: sampleEnd)
-        accumulatedHR += bpm
-        hrCount += 1
-        if maxHeartRate == nil || bpm > (maxHeartRate ?? 0) { maxHeartRate = bpm }
-        recordHeartRateSample(bpm, sampleEnd: sampleEnd, replacingDuplicate: true)
-        relayReading(bpm, endingAt: sampleEnd)
-    }
-
     /// The values one `HKLiveWorkoutBuilder` callback carries, extracted on
     /// HealthKit's own queue so nothing non-`Sendable` crosses into the main
     /// actor. The delegate boundary is kept in WatchWorkoutManagerHealthKit.
@@ -375,12 +366,9 @@ final class WatchWorkoutManager: NSObject {
         reconcileCardioInactivityIfDue()
         if let id = sample.builderID, builder.map(ObjectIdentifier.init) != id { return }
         if let bpm = sample.bpm, usesWristHeartRate {
-            currentBPM = bpm
-            accumulatedHR += bpm
-            hrCount += 1
+            noteHeartRate(bpm, sampleEnd: sample.bpmSampleEnd)
             recordHeartRateSample(bpm, sampleEnd: sample.bpmSampleEnd)
             recordCardioHeartRate(bpm, sampleEnd: sample.bpmSampleEnd)
-            if maxHeartRate == nil || bpm > (maxHeartRate ?? 0) { maxHeartRate = bpm }
             relayReading(bpm, endingAt: sample.bpmSampleEnd)
         }
         if let meters = isSwimSession ? sample.swimmingDistanceMeters : sample.distanceMeters, meters.isFinite, meters >= 0 {

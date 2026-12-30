@@ -17,6 +17,7 @@ struct WatchPhoneWorkoutView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                 WatchTitleSubtitleCard(title: bpmTitle, subtitle: String(localized: "Recording pulse"))
+                    .grayWhenHeartRateIsOld()
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Heart rate \(bpmTitle), recording pulse"))
                     .accessibilityIdentifier("watch.phoneWorkout.bpm")

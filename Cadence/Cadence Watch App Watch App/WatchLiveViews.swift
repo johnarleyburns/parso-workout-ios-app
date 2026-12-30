@@ -36,6 +36,7 @@ struct LiveHRView: View {
             VStack(spacing: 4) {
                 WatchMetricText(text: bpmText, baseSize: 42)
                     .foregroundStyle(zone == nil ? WatchTone.secondary : WatchTone.heart)
+                    .grayWhenHeartRateIsOld()
                     .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
                     .accessibilityIdentifier("watchLiveHR.bpm")
                 Text("BPM · Zone \(zone.map(String.init) ?? "—")")
@@ -179,6 +180,7 @@ struct WatchLiveHeartRateBadge: View {
                 .foregroundStyle(WatchTone.primary)
         }
         .watchBodySemiboldMonospaced()
+        .grayWhenHeartRateIsOld()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(display.hasSample
             ? Text("Heart rate \(display.valueText) beats per minute" + (zoneCode.map { ", zone \($0)" } ?? ""))

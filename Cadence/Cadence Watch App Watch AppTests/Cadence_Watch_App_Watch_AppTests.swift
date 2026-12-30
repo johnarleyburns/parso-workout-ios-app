@@ -95,7 +95,8 @@ struct Cadence_Watch_App_Watch_AppTests {
             manager.applyPolledHeartRate(124)
 
             #expect(manager.currentBPM == 124)
-            #expect(manager.liveSummary().avgHR == 368.0 / 3.0)
+            // The repeated 124 is the same reading, so it counts once.
+            #expect(manager.liveSummary().avgHR == 122)
             #expect(manager.liveSummary().maxHR == 124)
             manager.stopWorkout(save: false)
             #expect(!manager.isHeartRatePollingForTesting)

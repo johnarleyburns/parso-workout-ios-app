@@ -219,6 +219,7 @@ struct WatchHeartPage: View {
                     .watchTitle()
                     .monospacedDigit()
                     .foregroundStyle(heartZone == nil ? WatchTone.secondary : WatchTone.heart)
+                    .grayWhenHeartRateIsOld()
                     .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
                 Text("BPM · Zone \(heartZone.map(String.init) ?? "—")")
                     .watchBodyBold()

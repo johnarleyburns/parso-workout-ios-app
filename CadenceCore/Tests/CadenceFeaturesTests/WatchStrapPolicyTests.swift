@@ -45,7 +45,8 @@ import CadenceCore
     @Test func wristReadingsStayOutWhileTheStrapIsConnected() throws {
         let manager = try text("Cadence/Cadence Watch App Watch App/WatchWorkoutManager.swift")
         #expect(manager.contains("if let bpm = sample.bpm, usesWristHeartRate"))
-        #expect(manager.contains("isActive || isMonitoring, usesWristHeartRate, bpm > 0"))
+        let live = try text("Cadence/Cadence Watch App Watch App/WatchWorkoutManager+LiveHeartRate.swift")
+        #expect(live.contains("isActive || isMonitoring, usesWristHeartRate, bpm > 0"))
         let polling = try text("Cadence/Cadence Watch App Watch App/WatchWorkoutManager+HeartRatePolling.swift")
         #expect(polling.contains("guard usesWristHeartRate, let reading"))
     }

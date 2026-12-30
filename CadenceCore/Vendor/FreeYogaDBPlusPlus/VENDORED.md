@@ -20,6 +20,10 @@ and photos are separate artifacts:
   may be used in marketing material.
 
 The database is bundled at
-`CadenceCore/Sources/CadenceCore/Resources/free-yoga-db-plusplus.json`; the
+`CadenceCore/Sources/CadenceCore/Resources/free-yoga-db-plusplus.json`,
+without `translations.catalogs` and `translations.instructionCatalogs` (exact
+copies of each pose's `localizedNames` and `localizedInstructions`) and without
+whitespace, to keep the Watch app under Apple's 75 MB limit. Do the same when
+updating it; a test and `scripts/check-watch-size.py` check this. The
 reviewed 800 px thumbnails are bundled at
 `CadenceCore/Sources/CadenceYogaMedia/Resources/YogaMedia/thumbs/`.

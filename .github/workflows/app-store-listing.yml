@@ -10,7 +10,7 @@ on:
         description: Inspect, audit, or update the Cladiron App Store listing
         required: true
         type: choice
-        options: [inspect, audit, availability, include-china, exclude-china, submit, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
+        options: [inspect, audit, availability, include-china, exclude-china, submit, withdraw, apply, apply-all-languages, check-languages, rename-version, submission-metadata, update-iap-price, sync-version]
         default: inspect
       locale:
         description: App Store locale to update
@@ -96,6 +96,14 @@ jobs:
         env:
           CONFIRM: ${{ inputs.confirm }}
         run: ruby scripts/app_store_listing.rb submit --confirm "$CONFIRM"
+
+      - name: Withdraw the submission that is waiting for review
+        if: inputs.action == 'withdraw'
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          test "$CONFIRM" = "WITHDRAW" || { echo "Type WITHDRAW in confirm to withdraw" >&2; exit 2; }
+          ruby scripts/app_store_listing.rb withdraw
 
       - name: Check that every language is on the App Store
         if: github.event_name == 'schedule' || inputs.action == 'check-languages'

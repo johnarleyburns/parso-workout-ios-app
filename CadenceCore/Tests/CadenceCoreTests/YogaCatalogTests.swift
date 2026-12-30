@@ -249,4 +249,26 @@ struct YogaCatalogTests {
             #expect(plan.coverMedia?.mediaID == media.mediaID, "\(routine.id)")
         }
     }
+
+    /// 2026-12-29: Apple rejected build 1388 because the Watch app was over 75 MB.
+    /// The database carried every pose translation twice; the app reads the one
+    /// kept with the pose.
+    @Test func bundledDatabaseCarriesEachTranslationOnce() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../Sources/CadenceCore/Resources/free-yoga-db-plusplus.json")
+        let data = try Data(contentsOf: file)
+        #expect(data.count < 9_000_000)
+        let document = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let translations = try #require(document["translations"] as? [String: Any])
+        #expect(translations["catalogs"] == nil)
+        #expect(translations["instructionCatalogs"] == nil)
+        let poses = try #require(document["poses"] as? [String: [String: Any]])
+        #expect(poses.count == 340)
+        for (id, pose) in poses {
+            for field in ["localizedNames", "localizedInstructions"] {
+                let own = try #require(pose[field] as? [String: Any])
+                #expect(own.count >= 14, "\(id) \(field)")
+            }
+        }
+    }
 }

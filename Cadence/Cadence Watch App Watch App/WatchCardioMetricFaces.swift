@@ -263,6 +263,7 @@ struct WatchCardioOverviewFace: View {
                     .foregroundStyle(WatchTone.secondary)
             }
         }
+        .grayWhenHeartRateIsOld()
         .frame(maxWidth: .infinity)
         .accessibilityIdentifier("watch.cardio.bpm")
     }
@@ -295,5 +296,6 @@ struct WatchHeartRateNumber: View {
         }
         .lineLimit(1)
         .fixedSize()
+        .grayWhenHeartRateIsOld()
     }
 }

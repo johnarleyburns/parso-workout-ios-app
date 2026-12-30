@@ -71,6 +71,7 @@ struct WatchIntervalPhaseTimerFace: View {
                         Text(verbatim: heartText).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .watchBodySemibold()
+                    .grayWhenHeartRateIsOld()
                     WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
                         .padding(.horizontal, 4)
                         .padding(.top, 2)
@@ -189,6 +190,7 @@ struct WatchIntervalWorkRestFace: View {
                         Text(verbatim: heartText).monospacedDigit().lineLimit(1).fixedSize()
                     }
                     .watchBodySemibold()
+                    .grayWhenHeartRateIsOld()
                     WatchLinearProgressBar(progress: WatchIntervalTint.phaseProgress(runner), tint: tint)
                         .padding(.horizontal, 4)
                         .padding(.top, 4)

@@ -71,7 +71,6 @@ extension WatchWorkoutManager {
            let newest = unclaimedHR.claim(from: launchStart, through: Date()).last,
            relaySchedule.observeReading(endingAt: newest.isHealthKit ? newest.sampleEnd : nil, uptime: ProcessInfo.processInfo.systemUptime) {
             lastObservedReading = (newest.bpm, newest.sampleEnd, newest.isHealthKit)
-            currentBPM = newest.bpm
         }
         // Sends a reading that is already in, and arms the heartbeat, which
         // reads the builder even while the screen is off.

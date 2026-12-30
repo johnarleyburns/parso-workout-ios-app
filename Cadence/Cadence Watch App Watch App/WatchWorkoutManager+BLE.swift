@@ -6,9 +6,10 @@ import CadenceWorkoutFeatures
 extension WatchWorkoutManager {
     var isStrapConnected: Bool { bleState == .connected }
 
-    /// The wrist measures unless a chosen strap is connected.
+    /// The wrist measures unless a chosen strap is connected and sending.
     var usesWristHeartRate: Bool {
-        WatchStrapPolicy.usesWrist(source: hrSource, isStrapConnected: isStrapConnected)
+        WatchStrapPolicy.usesWrist(source: hrSource, isStrapConnected: isStrapConnected,
+                                   lastStrapReadingAt: lastStrapReadingAt, now: Date())
     }
 
     /// "Connect strap" on a start page; a second tap goes back to the wrist.
@@ -59,20 +60,18 @@ extension WatchWorkoutManager {
                 switch event {
                 case .connected(let battery):
                     self.bleState = .connected
+                    self.lastStrapReadingAt = Date()
                     self.bleBattery = battery
                 case .disconnected:
                     self.bleState = .disconnected
                     self.bleBattery = nil
                 case .bpm(let value):
+                    guard value > 0 else { return }
+                    self.lastStrapReadingAt = Date()
                     guard self.isActive || self.isMonitoring else { return }
-                    self.currentBPM = value
-                    self.accumulatedHR += value
-                    self.hrCount += 1
+                    self.noteHeartRate(value, sampleEnd: nil, isStrap: true)
                     self.recordHeartRateSample(value, sampleEnd: nil)
                     self.recordCardioHeartRate(value, sampleEnd: Date())
-                    if self.maxHeartRate == nil || value > (self.maxHeartRate ?? 0) {
-                        self.maxHeartRate = value
-                    }
                     self.relayReading(value, endingAt: nil)
                 case .scanning:
                     self.bleState = .scanning

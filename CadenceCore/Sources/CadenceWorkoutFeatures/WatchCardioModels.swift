@@ -193,7 +193,7 @@ public final class CardioMetricsModel {
     public func updateElapsed(_ s: TimeInterval) { elapsed = s }
     public func updateHR(_ bpm: Double?) {
         hrBPM = bpm
-        if let bpm { hrZone = CardioMath.hrZone(bpm: bpm, maxHR: CardioMath.defaultMaxHR(age: nil)) }
+        hrZone = bpm.map { CardioMath.hrZone(bpm: $0, maxHR: CardioMath.defaultMaxHR(age: nil)) } ?? 0
     }
     public func updateDistance(_ m: Double) {
         distanceMeters = m

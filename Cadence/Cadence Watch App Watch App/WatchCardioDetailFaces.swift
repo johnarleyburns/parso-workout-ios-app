@@ -206,6 +206,7 @@ struct WatchCardioTargetFace: View {
             }
             row(Text("Target"), value: spec.targetZone.map { String(localized: "Zone \($0)") } ?? "—")
             row(Text("Pulse"), value: presentation.bpmText ?? "—")
+                .grayWhenHeartRateIsOld()
             Text(statusText)
                 .watchBodySemibold()
                 .foregroundStyle(statusColor)
@@ -257,6 +258,7 @@ struct WatchCardioHeartFace: View {
         VStack(spacing: 4) {
             WatchMetricText(text: bpmText, baseSize: 42)
                 .foregroundStyle(heartZone == nil ? WatchTone.secondary : WatchTone.heart)
+                .grayWhenHeartRateIsOld()
                 .accessibilityLabel(Text("Heart rate \(bpmText) beats per minute"))
                 .accessibilityIdentifier("watch.cardio.heart.bpm")
             Text("BPM · Zone \(heartZone.map(String.init) ?? "—")")

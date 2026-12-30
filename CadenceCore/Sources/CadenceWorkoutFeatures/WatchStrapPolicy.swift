@@ -6,9 +6,13 @@ public enum WatchStrapPolicy {
     public enum Link: Equatable, Sendable { case off, searching, connected, disconnected }
 
     /// A connected strap replaces the wrist. Until it connects, and whenever it
-    /// drops out, the wrist keeps measuring, so choosing a strap never costs readings.
-    public static func usesWrist(source: HRSource, isStrapConnected: Bool) -> Bool {
-        source == .appleWatch || !isStrapConnected
+    /// drops out or goes silent, the wrist keeps measuring, so choosing a strap
+    /// never costs readings.
+    public static func usesWrist(source: HRSource, isStrapConnected: Bool,
+                                 lastStrapReadingAt: Date? = nil, now: Date = Date()) -> Bool {
+        guard source == .bluetooth, isStrapConnected else { return true }
+        guard let lastStrapReadingAt else { return false }
+        return now.timeIntervalSince(lastStrapReadingAt) >= LiveHeartRateFreshness.oldAfter
     }
 
     /// What the start page's row shows.

@@ -344,10 +344,10 @@ struct ExerciseDetailView: View {
                 slotPrefix: "detail.photo",
                 fixedHeight: 168)
             HStack(spacing: ExerciseCardLayoutPolicy.photoSpacing) {
-                Text("Start")
+                Text("Start position")
                     .cadenceFont(.caption)
                     .frame(maxWidth: .infinity)
-                Text("Finish")
+                Text("Finish position")
                     .cadenceFont(.caption)
                     .frame(maxWidth: .infinity)
             }

@@ -305,7 +305,7 @@ struct AppStoreSubmissionReadinessTests {
         #expect(metadata.contains("hotel rooms and apartment gyms"))
         let privacy = try source("docs/privacy.html")
         #expect(privacy.contains("equipment-availability choices"))
-        #expect(privacy.contains("December 27, 2026"))
+        #expect(privacy.contains("January 1, 2027"))
     }
 
     @Test func storeCopyNoLongerAdvertisesICloudOrMotion() throws {

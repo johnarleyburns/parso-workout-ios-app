@@ -35,7 +35,7 @@ extension WorkoutPlanEditor {
             if let message = hooks.message {
                 Text(message)
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("suggestedStrength.message")
             }
             HeartRateStartSection(type: nil)

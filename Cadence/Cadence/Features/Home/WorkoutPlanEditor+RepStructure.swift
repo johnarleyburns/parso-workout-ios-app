@@ -20,7 +20,7 @@ extension WorkoutPlanEditor {
                 Button { showRepStructureInfo = true } label: {
                     Image(systemName: "info.circle")
                         .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }

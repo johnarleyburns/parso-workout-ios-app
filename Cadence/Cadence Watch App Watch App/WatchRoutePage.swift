@@ -49,6 +49,7 @@ struct WatchRoutePage: View {
 private struct WatchRouteMap: View {
     let isActive: Bool
     let isInteractive: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WatchWorkoutManager.self) private var manager
 
     @State private var fixes: [LocationFix] = []
@@ -102,7 +103,7 @@ private struct WatchRouteMap: View {
         if frame != nil, position.positionedByUser || position.followsUserLocation { return }
         guard let next = LiveRoute.frame(around: fixes, current: frame), next != frame else { return }
         frame = next
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .default) {
             position = .region(MKCoordinateRegion(
                 center: CLLocationCoordinate2D(latitude: next.latitude, longitude: next.longitude),
                 span: MKCoordinateSpan(latitudeDelta: next.latitudeSpan, longitudeDelta: next.longitudeSpan)))

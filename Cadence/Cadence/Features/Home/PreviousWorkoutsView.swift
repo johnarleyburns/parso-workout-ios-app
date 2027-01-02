@@ -28,7 +28,7 @@ struct PreviousWorkoutsView: View {
                                 .font(CadenceType.bodySemibold)
                             Text("\(session.date.formatted(date: .abbreviated, time: .omitted)) · \(session.distinctExerciseCount) exercises · \(session.setsCount) sets")
                                 .font(CadenceType.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     .accessibilityIdentifier("selectWorkout.previous")

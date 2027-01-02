@@ -153,7 +153,7 @@ struct SuggestExerciseView: View {
                 }
                 Text("\(exercise.plannedSets) sets · \(exercise.repRange.lowerBound)–\(exercise.repRange.upperBound) reps")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 DisclosureGroup("Why this exercise?") {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(selectionSummary(for: exercise))
@@ -161,7 +161,7 @@ struct SuggestExerciseView: View {
                         Text(singleExerciseSetRepWhy(exercise))
                     }
                     .cadenceFont(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
                 }
@@ -176,7 +176,7 @@ struct SuggestExerciseView: View {
                                 Text(displayName(contribution.muscleID))
                                 Spacer()
                                 Text("\(Int(contribution.weight * 100))%")
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(CadenceTheme.textSecondary)
                             }
                             .cadenceFont(.body)
                         }

@@ -88,7 +88,7 @@ extension ProgressAnalyticsView {
     }
 
     func emptyNote(_ text: String) -> some View {
-        Text(text).cadenceFont(.caption).foregroundStyle(.secondary)
+        Text(text).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -165,13 +165,13 @@ extension ProgressAnalyticsView {
                 .clipShape(RoundedRectangle(cornerRadius: 7))
                 .accessibilityHidden(true)
                 HStack {
-                    Text("heavy \(pct(i.heavy))").foregroundStyle(.blue)
-                    Spacer(); Text("moderate \(pct(i.moderate))").foregroundStyle(.green)
-                    Spacer(); Text("light \(pct(i.light))").foregroundStyle(.secondary)
+                    Text("heavy \(pct(i.heavy))").foregroundStyle(CadenceTheme.partner)
+                    Spacer(); Text("moderate \(pct(i.moderate))").foregroundStyle(CadenceTheme.positiveText)
+                    Spacer(); Text("light \(pct(i.light))").foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .cadenceFont(.caption).padding(.top, 5)
                 Text(ProgressPresenter.intensityRead(i, goal: settings.trainingGoal))
-                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 8)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).padding(.top, 8)
             } else {
                 emptyNote(String(localized: "Log the weight on your sets and we'll show how your work splits across heavy, moderate, and light loads \u{2014} and whether that matches your goal's rep range."))
             }
@@ -185,10 +185,10 @@ extension ProgressAnalyticsView {
             if let rir = facts?.avgRIR {
                 HStack(spacing: 0) {
                     Text(String(format: "%.1f", rir)).cadenceFont(.title)
-                    Text(" RIR").cadenceFont(.caption).foregroundStyle(.secondary)
+                    Text(" RIR").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Text(ProgressPresenter.effortRead(rir, goal: settings.trainingGoal))
-                    .cadenceFont(.caption).foregroundStyle(.secondary).padding(.top, 3)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).padding(.top, 3)
             } else {
                 emptyNote(String(localized: "Log RPE on your sets to track how close to failure you train."))
             }

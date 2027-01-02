@@ -11,19 +11,21 @@ private struct WatchTickerWidthKey: PreferenceKey {
 }
 
 /// Leading toolbar title that scrolls as a tickertape when it is wider than
-/// the safe leading space, keeping the clock on the right untouched.
+/// the safe leading space, keeping the clock on the right untouched. With
+/// Reduce Motion it stands still and ends in an ellipsis.
 struct WatchTickerTitle: View {
     let text: String
     let maxWidth: CGFloat
     var alwaysScroll = false
     @Environment(\.watchTickerPaused) private var isPaused
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
 
     private var needsScroll: Bool {
-        alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
-                                                            available: Double(maxWidth))
+        !reduceMotion && (alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
+                                                                              available: Double(maxWidth)))
     }
 
     var body: some View {
@@ -68,7 +70,7 @@ struct WatchTickerTitle: View {
             .watchBodySemibold()
             .foregroundStyle(WatchTone.primary)
             .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize(horizontal: !reduceMotion, vertical: false)
     }
 }
 
@@ -85,6 +87,7 @@ struct WatchAutoTickerTitle: View {
     var color: Color = WatchTone.primary
     var isHeader = true
     @Environment(\.watchTickerPaused) private var isPaused
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var textWidth: CGFloat = 0
     @State private var start = Date()
@@ -93,8 +96,8 @@ struct WatchAutoTickerTitle: View {
         GeometryReader { proxy in
             let available = max(1, proxy.size.width)
             Group {
-                if alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
-                                                                       available: Double(available)) {
+                if !reduceMotion && (alwaysScroll || WatchTickerPresentation.needsScroll(textWidth: Double(textWidth),
+                                                                                         available: Double(available))) {
                     TimelineView(.animation(minimumInterval: 0.1, paused: isPaused)) { context in
                         label
                             .offset(x: CGFloat(WatchTickerPresentation.offset(
@@ -128,13 +131,13 @@ struct WatchAutoTickerTitle: View {
                 .watchBodySemibold()
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !reduceMotion, vertical: false)
         case .plain(let text):
             Text(verbatim: text)
                 .watchBodySemibold()
                 .foregroundStyle(color)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !reduceMotion, vertical: false)
         }
     }
 

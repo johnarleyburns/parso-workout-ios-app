@@ -25,12 +25,12 @@ struct WorkoutElapsedHeader: View {
                 HStack(spacing: 10) {
                     Image(systemName: "stopwatch")
                         .font(CadenceType.bodySemibold)
-                        .foregroundStyle(isPaused ? .secondary : .primary)
+                        .foregroundStyle(isPaused ? CadenceTheme.textSecondary : .primary)
                     Text(time)
                         .font(CadenceType.bodySemibold)
                         .monospacedDigit()
                         .allowsTightening(true)
-                        .foregroundStyle(isPaused ? .secondary : .primary)
+                        .foregroundStyle(isPaused ? CadenceTheme.textSecondary : .primary)
                         .accessibilityIdentifier("session.elapsed")
                         .accessibilityLabel(Text("Elapsed time \(time)\(isPaused ? String(localized: "Paused") : "")"))
 
@@ -57,7 +57,7 @@ struct WorkoutElapsedHeader: View {
         let value = Format.duration(timers.elapsed(now: now))
         let label = timers.mode == .work ? String(localized: "Work") : String(localized: "Rest")
         let nextLabel = timers.mode == .work ? String(localized: "Rest") : String(localized: "Work")
-        let tint: Color = timers.mode == .work ? .green : .blue
+        let tint: Color = timers.mode == .work ? CadenceTheme.success : CadenceTheme.partner
         return Button {
             let ref = Date()
             if timers.mode == .work {
@@ -78,7 +78,7 @@ struct WorkoutElapsedHeader: View {
             .padding(.horizontal, 8)
             .background(tint.opacity(timers.isRunning ? 0.22 : 0.10),
                         in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .foregroundStyle(timers.isRunning ? tint : Color.secondary)
+            .foregroundStyle(timers.isRunning ? tint : CadenceTheme.textSecondary)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -30,7 +30,7 @@ struct ManualSessionEditorView: View {
                     if session.orderedItems.isEmpty {
                         Text("Add items to build this session.")
                             .font(CadenceType.body)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                     }
                     ForEach(session.orderedItems, id: \.id) { item in
                         Button { itemRoute = ItemRoute(item: item) } label: {
@@ -41,7 +41,7 @@ struct ManualSessionEditorView: View {
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .font(CadenceType.captionSemibold)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(CadenceTheme.textTertiary)
                             }
                         }
                     }

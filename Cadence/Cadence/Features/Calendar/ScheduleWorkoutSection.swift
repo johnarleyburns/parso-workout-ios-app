@@ -284,7 +284,7 @@ struct ScheduleWorkoutSection: View {
                      : LocalizedStringKey("Minutes"))
                     .cadenceFont(.caption)
                     .foregroundStyle(durationChoice == .custom
-                                     ? CadenceTheme.accentText : .secondary)
+                                     ? CadenceTheme.accentText : CadenceTheme.textSecondary)
                 TextField("Minutes", text: $minutesText)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)

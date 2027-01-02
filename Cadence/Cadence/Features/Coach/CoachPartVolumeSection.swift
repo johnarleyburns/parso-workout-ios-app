@@ -60,7 +60,7 @@ struct CoachPartVolumeSection: View {
             }
             HStack(spacing: 0) {
                 Text("of ~\(Int(volumeSummary.recommendedSets.rounded())) recommended")
-                    .cadenceFont(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 Spacer()
             }
             let maxScale = max(1, volumeRows.map { max($0.barFractionDone + $0.barFractionPlanned, $0.mevTickFraction) }.max() ?? 1)
@@ -86,7 +86,7 @@ struct CoachPartVolumeSection: View {
                 Spacer()
                 HStack(spacing: 4) {
                     Text("\(Format.sets(row.doneSets)) sets")
-                        .cadenceFont(.caption).foregroundStyle(.secondary)
+                        .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     if warningMessage(for: row) != nil {
                         Button {
                             volumeWarningMessage = warningMessage(for: row)

@@ -99,16 +99,16 @@ extension HomeWeekDashboardSection {
                 Spacer()
                 Text(CardioMinutesDisplay.logged(dashboard.cardioDetail.loggedMinutes))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             ForEach(dashboard.cardioDetail.lines, id: \.label) { line in
                 HStack {
                     Text(line.label)
                     Spacer()
-                    Text(line.minutes).monospacedDigit().foregroundStyle(.secondary)
-                    Text("→").foregroundStyle(.tertiary)
+                    Text(line.minutes).monospacedDigit().foregroundStyle(CadenceTheme.textSecondary)
+                    Text("→").foregroundStyle(CadenceTheme.textTertiary)
                     Text(line.credit).monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("home.week.cardio.\(line.label.lowercased())")
@@ -125,10 +125,10 @@ extension HomeWeekDashboardSection {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("home.week.cardio.total")
             Text("Goal \(Int(dashboard.cardioDetail.targetMinutes)) min moderate-equivalent; \(Int(WeeklyCardioProgress.minimum)) min is the guideline minimum.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
             if dashboard.cardioDetail.unclassifiedMinutes > 0 {
                 Text(CardioMinutesDisplay.unclassified(dashboard.cardioDetail.unclassifiedMinutes))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             CoachSourcesLink(
                 citationIds: dashboard.cardioDetail.citationIDs,

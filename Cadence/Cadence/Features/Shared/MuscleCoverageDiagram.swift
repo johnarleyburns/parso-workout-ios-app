@@ -57,11 +57,11 @@ struct MuscleCoverageDiagram: View {
                     legendItem("Indirect", color: CadenceTheme.partner)
                 }
                 .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
             } else if !hasCoverage {
                 Text("No mapped muscles")
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
     }
@@ -96,7 +96,7 @@ struct MuscleCoverageDiagram: View {
             if showsLabels {
                 Text(panel == .front ? LocalizedStringKey("Front") : LocalizedStringKey("Back"))
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)

@@ -18,7 +18,7 @@ extension HomeView {
                 Label("Favorites", systemImage: "heart.fill")
                     .cadenceFont(.bodySemibold).foregroundStyle(.pink)
                 if !routines.isEmpty {
-                    Text("Routines").cadenceFont(.captionSemibold).foregroundStyle(.secondary)
+                    Text("Routines").cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
                     ForEach(routines) { plan in
                         NavigationLink {
                             RoutineDetailView(plan: plan, onStart: { plan, ladder in
@@ -32,21 +32,21 @@ extension HomeView {
                             HStack {
                                 Text(plan.name).cadenceFont(.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(CadenceTheme.textTertiary)
                             }
                         }
                         .buttonStyle(.plain)
                     }
                 }
                 if !favoriteExercises.isEmpty {
-                    Text("Exercises").cadenceFont(.captionSemibold).foregroundStyle(.secondary)
+                    Text("Exercises").cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
                         .padding(.top, routines.isEmpty ? 0 : 4)
                     ForEach(favoriteExercises) { exercise in
                         NavigationLink { ExerciseDetailView(exercise: exercise) } label: {
                             HStack {
                                 Text(exercise.name.localizedExerciseName).cadenceFont(.body)
                                 Spacer()
-                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(CadenceTheme.textTertiary)
                             }
                         }
                         .buttonStyle(.plain)

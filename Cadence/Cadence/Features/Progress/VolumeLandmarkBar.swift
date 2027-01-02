@@ -20,7 +20,7 @@ struct VolumeLandmarkBar: View {
                     Text(group.displayName).font(CadenceType.caption)
                     Spacer()
                     Text("\(setsText) sets \u{00b7} \(zone.label)")
-                        .font(CadenceType.caption).foregroundStyle(zone.tint)
+                        .font(CadenceType.caption).foregroundStyle(zone.textTint)
                 }
             }
             GeometryReader { geo in
@@ -59,6 +59,14 @@ extension VolumeZone {
         case .productive:     "in starting range"
         case .approachingMRV: "near high end"
         case .overMRV:        "above high range"
+        }
+    }
+    /// The same meaning as `tint` in colors that are readable as text.
+    var textTint: Color {
+        switch self {
+        case .belowMEV, .approachingMRV: CadenceTheme.attentionText
+        case .productive: CadenceTheme.positiveText
+        case .overMRV: CadenceTheme.destructive
         }
     }
     var tint: Color {

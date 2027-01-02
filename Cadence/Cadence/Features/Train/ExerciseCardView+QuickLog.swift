@@ -49,7 +49,7 @@ extension ExerciseCardView {
                         if isCurrentPending {
                             Image(systemName: "pencil")
                                 .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(CadenceTheme.textTertiary)
                         }
                     }
                     .cadenceFont(.bodyMonospaced)
@@ -63,7 +63,7 @@ extension ExerciseCardView {
                         if isCurrentPending {
                             Image(systemName: "pencil")
                                 .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(CadenceTheme.textTertiary)
                         }
                     }
                     .cadenceFont(.bodyMonospaced)
@@ -168,7 +168,7 @@ extension ExerciseCardView {
     /// Partner mode keeps the set number beside the WHO chip.
     private func setNumberText(_ number: Int, kind: SetKind) -> some View {
         let label = kind == .drop ? "D" : (kind == .warmup ? "W" : "\(number)")
-        let color: Color = kind == .drop ? .purple : (kind == .warmup ? .orange : CadenceTheme.textSecondary)
+        let color: Color = kind == .drop ? CadenceTheme.yogaSoft : (kind == .warmup ? CadenceTheme.attentionText : CadenceTheme.textSecondary)
         return Text(label)
             .cadenceFont(.captionMonospaced)
             .foregroundStyle(color)

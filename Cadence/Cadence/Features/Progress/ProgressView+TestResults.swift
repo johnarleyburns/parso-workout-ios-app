@@ -25,7 +25,7 @@ extension ProgressAnalyticsView {
                         HStack(spacing: 7) {
                             Image(systemName: "calendar.badge.clock").foregroundStyle(.orange)
                             Text("\(AssessmentDisplay.seriesTitle(s)) is due to re-test (\(s.daysSinceLatest() / 7) weeks).")
-                                .font(CadenceType.caption).foregroundStyle(.orange)
+                                .font(CadenceType.caption).foregroundStyle(CadenceTheme.attentionText)
                         }
                         .padding(9).frame(maxWidth: .infinity, alignment: .leading)
                         .background(.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
@@ -47,11 +47,11 @@ extension ProgressAnalyticsView {
             VStack(alignment: .leading, spacing: 1) {
                 Text(AssessmentDisplay.seriesTitle(s)).font(CadenceType.body)
                 Text(AssessmentDisplay.value(s.latest, kind: s.kind, unit: settings.unit))
-                    .font(CadenceType.caption).foregroundStyle(.secondary).monospacedDigit()
+                    .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary).monospacedDigit()
             }
             Spacer()
             testTrendPill(s.trend)
-            Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(CadenceType.caption).foregroundStyle(CadenceTheme.textTertiary)
         }
         .padding(.vertical, 6).contentShape(Rectangle())
     }
@@ -59,13 +59,13 @@ extension ProgressAnalyticsView {
     @ViewBuilder func testTrendPill(_ t: AssessmentTrend) -> some View {
         switch t {
         case .improved:
-            pill(String(localized: "improved"), .green, bg: .green.opacity(0.15))
+            pill(String(localized: "improved"), CadenceTheme.positiveText, bg: .green.opacity(0.15))
         case .declined:
-            pill(String(localized: "declined"), .red, bg: .red.opacity(0.15))
+            pill(String(localized: "declined"), CadenceTheme.destructive, bg: .red.opacity(0.15))
         case .unchanged:
-            pill(String(localized: "no change \u{00b7} within noise"), .secondary, bg: .gray.opacity(0.15))
+            pill(String(localized: "no change \u{00b7} within noise"), CadenceTheme.textSecondary, bg: .gray.opacity(0.15))
         case .single:
-            Text("baseline").font(CadenceType.caption).foregroundStyle(.tertiary)
+            Text("baseline").font(CadenceType.caption).foregroundStyle(CadenceTheme.textTertiary)
         }
     }
     func pill(_ t: String, _ fg: Color, bg: Color) -> some View {

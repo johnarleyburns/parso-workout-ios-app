@@ -29,7 +29,7 @@ struct TodayMuscleCoverageCard: View {
 
             Text("\(coverage.atTarget) of \(coverage.target) at target")
                 .font(CadenceType.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
 
             HStack(alignment: .top, spacing: 10) {
                 mapColumn(title: "Front", panel: .front, selection: $frontPanel)
@@ -47,7 +47,7 @@ struct TodayMuscleCoverageCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(CadenceType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             HomeMuscleMapView(
                 rows: rows,

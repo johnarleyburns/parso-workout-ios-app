@@ -29,14 +29,14 @@ struct HomeTodayCardioCard: View {
                 Label("Cardio Done for Today", systemImage: "checkmark.circle.fill")
                     .font(CadenceType.bodySemibold)
                     .foregroundStyle(CadenceTheme.achievementText)
-                Text(completedTitle).font(CadenceType.body).foregroundStyle(.secondary)
+                Text(completedTitle).font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
             } else if let suggestion {
                 Text(suggestion.protocolName.map { "\($0) · \(suggestion.type.displayName)" }
                      ?? suggestion.type.displayName)
                     .font(CadenceType.title)
                 Text("\(suggestion.durationMinutes) min · \(suggestion.intensity.displayName)")
                     .font(CadenceType.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                 if hasNewer {
                     Button("Show newer cardio suggestion…", action: onShowNewer)
                         .font(CadenceType.bodySemibold)
@@ -51,12 +51,12 @@ struct HomeTodayCardioCard: View {
             } else if isCalculating {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Preparing your personalized cardio workout…").font(CadenceType.body).foregroundStyle(.secondary)
+                    Text("Preparing your personalized cardio workout…").font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
                 }
             } else if isRequesting {
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Suggesting…").font(CadenceType.body).foregroundStyle(.secondary)
+                    Text("Suggesting…").font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
                 }
             } else {
                 Button(onRequest != nil ? "Suggest cardio" : "No personalized cardio workout is available right now.") {

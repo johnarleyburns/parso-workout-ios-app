@@ -85,7 +85,7 @@ struct RPEInfoView: View {
         case 9...10: return CadenceTheme.destructive
         case 7...8:  return CadenceTheme.warning
         case 5...6:  return CadenceTheme.accentText
-        default:     return .secondary
+        default:     return CadenceTheme.textSecondary
         }
     }
 }

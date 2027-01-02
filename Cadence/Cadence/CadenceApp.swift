@@ -227,7 +227,7 @@ private struct StoreRecoveryBanner: View {
                 dismiss()
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Dismiss"))

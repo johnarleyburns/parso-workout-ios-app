@@ -112,7 +112,7 @@ struct LiveHRBigView: View {
                         .foregroundStyle(tint)
                         .accessibilityIdentifier("\(idPrefix).zone")
                     Text(LiveHRPresenter.avgSuffix(avgHR: avgHR))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("\(idPrefix).avgHr")
                 }
                 .monospacedDigit()

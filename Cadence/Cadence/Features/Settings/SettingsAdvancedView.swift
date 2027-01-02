@@ -300,7 +300,7 @@ struct AppleWatchAndHealthSettingsView: View {
                 if model.watchSyncState.isFailure || model.watchSyncState.canRetry && !model.watchSyncState.isInProgress {
                     Text(model.watchSyncState.detailText)
                         .cadenceFont(.caption)
-                        .foregroundStyle(model.watchSyncState.isFailure ? .red : .secondary)
+                        .foregroundStyle(model.watchSyncState.isFailure ? CadenceTheme.destructive : CadenceTheme.textSecondary)
                         .accessibilityIdentifier("settings.watchSync.error")
                 }
 

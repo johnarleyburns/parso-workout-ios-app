@@ -361,10 +361,10 @@ extension HomeView {
                 Image(systemName: "figure.strengthtraining.traditional").font(CadenceType.title)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Resume \(session.title.isEmpty ? "Workout" : session.title)").font(CadenceType.bodySemibold)
-                    Text("\(session.setsCount) sets logged").font(CadenceType.caption).foregroundStyle(.secondary)
+                    Text("\(session.setsCount) sets logged").font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").foregroundStyle(CadenceTheme.textSecondary)
             }
             .padding().frame(maxWidth: .infinity, alignment: .leading)
             .cadenceGlassBackground(

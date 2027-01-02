@@ -56,7 +56,7 @@ struct HomeMuscleMapPairView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(CadenceType.bodySemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             HomeMuscleMapView(
                 dashboard: dashboard,

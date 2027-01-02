@@ -37,7 +37,7 @@ struct ManualStrengthItemEditor: View {
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(CadenceType.captionSemibold)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(CadenceTheme.textTertiary)
                         }
                     }
                     .accessibilityIdentifier("manualStrength.chooseExercise")
@@ -55,6 +55,7 @@ struct ManualStrengthItemEditor: View {
                                     Image(systemName: "minus.circle")
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel(Text("Remove set"))
                             }
                             Picker("Type", selection: $set.kind) {
                                 ForEach(SetKind.allCases, id: \.self) { kind in
@@ -94,7 +95,7 @@ struct ManualStrengthItemEditor: View {
                         .textInputAutocapitalization(.characters)
                         .accessibilityIdentifier("manualStrength.supersetGroup")
                     Text("Give exercises the same group name to perform them as a superset.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
             .navigationTitle("Strength item")

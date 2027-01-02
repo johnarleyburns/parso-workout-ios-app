@@ -92,7 +92,7 @@ struct HomeMuscleMapView: View {
         VStack(spacing: 12) {
             ProgressView()
             Text("Loading this week's muscle coverage…")
-                .font(CadenceType.caption).foregroundStyle(.secondary)
+                .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .frame(height: displayHeight)
@@ -206,7 +206,7 @@ struct HomeMuscleMapView: View {
                             Text(row.displayName)
                             Spacer()
                             Text("\(WeeklySetProgress.formattedSets(row.sets))/\(max(1, setsPerMuscleGoal))")
-                                .font(CadenceType.caption).foregroundStyle(.secondary)
+                                .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                         ProgressView(value: min(1, row.sets / Double(max(1, setsPerMuscleGoal))))
                             .tint(CadenceTheme.muscleFill(for: row.sets))
@@ -244,13 +244,13 @@ struct MuscleMapLegend: View {
                 item("13+", color: CadenceTheme.muscleAbove)
             }
             .font(CadenceType.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(CadenceTheme.textSecondary)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Muscle coverage legend: neutral gray for zero sets, then a light-to-dark green ramp for 1 to 3, 4 to 7, 8 to 12, and 13 or more sets")
             if showsTapHint {
                 Text("Tap a muscle to inspect its sets and exercises.")
                     .font(CadenceType.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(CadenceTheme.textTertiary)
             }
         }
     }
@@ -288,7 +288,7 @@ private struct MuscleMapPanelTabs: View {
                 } label: {
                     Text(title(panel))
                         .font(CadenceType.bodySemibold)
-                        .foregroundStyle(selection == panel ? Color.primary : Color.secondary)
+                        .foregroundStyle(selection == panel ? Color.primary : CadenceTheme.textSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                         .background {

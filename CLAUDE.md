@@ -153,7 +153,7 @@ Cladiron keeps the full training log on the iPhone in one local-only `Cladiron.s
 - Small, focused commits; one feature per branch; land every change via a PR with auto-merge enabled — never push to `main` directly (branch protection requires a PR plus the `validate` status check; a bare `git push origin main` is rejected by GitHub with `GH013`).
 - Reference spec IDs in commits/PRs (e.g. "FR-1 strength logging", "FR-3 steps").
 - Build the `CadenceCore` package first.
-- Accessibility is not optional: VoiceOver labels + Dynamic Type on every new view (NFR-2).
+- Accessibility is not optional: VoiceOver labels + Dynamic Type on every new view (NFR-2). Phone text uses the theme grays and text colors (`textSecondary`, `textTertiary`, `attentionText`…), never the system `.secondary`/`.tertiary`, which are too faint in light mode; nothing keeps moving with Reduce Motion. The App Store page claims these, so keep them true.
 - **Logic goes in `CadenceFeatures`, not in a `View`.** Views take a prepared
   state struct / view-model and render it; the logic is unit-tested in
   `CadenceFeaturesTests` (headless `swift test`). `CadenceFeatures` imports only

@@ -159,7 +159,7 @@ struct HomeWeekWorkoutRow: View {
         if content.isDeleted {
             Text("Deleted")
                 .cadenceFont(.captionSemibold)
-                .foregroundStyle(.red)
+                .foregroundStyle(CadenceTheme.destructive)
                 .accessibilityIdentifier("history.deletedSubtitle")
         }
     }

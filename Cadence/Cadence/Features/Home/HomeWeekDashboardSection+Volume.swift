@@ -11,7 +11,7 @@ extension HomeWeekDashboardSection {
             HStack(spacing: 4) {
                 Text(row.displayName)
                     .font(CadenceType.caption)
-                    .foregroundStyle(row.isTracked ? tint(for: row.zone) : .secondary)
+                    .foregroundStyle(row.isTracked ? textTint(for: row.zone) : CadenceTheme.textSecondary)
             }
             .frame(width: 116, alignment: .leading)
             ProgressView(value: row.normalized).tint(tint(for: row.zone))
@@ -50,6 +50,15 @@ extension HomeWeekDashboardSection {
             return String(localized: "\(row.displayName) is above the 12-set maximum for this week. Consider reducing volume or allowing more recovery before adding more work.")
         case .building, .productive:
             return nil
+        }
+    }
+
+    /// The same meaning as `tint(for:)` in colors that are readable as text.
+    private func textTint(for zone: WeeklySetZone) -> Color {
+        switch zone.tintRole {
+        case .red: return CadenceTheme.destructive
+        case .yellow: return CadenceTheme.attentionText
+        case .lightGreen, .green: return CadenceTheme.positiveText
         }
     }
 

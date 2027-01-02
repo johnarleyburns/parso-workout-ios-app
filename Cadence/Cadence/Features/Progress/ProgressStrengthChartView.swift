@@ -95,7 +95,7 @@ struct ProgressStrengthChartView: View {
                 liftHeader
                 Text("Log a few weeks of working sets and your estimated-1RM trend appears here. e1RM is projected from the weight and reps of your heaviest sets.")
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
@@ -105,10 +105,10 @@ struct ProgressStrengthChartView: View {
                     Label("Not enough sessions for a trend",
                           systemImage: "chart.line.uptrend.xyaxis")
                         .font(CadenceType.bodySemibold)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     Text("Log one more session for a lift to see its direction. A single point is not a trend.")
                         .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
@@ -151,7 +151,7 @@ struct ProgressStrengthChartView: View {
             if let selectionText {
                 Text(selectionText)
                     .font(CadenceType.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -162,7 +162,7 @@ struct ProgressStrengthChartView: View {
                     Text("Trend").frame(minWidth: 82, alignment: .trailing)
                 }
                 .font(CadenceType.captionSemibold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
                 .accessibilityHidden(true)
                 ForEach(selectedSeries) { series in
                     HStack(spacing: 8) {
@@ -194,7 +194,7 @@ struct ProgressStrengthChartView: View {
                     Image(systemName: "circle.dashed")
                         .foregroundStyle(CadenceTheme.attentionText)
                     Text("\(name.localizedExerciseName) · no sessions yet")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                     Spacer()
                     Button("Add") { onAddLift(name) }
                         .buttonStyle(.bordered)
@@ -205,7 +205,7 @@ struct ProgressStrengthChartView: View {
                     } label: {
                         Image(systemName: "xmark.circle")
                             .font(CadenceType.bodySemibold)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(CadenceTheme.textSecondary)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -258,7 +258,7 @@ struct ProgressStrengthChartView: View {
             Button { showInfo = true } label: {
                 Image(systemName: "info.circle")
                     .font(CadenceType.bodySemibold)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -334,21 +334,21 @@ struct ProgressStrengthChartView: View {
         if sessions < 2 {
             Label("1 session", systemImage: "clock")
                 .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
         } else {
             switch trend {
         case .rising:
             Label("+" + Format.weight(abs(delta), unit: unit, decimals: 0), systemImage: "arrow.up.right")
                 .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
         case .declining:
             Label("−" + Format.weight(abs(delta), unit: unit, decimals: 0), systemImage: "arrow.down.right")
                 .font(CadenceType.caption)
-                .foregroundStyle(.orange)
+                .foregroundStyle(CadenceTheme.attentionText)
         case .flat:
             Label("flat", systemImage: "minus")
                 .font(CadenceType.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(CadenceTheme.textSecondary)
             }
         }
     }

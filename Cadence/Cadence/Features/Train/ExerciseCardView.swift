@@ -154,7 +154,7 @@ struct ExerciseCardView: View {
             Color.clear
                 .frame(width: SetCol.check, height: 24)
         }
-        .cadenceFont(.caption).textCase(.uppercase).foregroundStyle(.tertiary)
+        .cadenceFont(.caption).textCase(.uppercase).foregroundStyle(CadenceTheme.textTertiary)
         .lineLimit(1)
         .padding(.horizontal, 2)
     }
@@ -163,7 +163,7 @@ struct ExerciseCardView: View {
     private func completedSetRow(_ set: SessionRenderModel.SetDisplay) -> some View {
         let number = setNumber(set)
         let kindLabel = set.kind == .drop ? "D" : (set.isWarmup ? "W" : number)
-        let kindColor: Color = set.kind == .drop ? .purple : (set.isWarmup ? .orange : CadenceTheme.textSecondary)
+        let kindColor: Color = set.kind == .drop ? CadenceTheme.yogaSoft : (set.isWarmup ? CadenceTheme.attentionText : CadenceTheme.textSecondary)
         let descriptor = SetRowAccessibility.completed(exercise: context.name, setNumber: number, weight: set.usesBodyweight && set.weight <= 0 ? "bodyweight" : "\(Format.weightValue(set.weight, unit: unit)) \(unit.abbreviation)", reps: set.reps, rpe: set.rpe.map { Int($0.rounded()) }, performer: set.performedBy?.name, isWarmup: set.isWarmup)
         HStack(spacing: SetCol.gap) {
             if hasPartners {
@@ -189,7 +189,7 @@ struct ExerciseCardView: View {
                     }
                     Image(systemName: "pencil")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(CadenceTheme.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -201,7 +201,7 @@ struct ExerciseCardView: View {
                     Text("\(set.reps)").monospacedDigit()
                     Image(systemName: "pencil")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(CadenceTheme.textTertiary)
                 }
                 .frame(width: SetCol.reps)
             }

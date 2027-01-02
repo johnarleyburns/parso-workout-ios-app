@@ -54,7 +54,7 @@ struct HRMSettingsView: View {
                             if let battery = hrm.battery ?? device.lastBattery {
                                 Label("\(battery)%", systemImage: battery <= 10 ? "battery.0" : "battery.75")
                                     .cadenceFont(.caption)
-                                    .foregroundStyle(battery <= 10 ? .red : .secondary)
+                                    .foregroundStyle(battery <= 10 ? CadenceTheme.destructive : CadenceTheme.textSecondary)
                                     .accessibilityIdentifier("hrm.battery")
                             }
                         }

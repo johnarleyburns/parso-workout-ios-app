@@ -107,7 +107,7 @@ struct ExerciseProgressView: View {
 
     private func metric(_ title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).cadenceFont(.caption).foregroundStyle(.secondary)
+            Text(title).cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
             Text(value).cadenceFont(.bodySemibold).monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

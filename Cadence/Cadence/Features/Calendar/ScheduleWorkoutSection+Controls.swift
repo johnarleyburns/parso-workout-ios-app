@@ -37,7 +37,7 @@ extension ScheduleWorkoutSection {
             HStack(spacing: 10) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .cadenceFont(.bodySemibold)
-                    .foregroundStyle(isOn ? CadenceTheme.accentText : .secondary)
+                    .foregroundStyle(isOn ? CadenceTheme.accentText : CadenceTheme.textSecondary)
                 Text(label)
                     .cadenceFont(.bodyMedium)
                     .foregroundStyle(.primary)

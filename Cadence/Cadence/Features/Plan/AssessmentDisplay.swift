@@ -18,9 +18,9 @@ extension AssessmentTrend {
     }
     var tint: Color {
         switch self {
-        case .improved: return .green
-        case .declined: return .orange
-        case .unchanged, .single: return .secondary
+        case .improved: return CadenceTheme.positiveText
+        case .declined: return CadenceTheme.attentionText
+        case .unchanged, .single: return CadenceTheme.textSecondary
         }
     }
     var label: String {

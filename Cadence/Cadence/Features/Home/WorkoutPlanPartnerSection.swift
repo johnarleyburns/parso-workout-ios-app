@@ -34,7 +34,7 @@ struct WorkoutPlanPartnerSection: View {
                     }
                     addPartnerRow
                     Text("Partners are optional — leave everyone unchecked to train solo.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
         }
@@ -50,7 +50,7 @@ struct WorkoutPlanPartnerSection: View {
             Text("Training partners").font(CadenceType.bodySemibold)
             Spacer(minLength: 0)
             if selectedPartnerPeople.isEmpty {
-                Text("Solo").font(CadenceType.body).foregroundStyle(.secondary)
+                Text("Solo").font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("editor.partnerChip.solo")
             } else {
                 ForEach(selectedPartnerPeople) { person in
@@ -83,7 +83,7 @@ struct WorkoutPlanPartnerSection: View {
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .imageScale(.small)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }

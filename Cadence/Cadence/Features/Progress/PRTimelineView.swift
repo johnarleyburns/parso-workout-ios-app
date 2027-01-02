@@ -106,7 +106,7 @@ struct PRTimelineView: View {
             Text("Personal records")
                 .cadenceFont(.bodySemibold)
             Text("all-time bests \u{00b7} \(settings.prRule.displayName.lowercased())")
-                .cadenceFont(.caption).foregroundStyle(.secondary).padding(.bottom, 10)
+                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary).padding(.bottom, 10)
 
             if !hasPrepared && !events.isEmpty {
                 ProgressView()
@@ -114,7 +114,7 @@ struct PRTimelineView: View {
                     .accessibilityLabel("Preparing personal records")
             } else if prepared.rows.isEmpty {
                 Text("Log working sets and every time you beat an all-time best it lands here \u{2014} ready to share.")
-                    .cadenceFont(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 exercisePicker
@@ -184,12 +184,12 @@ struct PRTimelineView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.exerciseName.localizedExerciseName).cadenceFont(.body)
                 Text(row.deltaLabel ?? "first-ever record")
-                    .cadenceFont(.caption).foregroundStyle(.secondary)
+                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1) {
                 Text(row.valueLabel).cadenceFont(.bodySemibold).monospacedDigit()
-                Text(row.dateLabel).cadenceFont(.caption).foregroundStyle(.tertiary)
+                Text(row.dateLabel).cadenceFont(.caption).foregroundStyle(CadenceTheme.textTertiary)
             }
             if let event {
                 ShareLink(item: PRSharePayload(event: event, unit: settings.unit),

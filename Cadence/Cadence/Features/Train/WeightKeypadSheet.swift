@@ -127,7 +127,7 @@ struct WeightKeypadSheet: View {
 
                     if wouldBePR {
                         Label("New PR", systemImage: "trophy.fill")
-                            .cadenceFont(.bodySemibold).foregroundStyle(.orange)
+                            .cadenceFont(.bodySemibold).foregroundStyle(CadenceTheme.achievementText)
                             .accessibilityIdentifier("set.prPreview")
                     }
 

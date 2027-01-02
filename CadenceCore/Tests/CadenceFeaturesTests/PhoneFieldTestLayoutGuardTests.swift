@@ -178,7 +178,7 @@ struct PhoneFieldTestLayoutGuardTests {
         let row = try source("Cadence/Cadence/Features/Home/HomeWhatYouDidRow.swift")
         #expect(row.contains("if content.isDeleted"))
         #expect(row.contains("Text(\"Deleted\")"))
-        #expect(row.contains(".foregroundStyle(.red)"))
+        #expect(row.contains(".foregroundStyle(CadenceTheme.destructive)"))
     }
 
     @Test func pauseIsAnOpaqueWholeSurfaceStateWithResume() throws {

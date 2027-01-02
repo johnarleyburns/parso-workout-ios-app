@@ -91,7 +91,7 @@ extension ExerciseDetailView {
             if let record = activeExclusion {
                 Label("Excluded from automatic suggestions", systemImage: "hand.raised.fill")
                     .cadenceFont(.body)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(CadenceTheme.attentionText)
                 Text("Reason: \(record.reason.displayName)")
                     .cadenceFont(.caption)
                     .foregroundStyle(CadenceTheme.textSecondary)

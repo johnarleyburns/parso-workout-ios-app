@@ -246,9 +246,9 @@ struct HomeWeekDashboardSection: View {
                     HStack {
                         Text(title).font(CadenceType.bodySemibold).foregroundStyle(.primary)
                         Spacer()
-                        Text(value).font(CadenceType.bodySemibold).foregroundStyle(.secondary)
+                        Text(value).font(CadenceType.bodySemibold).foregroundStyle(CadenceTheme.textSecondary)
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(CadenceType.captionSemibold).foregroundStyle(.secondary)
+                            .font(CadenceType.captionSemibold).foregroundStyle(CadenceTheme.textSecondary)
                     }
                     ProgressView(value: progress).tint(tint)
                 }

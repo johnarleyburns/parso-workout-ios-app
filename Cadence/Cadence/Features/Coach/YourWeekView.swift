@@ -99,7 +99,7 @@ struct YourWeekView: View {
                             Text("\(Int(balance.moderateEquivalentMinutes))")
                                 .cadenceFont(.bodySemibold).monospacedDigit()
                             Text(minutesToGo > 0 ? "  \(minutesToGo) min to go · floor 150" : "  target met")
-                                .cadenceFont(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     ProgressView(value: min(1, balance.moderateEquivalentMinutes / 150))
@@ -114,7 +114,7 @@ struct YourWeekView: View {
                             Text("\(Int(stepSummary.sevenDayAverageSteps))")
                                 .cadenceFont(.bodySemibold).monospacedDigit()
                             Text(stepsToGo > 0 ? "  \(stepsToGo)/day to go · target \(stepTarget)" : "  on target")
-                                .cadenceFont(.caption).foregroundStyle(.secondary)
+                                .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         }
                     }
                     ProgressView(value: min(1, stepSummary.sevenDayAverageSteps / Double(stepTarget)))
@@ -126,7 +126,7 @@ struct YourWeekView: View {
                             .foregroundStyle(stepsColor(stepSummary.status))
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(stepsColor(stepSummary.status).opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
-                        Text("Today: \(stepSummary.todaySteps) steps").cadenceFont(.caption).foregroundStyle(.secondary)
+                        Text("Today: \(stepSummary.todaySteps) steps").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                         Spacer()
                     }
 
@@ -172,14 +172,14 @@ struct YourWeekView: View {
                             Text(CardioMath.zoneName(row.zone)).cadenceFont(.body)
                             Spacer()
                             Text("\(Int(row.minutes.rounded())) min")
-                                .cadenceFont(.bodyMonospaced).foregroundStyle(.secondary)
+                                .cadenceFont(.bodyMonospaced).foregroundStyle(CadenceTheme.textSecondary)
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("yourPlan.zone.\(row.zone)")
                     }
                     if settings.userAge == nil {
                         Text("Estimated from workout type — add your age in Coach preferences for HR-based zones.")
-                            .cadenceFont(.caption).foregroundStyle(.secondary)
+                            .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                     }
                     if let citation = CitationRegistry.citation(forId: "seilerPolarized2010") {
                         CitationLink(citation: citation, compact: true)
@@ -203,7 +203,7 @@ struct YourWeekView: View {
                             Text(balance.vo2maxProtocol ?? String(localized: "Field test")).cadenceFont(.caption)
                             if let trend = balance.vo2maxTrend {
                                 Text(trend == .rising ? "Improving" : trend == .declining ? "Declining" : "Stable")
-                                    .cadenceFont(.caption).foregroundStyle(.secondary)
+                                    .cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                             }
                         }
                     }
@@ -260,7 +260,7 @@ struct YourWeekView: View {
             } label: {
                 HStack {
                     CoachPlanDayRow(day: day)
-                    Image(systemName: "chevron.right").cadenceFont(.captionSemibold).foregroundStyle(.tertiary)
+                    Image(systemName: "chevron.right").cadenceFont(.captionSemibold).foregroundStyle(CadenceTheme.textTertiary)
                 }
             }
             .buttonStyle(.plain)

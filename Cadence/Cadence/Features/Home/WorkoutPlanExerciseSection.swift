@@ -36,11 +36,11 @@ struct WorkoutPlanExerciseSection: View {
                 }
                 .cadenceStableMenu()
                 .buttonStyle(.bordered)
-                .tint(.secondary)
+                .tint(CadenceTheme.textSecondary)
                     .accessibilityIdentifier("editor.supersetGroup.\(exercise.name)")
             } else if let group = exercise.supersetGroup?.raw {
                 Label("Superset \(group)", systemImage: "link")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
             }
             if performerPlans.count > 1 { performerPicker }
             VStack(alignment: .leading, spacing: CGFloat(LayoutMetrics.cardRowSpacing)) {
@@ -62,7 +62,7 @@ struct WorkoutPlanExerciseSection: View {
                     // Decision D12: a partner works in on the owner's sets, so the
                     // set COUNT is the owner's to change, never the partner's.
                     Text("Set count follows your plan — a partner works in on your sets.")
-                        .font(CadenceType.caption).foregroundStyle(.secondary)
+                        .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }
             }
         }
@@ -112,7 +112,7 @@ struct WorkoutPlanExerciseSection: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(CadenceTheme.textSecondary)
                     .frame(width: 36, height: 36)
             }
             .cadenceStableMenu()
@@ -241,7 +241,7 @@ private struct LoadEditor: View {
 
     var body: some View {
         Button { showingEditor = true } label: {
-            Text(label).font(CadenceType.body).foregroundStyle(.secondary)
+            Text(label).font(CadenceType.body).foregroundStyle(CadenceTheme.textSecondary)
                 .frame(minWidth: 72, alignment: .trailing)
         }
         .buttonStyle(.plain)
@@ -287,11 +287,11 @@ private struct LoadEditorSheet: View {
                 TextField("Your 1RM (\(unit.abbreviation))", text: $oneRepMaxText).keyboardType(.decimalPad)
                 if let weight = calculatedWeight {
                     Text("Target: \(Format.weight(weight, unit: unit, decimals: 1))")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                 }
             } else {
                 Text("No external load; the session will cue bodyweight.")
-                    .font(CadenceType.caption).foregroundStyle(.secondary)
+                    .font(CadenceType.caption).foregroundStyle(CadenceTheme.textSecondary)
             }
         }
         .navigationTitle("Set load")

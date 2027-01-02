@@ -12,7 +12,7 @@ extension RecordAssessmentView {
             } label: {
                 HStack {
                     Text(exerciseName.isEmpty ? String(localized: "Choose a lift") : exerciseName.localizedExerciseName)
-                        .foregroundStyle(exerciseName.isEmpty ? .secondary : .primary)
+                        .foregroundStyle(exerciseName.isEmpty ? CadenceTheme.textSecondary : .primary)
                     Spacer()
                     Image(systemName: "chevron.right").cadenceFont(.caption).foregroundStyle(CadenceTheme.textSecondary)
                 }

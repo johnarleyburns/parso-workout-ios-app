@@ -12,7 +12,7 @@ struct CoachWarningRow: View {
                 ForEach(warnings) { warning in
                     Label(warning.message, systemImage: "exclamationmark.triangle.fill")
                         .font(CadenceType.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(CadenceTheme.textSecondary)
                         .accessibilityIdentifier("home.warning.\(warning.id)")
                     if !warning.citationIds.isEmpty {
                         CoachSourcesLink(citationIds: warning.citationIds,

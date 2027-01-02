@@ -1,37 +1,38 @@
 # Cladiron press kit
 
+- **App Store:** https://apps.apple.com/app/id6776911562
+- **Website:** https://johnarleyburns.github.io/parso-workout-ios-app/
+- **Source:** https://github.com/johnarleyburns/parso-workout-ios-app
+- **Contact:** info@parso.guru
+- **Screenshots and icon:** `docs/assets/` in this repository
+- **Needs:** iOS 27 or later; Apple Watch is optional
+
 ## One sentence
 
-Cladiron is a free, open-source, privacy-first strength coach that explains
-recommendations, logs real training history, and works with iPhone, Apple Watch,
-Apple Health, JSON, and FIT.
+Cladiron is a free, open-source workout coach for iPhone, iPad and Apple Watch
+that tells you what to train today and shows you the study behind it.
 
 ## 100 words
 
-Cladiron helps self-coached lifters decide what to do next and understand why.
-It records fast strength and cardio sessions, preserves actual loads and reps,
-shows PR and volume context, and builds plans with published sport-science
-citations. Partner workouts keep each person’s history separate. Apple Watch can
-run strength, interval, and cardio sessions phone-free, while Apple Health
-provides import and summary backup. The complete record remains portable through
-lossless JSON and supported FIT exchange. There is no account, advertising,
-telemetry, or developer-operated data service. Cladiron is free; an optional
-contribution only adds a Supporter badge.
+Cladiron plans and records strength, running, cycling, swimming, triathlon and
+yoga. Each recommendation links to the published study it rests on, and the
+coach explains what it ruled out. The coach is a fixed set of rules running on
+the device, not AI. The Apple Watch app works without the phone. Garmin workouts
+arrive through Apple Health, and history imports from Strong, Hevy, FitNotes,
+Fitbod, Strava and Garmin. There is no subscription, account, advertising,
+tracking or developer server, and everything can be exported. The app is free in
+9 languages. An optional $29.99 contribution only adds a Supporter badge.
 
-## Founder note
+## Facts
 
-“The gym interaction should feel immediate, while the reasoning should remain
-inspectable. Cladiron is built around that balance: useful coaching without a
-black box, and a complete training record the lifter can export.”
+| | |
+|---|---|
+| Developer | John Arley Burns, Parso Consulting, Houston, Texas |
+| Price | Free; one optional contribution that unlocks nothing |
+| Exercises and poses | 938 exercises, 340 yoga poses |
+| Studies cited by the coach | 78 |
+| Languages | English (US, UK), German, Spanish, French, Dutch, Portuguese (Brazil), Simplified and Traditional Chinese |
+| License | GPLv3 or later, with an App Store exception |
 
-## Asset checklist
-
-- [ ] App icon and wordmark approved for press use.
-- [ ] Light and dark screenshots for iPhone and Apple Watch.
-- [ ] Short interaction video showing Today → set log → history.
-- [ ] Privacy/backup and export screenshots.
-- [ ] Attribution and open-source license text from `LICENSE` and `TRADEMARKS.md`.
-- [ ] Final press contact and download URL.
-
-Use only approved brand assets. The repository is the source for product facts;
-do not imply medical advice, cloud sync, or guaranteed results.
+Cladiron gives general training guidance, not medical advice. Please do not
+describe it as AI, as syncing to a cloud, or as guaranteeing results.

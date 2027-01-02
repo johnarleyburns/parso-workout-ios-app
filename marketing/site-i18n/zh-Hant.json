@@ -1,7 +1,7 @@
 {
  "Cladiron — Workout Coach": "Cladiron — 健身教練",
- "Cladiron is a private, science-based strength and cardio coach for iPhone and Apple Watch. 78 cited papers, standalone Watch training, Garmin FIT export, and no account, ads, or telemetry.": "Cladiron 是一款私密、循證的力量與有氧訓練 App，適用於 iPhone 和 Apple Watch。78 篇引用論文、獨立手錶訓練、Garmin FIT 匯出，無需帳號、廣告或遙測。",
- "A private, science-based strength and cardio coach. 78 cited papers, standalone Watch training, Garmin FIT export, no account, ads, or telemetry.": "一款私密、循證的力量與有氧教練。78 篇引用論文、獨立手錶訓練、Garmin FIT 匯出，無需帳號、廣告或遙測。",
+ "Cladiron is a free, science-based workout coach for strength, running, triathlon and yoga on iPhone, iPad and Apple Watch. 78 cited papers, and no account, ads, or telemetry.": "Cladiron 是一款免費、循證的訓練教練 App，支援力量、跑步、鐵人三項和瑜珈，適用於 iPhone、iPad 和 Apple Watch。引用 78 篇論文，無需帳號，無廣告，無遙測。",
+ "A free, science-based workout coach for strength, running, triathlon and yoga. 78 cited papers, and no account, ads, or telemetry.": "一款免費、循證的訓練教練 App，支援力量、跑步、鐵人三項和瑜珈。引用 78 篇論文，無需帳號，無廣告，無遙測。",
  "Skip to content": "跳至內容",
  "Cladiron home": "Cladiron 首頁",
  "Cladiron": "Cladiron",
@@ -183,8 +183,6 @@
  "Train on your wrist. Keep the log on your phone.": "在手腕上訓練，把記錄留在手機上。",
  "Phone-free strength with partner rotation, HIIT and boxing rounds, and cardio with live wrist heart rate.": "無需手機的力量訓練，支援夥伴輪換、HIIT 和拳擊回合，以及帶腕上即時心率的有氧訓練。",
  "Import steps, heart rate and workouts; write workout summaries back so they count toward your rings.": "匯入步數、心率和訓練；把訓練摘要寫回健康，計入你的活動圓環。",
- "On-device Coach says": "裝置端 Coach says",
- "Short progress and encouragement messages reworded locally by Apple Foundation Models. Turn it off anytime.": "由 Apple Foundation Models 在本地改寫的簡短進步和鼓勵資訊。可隨時關閉。",
  "On the wrist": "腕上訓練",
  "The whole gym. No phone in sight.": "整個健身房，手機不用帶。",
  "Cladiron runs as a standalone Apple Watch app. Start a lift, log every set, follow a step-by-step how-to, run a HIIT protocol, or record cardio — all from your wrist. The Watch keeps its own log and relays completed sessions back to your iPhone when it is nearby.": "Cladiron 是獨立的 Apple Watch App。抬腕即可開始力量訓練、逐組記錄、查看分步動作要領、執行 HIIT 協議或記錄有氧——全部在手錶上完成。手錶保留自己的訓練日誌，並在 iPhone 靠近時把完成的訓練傳回手機。",
